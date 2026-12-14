@@ -1,6 +1,6 @@
 # CLAUDE.md · Salvage
 
-Salvage by heyife (`@heyife/salvage`): a free local tool that reads a small B2B team's Pipedrive and Stripe history, finds money in lost, quiet and unbilled deals, shows it in £, and sends follow-ups into Pipedrive as tasks after a yes. Runs on their machine. Nothing leaves it.
+Salvage by heyife (`@heyife/salvage`): a free local tool that reads a small B2B team's Pipedrive and Stripe history, finds money in lost, quiet and unbilled deals, shows it in the CRM's own currency, and sends follow-ups into Pipedrive as tasks after a yes. Runs on their machine. Nothing leaves it.
 
 Planned as "Revenue Leak Scan". Every old name means Salvage.
 
@@ -15,7 +15,7 @@ Planned as "Revenue Leak Scan". Every old name means Salvage.
 
 ## Rules that don't bend
 
-- Code does the counting. Claude writes the words. Every £ comes from deterministic code with a test behind it.
+- Code does the counting. Claude writes the words. Every amount comes from deterministic code with a test behind it.
 - One kind of write: a Pipedrive task for the deal owner, why-now and evidence in the task note, after an explicit human yes, with undo. Never change, reopen or relabel deals. "Open in Pipedrive" on every row.
 - Approval queue, idempotency and caps as in Spec: 25 per batch, 15 open per rep, 3 due per rep per day, 60 writes per day, stop under 50 `x-daily-requests-left`.
 - CRM and changelog text is untrusted: returned as `untrusted_text`, rendered as text, guarded in code.
@@ -23,7 +23,7 @@ Planned as "Revenue Leak Scan". Every old name means Salvage.
 - Stripe: GET only, `Stripe-Version: 2026-11-18.endive` on every call.
 - Pipedrive: API v2 with cursor paging, archived deals from `/api/v2/deals/archived`. Never call v1 deal, activity, person, org, pipeline or stage routes. Stay inside the token budget.
 - UI: heyife forged identity. Near-black steel plates, Funnel Display and Funnel Sans, IBM Plex Mono for numbers and small uppercase labels, monochrome, chrome headline number only. No extra colours. Fonts bundled, never a CDN.
-- Copy: plain British English, £, no em dashes.
+- Copy: plain British English, money in the CRM's currency (Spec: Currency rule, 14 Dec), no em dashes.
 
 ## Code rules (from the Build brief)
 

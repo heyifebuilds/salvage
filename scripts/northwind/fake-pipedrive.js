@@ -40,7 +40,7 @@ export function fakePipedrive(opts = {}) {
       return json({ success: true, data: r });
     };
     if (method === 'GET' && path === '/api/v1/users') return json({ success: true, data: db.users });
-    if (method === 'GET' && path === '/api/v1/users/me') return json({ success: true, data: { id: 1, company_domain: 'northwind-sandbox', name: 'Mikes Owner' } });
+    if (method === 'GET' && path === '/api/v1/users/me') return json({ success: true, data: { id: 1, company_domain: 'northwind-sandbox', name: 'Mikes Owner', default_currency: 'USD' } });
     if (method === 'GET' && path === '/api/v2/pipelines') return page(db.pipelines, url);
     if (method === 'GET' && path === '/api/v2/stages') return page(db.stages, url);
     if (method === 'GET' && path === '/api/v1/personFields') return json({ success: true, data: [{ id: 9001, key: 'label_ids', options: db.personLabels }] });

@@ -1,5 +1,5 @@
-// The £ number. Each deal, invoice or org counts once, in the bucket of the highest-ranked rule.
-// Amounts are whole pence (integers) so totals are exact to the penny.
+// The headline number, in the base currency. Each deal, invoice or org counts once, in the bucket of the highest-ranked rule.
+// Amounts are whole hundredths of the base currency ("pence" in names), so totals are exact.
 
 export const RULE_ORDER = ['B3', 'B1', 'L2', 'L3', 'L1', 'C1', 'Q1', 'F1'];
 /** @type {Record<string, 'leaking' | 'idle' | 'untracked'>} */
@@ -14,7 +14,7 @@ export const BUCKET = { B3: 'leaking', B1: 'leaking', L2: 'idle', L3: 'idle', L1
  * @property {'leaking' | 'idle' | 'untracked' | 'flagged'} bucket
  * @property {number} value_pence what it adds to the headline (0 when only listed)
  * @property {number} full_value_pence its value before the one-org rule
- * @property {string | null} listed_reason why it is shown at £0
+ * @property {string | null} listed_reason why it is shown at 0
  * @property {Finding} finding
  */
 
@@ -102,10 +102,4 @@ export function countMoney(findings, settings) {
       expected_pence: Math.round(idle * settings.win_back_rates.idle + leaking * settings.win_back_rates.leaking),
     },
   };
-}
-
-/** @param {number} pence */
-export function gbp(pence) {
-  const pounds = Math.round(pence / 100);
-  return `£${pounds.toLocaleString('en-GB')}`;
 }

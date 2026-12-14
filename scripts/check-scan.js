@@ -16,7 +16,7 @@ import { openDb } from '../server/db/engine.js';
 import { migrate, loadCrm, saveScan, snapshotDeals, visibility } from '../server/db/store.js';
 import { localDate } from '../server/util/dates.js';
 import { runScan } from '../server/scan.js';
-import { gbp } from '../server/money/headline.js';
+import { money } from '../server/money/format.js';
 import { checkScan, M1_GOLDEN } from './check-scan-lib.js';
 
 const { values } = parseArgs({ options: { 'scan-day': { type: 'string' }, db: { type: 'string' }, 'as-of': { type: 'string' } } });
@@ -58,7 +58,7 @@ snapshotDeals(db, localDate(new Date().toISOString(), settings.time_zone)); // t
 const check = checkScan(scan, state, state.ids.deals, M1_GOLDEN);
 const vis = visibility(db, [...new Set(Object.values(state.ids.users).map(Number))]); // the 4 Northwind sellers
 if (vis.partial) console.log(`Seeing deals from ${vis.sellers_seen} of ${vis.sellers_total} reps.`);
-console.log(`Headline ${gbp(scan.headline.total_pence)} from ${scan.headline.counted_findings} findings. Email coverage ${scan.email_coverage.with_email} of ${scan.email_coverage.open}. Sift ${scan.sift.passed ? 'passed' : 'FAILED'}.`);
+console.log(`Headline ${money(scan.headline.total_pence, settings.base_currency)} from ${scan.headline.counted_findings} findings. Email coverage ${scan.email_coverage.with_email} of ${scan.email_coverage.open}. Sift ${scan.sift.passed ? 'passed' : 'FAILED'}.`);
 if (check.passed) console.log('check-scan: PASS. Every planted leak found, every trap held.');
 else {
   console.log(`check-scan: FAIL (${check.errors.length})`);

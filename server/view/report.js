@@ -5,6 +5,7 @@
 import { RULE_ORDER, BUCKET } from '../money/headline.js';
 import { daysBetween } from '../util/dates.js';
 import { stripHtml } from '../util/text.js';
+import { money, roughK } from '../money/format.js';
 
 /** @typedef {import('../db/engine.js').Db} Db */
 
@@ -31,10 +32,14 @@ export const DISMISS_REASONS = { outside_crm: 'Handled outside the CRM', bad_dat
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** £ in whole pounds, British style. @param {number} pence */
-export const gbp = (pence) => `£${Math.round(pence / 100).toLocaleString('en-GB')}`;
-/** "about £41k" @param {number} pence */
-const roughK = (pence) => (pence >= 100_000 ? `£${Math.round(pence / 100_000)}k` : gbp(pence));
+/**
+ * The scan's base currency, from the settings version it ran on. Every amount of a scan is in it.
+ * @param {Db} db @param {number} scanId
+ */
+export function scanCurrency(db, scanId) {
+  const r = db.all('SELECT v.json FROM scans s JOIN settings_versions v ON v.version = s.settings_version WHERE s.id = ?', [scanId])[0];
+  return r ? String(JSON.parse(String(r.json)).base_currency ?? 'GBP') : 'GBP';
+}
 /** 14 DEC 2026 @param {string} ymd */
 export const shortDate = (ymd) => `${+ymd.slice(8, 10)} ${MONTHS[+ymd.slice(5, 7) - 1]} ${ymd.slice(0, 4)}`;
 
@@ -52,6 +57,7 @@ export function latestScanId(db) {
  * @param {Db} db @param {number} scanId
  */
 export function findingsOf(db, scanId) {
+  const currency = scanCurrency(db, scanId);
   return db.all('SELECT * FROM findings WHERE scan_id = ? ORDER BY value_pence DESC, entity_key', [scanId]).map((r) => {
     const ev = JSON.parse(String(r.evidence_json ?? '{}'));
     return {
@@ -60,6 +66,7 @@ export function findingsOf(db, scanId) {
       entity_key: String(r.entity_key),
       bucket: /** @type {'idle' | 'leaking' | 'untracked' | 'flagged'} */ (String(r.bucket)),
       value_pence: Number(r.value_pence),
+      currency,
       confidence: /** @type {'High' | 'Medium' | 'Low'} */ (String(r.confidence)),
       inferred: Boolean(r.inferred),
       dismissed_reason: r.dismissed_reason == null ? null : String(r.dismissed_reason),
@@ -116,6 +123,7 @@ export function scanSummary(db, scanId) {
     settings_version: scan.settings_version == null ? null : Number(scan.settings_version),
     sift_passed: Boolean(scan.sift_passed),
     demo: Boolean(meta.demo),
+    currency: settings ? String(JSON.parse(String(settings.json)).base_currency ?? 'GBP') : 'GBP',
     sources: /** @type {string[]} */ (meta.sources ?? ['pipedrive']),
     sellers: /** @type {{ sellers_total: number, sellers_seen: number, partial: boolean } | null} */ (meta.visibility ?? null),
     email_coverage: /** @type {{ open: number, with_email: number, share: number } | null} */ (meta.email_coverage ?? null),
@@ -243,27 +251,28 @@ export function revealModel(db, scanId) {
   const headline = kind === 'zero'
     ? 'No leaks found in what we can see.'
     : kind === 'small'
-      ? `${gbp(h.total_pence)} found. Your CRM is in decent shape.`
-      : `${gbp(h.total_pence)} is idle or leaking in your CRM.`;
+      ? `${money(h.total_pence, s.currency)} found. Your CRM is in decent shape.`
+      : `${money(h.total_pence, s.currency)} is idle or leaking in your CRM.`;
   const fallback = Boolean(s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min && s.per_rule.some((r) => r.rule_id === 'Q1'));
   return {
     scan_id: scanId,
     demo: s.demo,
+    currency: s.currency,
     kind,
     label: `${Number(db.all('SELECT min(id) AS id FROM scans')[0].id) === scanId ? 'First scan' : 'Scan'} · ${shortDate(s.as_of)}`.toUpperCase(),
     headline_pence: h.total_pence,
     headline: headline + partial,
-    big: kind === 'zero' ? '' : gbp(h.total_pence),
+    big: kind === 'zero' ? '' : money(h.total_pence, s.currency),
     rest: (kind === 'zero' ? headline : kind === 'small' ? 'found. Your CRM is in decent shape.' : 'is idle or leaking in your CRM.') + partial,
-    under: kind === 'zero' ? '' : `${gbp(h.leaking_pence)} leaking now · ${gbp(h.idle_pence)} idle · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
+    under: kind === 'zero' ? '' : `${money(h.leaking_pence, s.currency)} leaking now · ${money(h.idle_pence, s.currency)} idle · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
     split: { leaking_pence: h.leaking_pence, idle_pence: h.idle_pence },
-    realistic: kind === 'zero' ? '' : `If you win back a normal share: about ${roughK(h.expected_pence)}`,
-    untracked: h.untracked_pence ? `Plus ${gbp(h.untracked_pence)} paying but not in Pipedrive` : '',
+    realistic: kind === 'zero' ? '' : `If you win back a normal share: about ${roughK(h.expected_pence, s.currency)}`,
+    untracked: h.untracked_pence ? `Plus ${money(h.untracked_pence, s.currency)} paying but not in Pipedrive` : '',
     flagged: h.flagged_count ? `${h.flagged_count} flagged, not counted yet` : '',
     fallback_notice: fallback ? 'Quiet proposals are based on logged activity only.' : '',
     fallback_why: "Pipedrive keeps each rep's email private unless they share it, so this app can't see replies.",
     small_lead: kind === 'small' ? "Small numbers can be noise. Here's what we couldn't check yet:" : kind === 'zero' ? whatWeSaw(db, s) : '',
-    lines: kind === 'zero' ? [] : revealLines(db, scanId, s).map((l) => ({ ...l, money: gbp(l.pence) })),
+    lines: kind === 'zero' ? [] : revealLines(db, scanId, s).map((l) => ({ ...l, money: money(l.pence, s.currency) })),
     button: 'See the 10 to reopen this week',
     coverage: coveragePrompts(s),
     causes: causes(s),
@@ -314,7 +323,7 @@ export function leakRows(db, scanId, q = {}) {
       rep: f.owner_id == null ? null : { untrusted_text: names.get(f.owner_id) ?? `User ${f.owner_id}`, source: { type: 'user', id: f.owner_id } },
       owner_id: f.owner_id,
       value_pence: f.value_pence,
-      money: f.value_pence ? gbp(f.value_pence) : '£0',
+      money: money(f.value_pence, f.currency),
       listed: f.listed_reason === 'smaller_deal_on_org' ? 'Same company as a bigger deal: not counted twice' : f.listed_reason === 'no_value' ? 'No value on the deal' : f.listed_reason === 'no_fx_rate' ? 'Add a rate to count this' : f.listed_reason === 'needs_approval' ? 'Flagged: not counted until you approve' : null,
       confidence: f.confidence,
       label: f.label,
@@ -395,7 +404,7 @@ export function dealContext(db, dealId, scanId) {
     org: org ? { id: Number(org.id), name: t(org.name, 'org', Number(org.id)) } : null,
     findings: findings.map((f) => ({
       finding_id: f.id, rule_id: f.rule_id, rule_name: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (f.rule_id)] ?? f.rule_id,
-      bucket: f.bucket, money: gbp(f.value_pence), value_pence: f.value_pence, confidence: f.confidence, label: f.label,
+      bucket: f.bucket, money: money(f.value_pence, f.currency), value_pence: f.value_pence, confidence: f.confidence, label: f.label,
       dismissed_reason: f.dismissed_reason, why: reasonWords(f), quote: f.quote, records: f.records,
       feature: f.rule_id === 'L2' ? { name: t(f.numbers.feature, 'feature', 0), shipped_on: f.numbers.shipped_on } : null,
     })),

@@ -323,6 +323,9 @@ test('quick setup on a synced CRM: read, approve, first scan; delete all data em
   assert.equal(r.body.ok, true);
   const saved1 = JSON.parse(String(s.app.real.all('SELECT json FROM settings_versions ORDER BY version DESC LIMIT 1')[0].json));
   assert.deepEqual(saved1.skips.dnc_person_label_ids, dnc);
+  // Like the real sandbox: the user's default is USD, every deal is GBP. The deals decide.
+  assert.equal(s.app.real.all("SELECT value FROM meta WHERE key = 'pipedrive_currency'")[0]?.value, 'USD');
+  assert.equal(saved1.base_currency, 'GBP');
   const again = await s.post('/api/setup', { stages: [proposal.id], reasons: {}, sellers, features: [{ name: 'SSO', shipped_on: plan.features[0].shipped_on }] });
   const saved2 = JSON.parse(String(s.app.real.all('SELECT json FROM settings_versions ORDER BY version DESC LIMIT 1')[0].json));
   assert.equal(again.body.ok, true);
@@ -331,6 +334,7 @@ test('quick setup on a synced CRM: read, approve, first scan; delete all data em
   const reveal = await s.get('/api/reveal');
   assert.equal(reveal.demo, false);
   assert.ok(reveal.headline_pence > 0);
+  assert.match(reveal.big, /^£/);
   const rows = (await s.get('/api/leaks')).rows;
   assert.ok(rows.length && rows.every((/** @type {any} */ x) => x.pipedrive_url === `https://northwind-sandbox.pipedrive.com/deal/${x.deal_id}`), 'Open in Pipedrive on every row');
 

@@ -5,6 +5,8 @@ Source: https://claude.ai/artifact/Juz45T3dxfhU6eAZxYijJa (identity) and https:/
 > Copied from the claude.ai artifact on 14 Dec 2026 so future sessions don't depend on the link.
 > Working name in the source: "Revenue Leak Scan" / "Leak Scan". The product is now **Salvage** (npm `@heyife/salvage`). Read every old name as Salvage.
 
+> Money: amounts show in the CRM's own currency (Spec: Currency rule, 14 Dec). Read "£" below as any currency sign.
+
 Full HTML: `design/brand/index.html`, `design/components/index.html`, shared shapes in `forged.js`. heyife.io copy for context: `design/heyife-io/`.
 
 ## Short version for the app

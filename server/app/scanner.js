@@ -84,6 +84,34 @@ export function loadDemo(db, o = {}) {
   return scanAndSave(db, { now: `${scanDay}T09:00:00Z`, asOf: scanDay, demo: true, sources: ['pipedrive'] });
 }
 
+/**
+ * The base currency: the one most deals are in, so the headline counts them without a rate.
+ * A tie goes to the Pipedrive user's default currency; with no deals, that default; else GBP.
+ * @param {Db} db
+ * @returns {string} ISO 4217
+ */
+export function accountCurrency(db) {
+  const fallback = String(db.all("SELECT value FROM meta WHERE key = 'pipedrive_currency'")[0]?.value ?? 'GBP');
+  const rows = db.all("SELECT upper(currency) AS c, count(*) AS n FROM deals WHERE is_deleted = 0 AND currency IS NOT NULL AND currency <> '' GROUP BY upper(currency) ORDER BY n DESC, c");
+  const top = rows.filter((r) => Number(r.n) === Number(rows[0]?.n)).map((r) => String(r.c)).filter((c) => /^[A-Z]{3}$/.test(c));
+  if (!top.length) return fallback;
+  return top.includes(fallback) ? fallback : top[0];
+}
+
+/**
+ * Setups from before 0.1.3 were saved in GBP. With no rates set, move them to the CRM's currency.
+ * @param {Db} db @param {string} now ISO
+ * @returns {boolean} a new settings version was saved
+ */
+export function alignCurrency(db, now) {
+  const s = currentSettings(db);
+  if (!s || Object.keys(s.fx_rates).length) return false;
+  const currency = accountCurrency(db);
+  if (currency === s.base_currency) return false;
+  saveSettings(db, { ...s, base_currency: currency }, now);
+  return true;
+}
+
 /** The demo's scan day. Any day works; this one gives the Spec's demo date. */
 export const DEMO_SCAN_DAY = '2026-12-14';
 

@@ -12,7 +12,7 @@ import { log } from '../server/log.js';
 import { sanitiseUntrusted } from '../server/util/untrusted.js';
 import { toCsv } from '../server/util/csv.js';
 import { latestScanId, revealModel, leakRows, dealContext, dismissFinding, scanSummary, DISMISS_REASONS, DISCLAIMER } from '../server/view/report.js';
-import { setupProposal, saveSettings, scanAndSave, currentSettings } from '../server/app/scanner.js';
+import { setupProposal, saveSettings, scanAndSave, currentSettings, accountCurrency } from '../server/app/scanner.js';
 import { GET_HELP } from '../server/view/get-help.js';
 import { defaultSettings, LOST_GROUPS } from '../server/settings/schema.js';
 import * as actions from '../server/queue/actions.js';
@@ -340,8 +340,12 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         return { name, aliases: had ? had.aliases : [name.toLowerCase()], shipped_on: String(f?.shipped_on ?? '') };
       })
       .filter((/** @type {any} */ f) => f.name && /^\d{4}-\d{2}-\d{2}$/.test(f.shipped_on));
+    // Money shows in the CRM's own currency. Rates are per base, so a new base starts with none.
+    const currency = accountCurrency(db);
     const settings = {
       ...base,
+      base_currency: currency,
+      fx_rates: currency === base.base_currency ? base.fx_rates : {},
       stages: { proposal: (b.stages ?? []).map(Number).filter((/** @type {number} */ id) => stageIds.has(id)) },
       lost_reasons: { map },
       sellers: (b.sellers ?? []).map(Number).filter((/** @type {number} */ id) => userIds.has(id)),

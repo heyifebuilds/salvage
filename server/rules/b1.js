@@ -3,7 +3,7 @@
 // billed-later deals). Copy says "no payment found in Stripe", never "never paid".
 
 import { addDays, daysBetween } from '../util/dates.js';
-import { gbpWords } from './billing-words.js';
+import { moneyWords } from './billing-words.js';
 
 /**
  * @param {import('./context.js').Ctx} ctx @param {import('../stripe/context.js').BillingCtx} bc
@@ -61,7 +61,7 @@ export function b1(ctx, bc) {
       const rates = paid.map((i) => rate(i.currency));
       if (dealRate === undefined || rates.some((r) => r === undefined)) { flag('Paid in another currency. Add a rate to compare.', paid.map((i) => ({ type: 'invoice', id: i.id }))); continue; }
       const total = paid.reduce((n, i, k) => n + i.amount_paid * /** @type {number} */ (rates[k]), 0);
-      if (total < opts.paid_ratio * (d.value ?? 0) * dealRate) flag(`Paid ${gbpWords(total)} of ${gbpWords((d.value ?? 0) * dealRate)} so far.`, paid.map((i) => ({ type: 'invoice', id: i.id })));
+      if (total < opts.paid_ratio * (d.value ?? 0) * dealRate) flag(`Paid ${moneyWords(total, ctx.settings.base_currency)} of ${moneyWords((d.value ?? 0) * dealRate, ctx.settings.base_currency)} so far.`, paid.map((i) => ({ type: 'invoice', id: i.id })));
       continue;
     }
     out.findings.push({

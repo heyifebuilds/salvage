@@ -1,6 +1,6 @@
 # Salvage by heyife
 
-Salvage finds money in your lost and quiet deals in Pipedrive and shows it in pounds. It runs on your own computer, inside Claude. Nothing leaves it: Salvage sends heyife nothing, not even a summary.
+Salvage finds money in your lost and quiet deals in Pipedrive and shows it in your own currency. It runs on your own computer, inside Claude. Nothing leaves it: Salvage sends heyife nothing, not even a summary.
 
 Free and open source under Apache-2.0.
 
@@ -15,7 +15,7 @@ Free and open source under Apache-2.0.
 - Deals lost for a feature you have since shipped
 - Deals that said "come back later", now due
 
-Every £ comes from plain rules in the code, with the deals behind each number one click away. Claude explains the deals. It does not do the counting.
+Every amount comes from plain rules in the code, with the deals behind each number one click away. Claude explains the deals. It does not do the counting.
 
 ## Install
 
@@ -24,7 +24,7 @@ Every £ comes from plain rules in the code, with the deals behind each number o
 **From npm.** For Claude Code or another MCP client, with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.2
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.3
 ```
 
 That runs the demo, with no token. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.
@@ -36,7 +36,7 @@ Then ask Claude: "Show me the Salvage demo" or "Run my Salvage scan".
 | Tool | What it does |
 | --- | --- |
 | `run_scan` | Reads Pipedrive into the local database and runs the rules |
-| `get_scan_summary` | The headline £ and the count for each rule |
+| `get_scan_summary` | The headline amount and the count for each rule |
 | `list_leaks` | The deals behind each number, up to 50 |
 | `get_deal_context` | One deal and the records behind its finding |
 | `open_dashboard` | A fresh link to the local dashboard |

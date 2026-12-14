@@ -6,7 +6,7 @@
 
 # Install Salvage
 
-Salvage finds money in your lost and quiet deals and shows it in pounds. It runs on your computer, inside the free Claude Desktop app. Nothing is sent to heyife.
+Salvage finds money in your lost and quiet deals and shows it in your currency. It runs on your computer, inside the free Claude Desktop app. Nothing is sent to heyife.
 
 You can see a demo in about 2 minutes with no key. Your own scan takes about 15 minutes.
 
@@ -180,7 +180,7 @@ Uninstalling the extension alone may leave the data folder behind, so delete you
 If you use Claude Code or another MCP client, you can run Salvage from npm with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.2
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.3
 ```
 
 With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that in its own config file rather than your keychain, so use the Claude Desktop install if that matters to you. Your data lives in a folder called Salvage in your home folder, or wherever `SALVAGE_DATA_DIR` points.
