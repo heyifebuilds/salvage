@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report security problems privately, not in a public issue. Email hello@heyife.io (also in [heyife.io/.well-known/security.txt](https://heyife.io/.well-known/security.txt)). Once this repository is public you can also use GitHub's private reporting: the **Security** tab, then **Report a vulnerability**. You will get a reply within a week.
+Please report security problems privately, not in a public issue. Email hello@heyife.io (also in [heyife.io/.well-known/security.txt](https://heyife.io/.well-known/security.txt)). Or use GitHub's private reporting: the **Security** tab, then **Report a vulnerability**. You will get a reply within a week.
 
 Include what you found, how to reproduce it, and what it could let someone do. Please give a reasonable time to fix it before you make it public.
 
