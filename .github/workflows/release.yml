@@ -38,12 +38,14 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
-      - name: The tag, package.json and manifest.json name one version
+      - name: The tag, package.json, manifest.json and the server name one version
         run: |
           v="v$(node -p "require('./package.json').version")"
           m="v$(node -p "require('./manifest.json').version")"
           test "$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
           test "$m" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but manifest.json says $m"; exit 1; }
+          s="v$(sed -n "s/^const VERSION = '\(.*\)';/\1/p" server/index.js)"
+          test "$s" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but server/index.js says $s"; exit 1; }
           test "$(node -p "require('./package.json').private === true")" = false || { echo "package.json is still private: true"; exit 1; }
       - run: npm run pack:mcpb
       - name: npm tarball and checksums
