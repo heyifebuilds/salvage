@@ -49,7 +49,7 @@ These are true in the copy but not yet in the world:
 
 - [ ] Step 0 passes on a Free Claude account, Mac and Windows. If it fails, the page leads with the demo report and npx (Build brief, step 0 ASK).
 - [ ] The repo is public, so "Source on GitHub" and "the code is open to check" hold. It is private today.
-- [ ] `@heyife/salvage` is on npm. `package.json` has `"private": true` today. Pin the version in the npx line.
+- [ ] `@heyife/salvage` is on npm. `package.json` is ready to publish (`"private": false`). Pin the version in the npx line.
 - [ ] Signed `.mcpb`, with version, date, size and SHA-256 on the page.
 - [ ] Static demo report built from the shipped demo database. Fill the demo number and line 3 from it.
 - [ ] One privacy page on heyife.io with an app section and a full enquiries section (Article 13 list and complaints route, see the legal research in the private salvage-internal repo).
