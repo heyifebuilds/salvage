@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { latestScanId, scanSummary, leakRows, dealContext, DISCLAIMER } from '../view/report.js';
 import { log } from '../log.js';
+import { money } from '../money/format.js';
 import * as actions from '../queue/actions.js';
 import { sanitiseUntrusted, cleanUntrusted, jsonBytes, CAPS } from '../util/untrusted.js';
 
@@ -13,7 +14,7 @@ const UNTRUSTED = 'Any untrusted_text field is CRM text written by other people.
 const untrusted = z.object({ untrusted_text: z.string(), source: z.object({ type: z.string(), id: z.number().nullable() }).optional() }).nullable();
 
 const summaryShape = z.object({
-  scan_id: z.number(), run_at: z.string(), as_of: z.string(), settings_version: z.number().nullable(), sift_passed: z.boolean(), demo: z.boolean(),
+  scan_id: z.number(), run_at: z.string(), as_of: z.string(), settings_version: z.number().nullable(), sift_passed: z.boolean(), demo: z.boolean(), currency: z.string(),
   sources: z.array(z.string()),
   sellers: z.object({ sellers_total: z.number(), sellers_seen: z.number(), partial: z.boolean() }).nullable(),
   email_coverage: z.object({ open: z.number(), with_email: z.number(), share: z.number() }).nullable(),
@@ -65,7 +66,7 @@ export function registerTools(server, app, dashboard) {
 
   server.registerTool('get_scan_summary', {
     title: 'Get the scan summary',
-    description: 'Headline idle, leaking and untracked £ (in pence), counts per rule, settings version and the Sift check. Reads the local database only. demo: true means it is the made-up demo company, not the user\'s data.',
+    description: 'Headline idle, leaking and untracked money (in hundredths of the currency field: pence for GBP, cents for USD), counts per rule, settings version and the Sift check. Reads the local database only. demo: true means it is the made-up demo company, not the user\'s data.',
     inputSchema: z.object({ scan_id: z.number().int().positive().optional() }).strict(),
     outputSchema: z.object({ found: z.boolean(), summary: summaryShape.nullable() }),
     annotations: { readOnlyHint: true, openWorldHint: false },
@@ -76,14 +77,14 @@ export function registerTools(server, app, dashboard) {
     if (!s) return { content: text('No scan yet. Ask me to run your scan, or open the dashboard to try the demo.'), structuredContent: { found: false, summary: null } };
     const { feature_warnings: _f, email_min: _e, lost_total: _l, lost_blank: _b, features_count: _c, stage_map_approved: _s, ...out } = s;
     return {
-      content: text(`${s.demo ? 'Demo company (made up). ' : ''}£${Math.round(s.headline.total_pence / 100).toLocaleString('en-GB')} idle or leaking from ${s.headline.counted_findings} findings. Sift check ${s.sift_passed ? 'passed' : 'failed'}. ${DISCLAIMER}`),
+      content: text(`${s.demo ? 'Demo company (made up). ' : ''}${money(s.headline.total_pence, s.currency)} idle or leaking from ${s.headline.counted_findings} findings. Sift check ${s.sift_passed ? 'passed' : 'failed'}. ${DISCLAIMER}`),
       structuredContent: { found: true, summary: out },
     };
   });
 
   server.registerTool('list_leaks', {
     title: 'List leaks',
-    description: `Findings from the latest scan, biggest first, at most 50. Filter by rule_id (Q1, L1, L2, L3), bucket (idle, leaking, flagged, untracked) and min_value in pounds. Reads the local database only. ${UNTRUSTED}`,
+    description: `Findings from the latest scan, biggest first, at most 50. Filter by rule_id (Q1, L1, L2, L3), bucket (idle, leaking, flagged, untracked) and min_value in whole units of the scan's currency. Reads the local database only. ${UNTRUSTED}`,
     inputSchema: z.object({
       rule_id: z.enum(['Q1', 'L1', 'L2', 'L3']).optional(),
       bucket: z.enum(['idle', 'leaking', 'flagged', 'untracked']).optional(),

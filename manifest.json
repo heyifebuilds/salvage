@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "salvage",
   "display_name": "Salvage by heyife",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Finds money in lost and quiet Pipedrive deals. Runs on your machine. Nothing is sent to heyife.",
   "author": { "name": "heyife", "url": "https://heyife.io" },
   "homepage": "https://heyife.io/scan/",
@@ -24,7 +24,7 @@
     { "name": "ping", "description": "Check Salvage is running: Node version, database engine and dashboard link." },
     { "name": "run_scan", "description": "Read Pipedrive into the local database and run the scan. Writes only to the local file." },
     { "name": "open_dashboard", "description": "A fresh link to the local dashboard." },
-    { "name": "get_scan_summary", "description": "Headline £, counts per rule and the Sift check from the latest scan." },
+    { "name": "get_scan_summary", "description": "Headline amount, counts per rule and the Sift check from the latest scan." },
     { "name": "list_leaks", "description": "Findings from the latest scan, at most 50." },
     { "name": "get_deal_context", "description": "One deal with the records behind its finding." }
   ],

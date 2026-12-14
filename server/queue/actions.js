@@ -7,9 +7,10 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { loadCrm } from '../db/store.js';
 import { buildContext, APP_SUBJECT_PREFIX } from '../rules/context.js';
 import { currentSettings } from '../app/scanner.js';
-import { latestScanId, findingsOf, shortDate, gbp } from '../view/report.js';
+import { latestScanId, findingsOf, shortDate } from '../view/report.js';
+import { money as fmtMoney, CURRENCY_SIGN } from '../money/format.js';
 import { localDate, addDays, daysBetween } from '../util/dates.js';
-import { noteHtml, clean, redFlags, poundsIn, LIMITS } from './text.js';
+import { noteHtml, clean, redFlags, moneyIn, LIMITS } from './text.js';
 import { draftFooter, mentionsUs, contactCountry, countryWarning, soleTraderReason, customerAge, RECONTACT_COPY } from './recontact.js';
 import { defaultRecontact } from '../settings/schema.js';
 import { log } from '../log.js';
@@ -97,7 +98,7 @@ export function propose(db, o) {
  */
 export function codeWhyNow(f) {
   const n = f.numbers;
-  const money = gbp(f.value_pence);
+  const money = fmtMoney(f.value_pence, f.currency);
   const words = {
     Q1: `Proposal stage since ${shortDate(String(n.in_stage_since))}. No reply, call or note for ${n.days_quiet} days. ${money}.`,
     L1: `Lost to ${n.reason_group} on ${shortDate(String(n.lost_on))}. Long enough ago to ask again. ${money}.`,
@@ -182,12 +183,12 @@ function buildRequest(db, a, now, cache = /** @type {{ ctx?: any, settings?: any
   const skip = crmDeal ? ctx.skipFor(a.rule_id, crmDeal) : 'deleted';
   if (skip) blocked.push(`Held: ${skip.replace(/_/g, ' ')}.`);
 
-  // Why-now: length, and any £ must be the finding's own value. Claude's must name an evidence id.
+  // Why-now: length, and any money figure must be the finding's own value. Claude's must name an evidence id.
   const why = clean(a.why_now);
   if (!why) blocked.push('The why-now is empty.');
   if (why.length > LIMITS.why_now) blocked.push(`The why-now is over ${LIMITS.why_now} characters.`);
   const ok = new Set([f.value_pence, Math.round(f.value_pence / 100) * 100, Math.round(f.value_pence / 100_000) * 100_000]);
-  for (const p of poundsIn(why)) if (!ok.has(p)) blocked.push(`The why-now says ${gbp(p)}, but this finding is ${gbp(f.value_pence)}.`);
+  for (const p of moneyIn(why)) if (!ok.has(p)) blocked.push(`The why-now says ${fmtMoney(p, f.currency)}, but this finding is ${fmtMoney(f.value_pence, f.currency)}.`);
   if (a.source === 'claude' && !f.records.some((r) => new RegExp(`\\b${r.type}[ :#]?${r.id}\\b`, 'i').test(why))) blocked.push('The why-now names no evidence from the finding.');
   const person = a.person_id == null ? null : /** @type {any} */ (one(db, 'SELECT emails, raw_json FROM people WHERE id = ?', [a.person_id]));
   const raw = person?.raw_json ? JSON.parse(String(person.raw_json)) : null;
@@ -197,7 +198,7 @@ function buildRequest(db, a, now, cache = /** @type {{ ctx?: any, settings?: any
   };
   flags.push(...redFlags(why, known));
 
-  // Draft (Claude's only): plain, under 1,200 with the footer, no £, footer added by code.
+  // Draft (Claude's only): plain, under 1,200 with the footer, no money, footer added by code.
   // Re-contact guards apply to drafts (Spec: Drafted follow-ups, step 5): footer by rule, US lines,
   // no Salvage or heyife, sole-trader hold, country warning. All on synced fields, no network.
   /** @type {string[]} */
@@ -213,7 +214,7 @@ function buildRequest(db, a, now, cache = /** @type {{ ctx?: any, settings?: any
     footer = fb.footer;
     blocked.push(...fb.blocked);
     if ((draft + '\n\n' + (footer ?? '')).length > LIMITS.draft) blocked.push(`The draft is over ${LIMITS.draft} characters.`);
-    if (/£|\bprice\b|\bdiscount\b/i.test(draft)) blocked.push('The draft mentions money, a price or a discount.');
+    if (CURRENCY_SIGN.test(draft) || moneyIn(draft).length || /\bprice\b|\bdiscount\b/i.test(draft)) blocked.push('The draft mentions money, a price or a discount.');
     if (mentionsUs(draft)) blocked.push(RECONTACT_COPY.mentionsUs);
     const sole = soleTraderReason({ orgName: org?.name ?? null, emails: known.emails, freeDomains: settings.free_email_domains });
     if (sole && !companyConfirmed(db, deal.org_id, a.person_id)) blocked.push(RECONTACT_COPY.soleTrader);
@@ -493,7 +494,7 @@ export function view(db, id) {
     id: String(a.id), state: String(a.state), reason: a.reason == null ? null : String(a.reason), rule_id: String(a.rule_id), source: String(a.source),
     deal_id: Number(a.deal_id), deal: { untrusted_text: dealName, source: { type: 'deal', id: Number(a.deal_id) } },
     rep: { untrusted_text: repName, source: { type: 'user', id: Number(a.owner_id) } }, owner_id: a.owner_id == null ? null : Number(a.owner_id),
-    value_pence: Number(a.value_pence), money: gbp(Number(a.value_pence)),
+    value_pence: Number(a.value_pence), money: fmtMoney(Number(a.value_pence), String(currentSettings(db)?.base_currency ?? 'GBP')),
     why_now: { untrusted_text: String(a.why_now), source: { type: a.source === 'claude' ? 'claude' : 'code', id: 0 } },
     ...flagsOf(a.flags_json),
     due_date: a.due_date == null ? null : String(a.due_date),

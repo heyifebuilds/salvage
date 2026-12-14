@@ -4,6 +4,7 @@ Source: https://claude.ai/artifact/Ax8zwJfibLLvxmcmk34aiu
 
 > Copied from the claude.ai artifact on 14 Dec 2026 so future sessions don't depend on the link.
 > Working name in the source: "Revenue Leak Scan" / "Leak Scan". The product is now **Salvage** (npm `@heyife/salvage`). Read every old name as Salvage.
+> Money: amounts show in the CRM's own currency (Spec: Currency rule, 14 Dec). The £ figures below are the GBP example; a USD account reads $.
 
 Full HTML mock-ups: `design/screens/index.html` (+ `forged.js`, the tool shapes and melt). App parts: `design/components/index.html` (https://claude.ai/artifact/McEmWCaJiRpUti2gT8V5Q4).
 
@@ -43,7 +44,7 @@ Pipedrive · Stripe ·
 Demo company. Made-up data.
 Northwind Ledger
 Now try yours
-See which lost and quiet deals to reopen, in pounds.
+See which lost and quiet deals to reopen, in your currency.
 Try the demo · 2 minutes
 Northwind Ledger · made up
 £212,400

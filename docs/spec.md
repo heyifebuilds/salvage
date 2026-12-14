@@ -193,6 +193,8 @@ Test CRM: 3,000 deals, 20,000 activities, 6,000 notes, 4,000 persons, 1,500 orgs
 
 ## The £ number
 
+**Currency rule · decided 14 Dec (overrides any GBP-only line in this spec).** Money shows in the CRM's own currency, not always £. The base currency is the one most deals are in, so they count without a rate. A tie, or no deals, goes to the Pipedrive user's `default_currency` from `GET /api/v1/users/me`. Other currencies are handled as before: fixed rates in settings, else left out with "Add a rate". Setups saved in GBP before 0.1.3 move to the CRM's currency on the next scan, unless rates were set. "£" in this spec's copy is the example for a GBP account; a USD account reads "$212,400". Fields named `_pence` hold hundredths of the base currency.
+
 One headline: idle + leaking. Each deal, invoice or org is counted once, in the bucket that ranks highest.
 
 | Bucket | Rules | Meaning | In headline |
@@ -209,7 +211,7 @@ One headline: idle + leaking. Each deal, invoice or org is counted once, in the 
 | One record, one count | Key = deal id, or invoice id, or org id for C1 |
 | One org, one revival | If an org has several idle deals, only the largest counts; the rest are listed |
 | Money units | Stripe amounts are in the smallest unit, so divide by 100 (or by 1 for zero-decimal currencies) |
-| Currency | Converted to the base currency at fixed rates in settings, shown on screen |
+| Currency | Base currency = the CRM's own (Currency rule above). Others converted at fixed rates in settings, shown on screen |
 | VAT | Stripe side uses `total_excluding_tax` when settings say deals are net |
 | Expected value | Shown small under the headline: each bucket × its win-back rate from settings (default 10% idle, 60% leaking) |
 
@@ -273,7 +275,7 @@ One SQLite file in the data folder, owner-only permissions (see Trust and safety
 | stripe\_disputes | `id, payment_intent_id, customer_id, status, created` | C1 skip (customer found through the payment intent) |
 | `changelog_items`, `features` | id, shipped\_on, title, body; name, aliases\_json, shipped\_on, approved | L2 |
 | `scans` | id, run\_at, as\_of, settings\_version, headline\_idle, headline\_leaking, untracked, sift\_passed | Weekly diff |
-| `findings` | id, scan\_id, rule\_id, entity\_key, bucket, value\_gbp, confidence, evidence\_json, inferred | The leak list |
+| `findings` | id, scan\_id, rule\_id, entity\_key, bucket, value\_pence (hundredths of the base currency), confidence, evidence\_json, inferred | The leak list |
 | `actions` | id, finding\_id, kind, payload\_json, status (proposed, blocked, ready, stale, approved, done, failed, undone, rejected, expired), created\_by | Approval queue |
 | `ledger` | id, action\_id, crm\_call, request\_json, response\_json, undo\_json, at | Every write, undoable |
 | `outcomes` | finding\_id, play, holdout, outcome (reply, meeting, reopened, won, none), seen\_on | Learning loop |
@@ -289,7 +291,7 @@ One SQLite file in the data folder, owner-only permissions (see Trust and safety
 
 | Field | What it holds | Default |
 | --- | --- | --- |
-| `base_currency`, `fx_rates` | Currency for the headline, fixed rates | GBP, rates set on first run |
+| `base_currency`, `fx_rates` | Currency for the headline, fixed rates | Most deals' currency, else the Pipedrive user's default (Currency rule). Rates set on first run |
 | `stages.proposal` | Stage ids that mean "proposal sent" | Stages named like proposal, quote or contract |
 | `lost_reasons.map` | Their reason text to group: timing, budget, feature, competitor, no\_decision, do\_not\_contact, other | Empty, filled in interview |
 | `thresholds` | quiet\_days 14, lost\_min\_months 3, lost\_max\_months 12, fixed\_lookback\_months 24, churn\_min\_months 6, won\_unpaid\_grace\_days 14, prepaid\_window\_days 30, paid\_ratio 0.5 (part-paid flag only) | As listed |

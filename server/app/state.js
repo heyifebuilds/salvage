@@ -8,7 +8,7 @@ import { openDb } from '../db/engine.js';
 import { migrate } from '../db/store.js';
 import { createClient } from '../pipedrive/client.js';
 import { syncPipedrive } from '../pipedrive/sync.js';
-import { loadDemo, scanAndSave, currentSettings } from './scanner.js';
+import { loadDemo, scanAndSave, currentSettings, alignCurrency } from './scanner.js';
 import { latestScanId } from '../view/report.js';
 import { log } from '../log.js';
 import { createWriteClient } from '../queue/writeclient.js';
@@ -130,14 +130,18 @@ export async function createApp(o = {}) {
       const client = createClient({ token: o.pipedriveToken, fetch: o.fetch, gapMs: o.fetch ? 0 : 100 });
       syncing = (async () => {
         // The company domain makes the "Open in Pipedrive" links. One call, kept in meta.
-        if (!real.all("SELECT key FROM meta WHERE key = 'me_checked'")[0]) {
+        // me_checked 2: the currency is kept too, so installs from before ask once more.
+        if (real.all("SELECT value FROM meta WHERE key = 'me_checked'")[0]?.value !== '2') {
           const me = await client.get('/api/v1/users/me');
           const domain = String(me?.data?.company_domain ?? '');
           if (/^[a-z0-9-]{1,63}$/i.test(domain)) real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('pipedrive_company', ?)", [domain]);
           // First name of the token's user: "Added by Salvage after Jo said yes". Kept locally only.
           const first = String(me?.data?.name ?? '').trim().split(/\s+/)[0];
           if (first) real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('me_name', ?)", [first.slice(0, 40)]);
-          real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('me_checked', '1')");
+          // The user's default currency: the fallback for the base currency (see accountCurrency).
+          const cur = String(me?.data?.default_currency ?? '').toUpperCase();
+          if (/^[A-Z]{3}$/.test(cur)) real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('pipedrive_currency', ?)", [cur]);
+          real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('me_checked', '2')");
         }
         const r = await syncPipedrive(client, real, { now });
         if (r.status === 'done') await readLabels(client, real);
@@ -161,6 +165,7 @@ export async function createApp(o = {}) {
       const s = await app.syncNow();
       if (!app.syncDone()) return { state: 'stopped', message: s.message };
       if (!currentSettings(real)) return { state: 'needs_setup' };
+      alignCurrency(real, now());
       const id = scanAndSave(real, { now: now() });
       view = 'real';
       return { state: 'scanned', scan_id: id };

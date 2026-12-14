@@ -59,7 +59,8 @@ const split = (/** @type {number} */ leaking, /** @type {number} */ idle, /** @t
   if (height) el.style.height = height;
   return el;
 };
-const money = (/** @type {number} */ pence) => `£${Math.round(pence / 100).toLocaleString('en-GB')}`;
+/** Whole units in the scan's currency, the same as server/money/format.js. */
+const money = (/** @type {number} */ pence, /** @type {string} */ currency) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: /^[A-Z]{3}$/.test(currency) ? currency : 'GBP', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(pence / 100));
 
 // ---------- screens ----------
 
@@ -196,8 +197,8 @@ async function reveal() {
     h('p', { class: 'bs' }, r.rest),
     r.kind !== 'zero' && split(r.split.leaking_pence, r.split.idle_pence),
     r.kind !== 'zero' && h('div', { class: 'legend' },
-      h('span', {}, mark('leaking'), h('span', { class: 'num' }, money(r.split.leaking_pence)), h('em', {}, 'leaking now')),
-      h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence)), h('em', {}, 'idle')),
+      h('span', {}, mark('leaking'), h('span', { class: 'num' }, money(r.split.leaking_pence, r.currency)), h('em', {}, 'leaking now')),
+      h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence, r.currency)), h('em', {}, 'idle')),
       h('span', {}, h('em', {}, 'from'), h('span', { class: 'num' }, r.under.split('from ')[1]?.split(' ')[0] ?? ''), h('em', {}, 'leaks'))),
     h('p', { class: 'real' }, r.realistic && h('span', {}, 'If you win back a normal share: ', h('b', { class: 'num' }, r.realistic.split(': ')[1])), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
     r.fallback_notice && h('details', { class: 'stuck' }, h('summary', {}, `${r.fallback_notice} Why?`), h('p', { class: 'small' }, r.fallback_why)),
@@ -266,8 +267,8 @@ async function leaks(q) {
   if (!data.rows.length) list.append(h('p', { class: 'small', style: { padding: '16px' } }, 'Nothing here with these filters.'));
   return h('div', { class: 'll' },
     h('div', { class: 'llhd' },
-      h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
-        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence)} realistic${q.get('top') ? ' · top 10' : ''}`),
+      h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence, s.currency)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
+        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} realistic${q.get('top') ? ' · top 10' : ''}`),
         h('p', { class: 'small disc' }, data.disclaimer)),
       h('div', { class: 'filt' },
         fbtn('All', !q.get('rule') && !q.get('bucket'), () => go({ rule: '', bucket: '' })),

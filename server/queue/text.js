@@ -5,6 +5,7 @@
 export const LIMITS = { why_now: 280, draft: 1200, note: 4000 };
 
 import { INVISIBLE } from '../util/untrusted.js';
+import { amountsIn } from '../money/format.js';
 
 /** @param {unknown} s */
 export function clean(s) {
@@ -70,10 +71,5 @@ export function redFlags(text, known) {
   return flags;
 }
 
-/** £ figures in a text, as whole pence. "£6,000" → 600000. @param {string} text */
-export function poundsIn(text) {
-  return [...clean(text).matchAll(/£\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(k)?/gi)].map((m) => {
-    const whole = Number(m[1].replace(/,/g, ''));
-    return m[3] ? whole * 100_000 : whole * 100 + Number(m[2] ?? 0);
-  });
-}
+/** Money figures in a text, any currency, as whole hundredths. "£6,000" or "$6,000" → 600000. @param {string} text */
+export const moneyIn = (text) => amountsIn(clean(text));
