@@ -10,7 +10,7 @@ import { registerTools } from './tools/index.js';
 import { startDashboard } from '../dashboard/server.js';
 import { log } from './log.js';
 
-const VERSION = '0.1.1';
+const VERSION = '0.1.2';
 
 // Every file Salvage makes is for this user only (Spec: Security, data folder 0700, files 0600).
 if (process.platform !== 'win32') process.umask(0o077);

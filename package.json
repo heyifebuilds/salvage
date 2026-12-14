@@ -1,6 +1,6 @@
 {
   "name": "@heyife/salvage",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Finds money in lost and quiet Pipedrive deals and shows it in £. A local MCP server for Claude. Runs on your machine; nothing leaves it.",
   "keywords": [
     "mcp",

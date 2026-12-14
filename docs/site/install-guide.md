@@ -180,7 +180,7 @@ Uninstalling the extension alone may leave the data folder behind, so delete you
 If you use Claude Code or another MCP client, you can run Salvage from npm with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.1
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.2
 ```
 
 With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that in its own config file rather than your keychain, so use the Claude Desktop install if that matters to you. Your data lives in a folder called Salvage in your home folder, or wherever `SALVAGE_DATA_DIR` points.
