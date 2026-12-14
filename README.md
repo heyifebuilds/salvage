@@ -20,7 +20,7 @@ Every £ comes from plain rules in the code, with the deals behind each number o
 **From npm.** For Claude Code or another MCP client, with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.0
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.1
 ```
 
 That runs the demo, with no token. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.

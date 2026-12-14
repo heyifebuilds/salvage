@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "salvage",
   "display_name": "Salvage by heyife",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Finds money in lost and quiet Pipedrive deals. Runs on your machine. Nothing is sent to heyife.",
   "author": { "name": "heyife", "url": "https://heyife.io" },
   "homepage": "https://heyife.io/scan/",
