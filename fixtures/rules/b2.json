@@ -1,0 +1,228 @@
+{
+ "about": "B2 paying, not in CRM: live plan or paid in 90 days, no match, free domains ignored. as_of 14 Dec 2026.",
+ "as_of": "2026-12-14",
+ "deals": [
+  {
+   "id": 1,
+   "status": "won",
+   "won_time": "2025-01-01T10:00:00Z",
+   "value": 5000
+  }
+ ],
+ "stripe": {
+  "customers": [
+   {
+    "id": "cA",
+    "email": "a@unknown-acme.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "cB",
+    "email": "b@gmail.com",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "cC",
+    "email": "p2001@org1001.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "cD",
+    "email": "d@trial-co.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "cE",
+    "email": "e@paid-once.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "cF",
+    "email": "f@gone.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   }
+  ],
+  "subscriptions": [
+   {
+    "id": "sA",
+    "customer": "cA",
+    "status": "active",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1780308000
+   },
+   {
+    "id": "sB",
+    "customer": "cB",
+    "status": "active",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1780308000
+   },
+   {
+    "id": "sC",
+    "customer": "cC",
+    "status": "active",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1780308000
+   },
+   {
+    "id": "sD",
+    "customer": "cD",
+    "status": "trialing",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1796119200
+   },
+   {
+    "id": "sE",
+    "customer": "cE",
+    "status": "canceled",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1767261600
+   },
+   {
+    "id": "sF",
+    "customer": "cF",
+    "status": "canceled",
+    "currency": "gbp",
+    "items": {
+     "data": [
+      {
+       "quantity": 1,
+       "price": {
+        "unit_amount": 10000,
+        "currency": "gbp",
+        "recurring": {
+         "interval": "month",
+         "interval_count": 1
+        }
+       }
+      }
+     ]
+    },
+    "created": 1735725600
+   }
+  ],
+  "invoices": [
+   {
+    "id": "iE",
+    "customer": "cE",
+    "status": "paid",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 0,
+    "amount_due": 50000,
+    "amount_paid": 50000,
+    "amount_remaining": 0,
+    "due_date": null,
+    "created": 1794650400,
+    "status_transitions": {
+     "finalized_at": 1794650400,
+     "paid_at": 1794650400
+    }
+   },
+   {
+    "id": "iF",
+    "customer": "cF",
+    "status": "paid",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 0,
+    "amount_due": 50000,
+    "amount_paid": 50000,
+    "amount_remaining": 0,
+    "due_date": null,
+    "created": 1748772000,
+    "status_transitions": {
+     "finalized_at": 1748772000,
+     "paid_at": 1748772000
+    }
+   }
+  ]
+ }
+}

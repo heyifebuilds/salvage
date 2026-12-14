@@ -1,0 +1,9 @@
+{
+  "findings": [
+    { "deal_id": 1, "rule_id": "L2", "confidence": "High", "feature": "SSO", "quote": "No SSO" },
+    { "deal_id": 2, "rule_id": "L2", "confidence": "High", "feature": "SSO" },
+    { "deal_id": 4, "rule_id": "L2", "confidence": "High", "feature": "SSO", "quote": "Needed single sign-on" },
+    { "deal_id": 6, "rule_id": "L2", "confidence": "High", "feature": "Public API" }
+  ],
+  "skipped": []
+}

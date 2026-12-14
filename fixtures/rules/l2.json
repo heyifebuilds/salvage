@@ -1,0 +1,22 @@
+{
+  "about": "L2 lost, now fixed. SSO shipped 10 Jun 2026, Public API 1 Sep 2026. Exact match on the lost reason only.",
+  "as_of": "2026-12-14",
+  "settings": {
+    "lost_reasons": { "map": { "No SSO": "feature", "Needs API": "feature" } },
+    "features": [
+      { "name": "SSO", "aliases": ["sso", "single sign on"], "shipped_on": "2026-06-10" },
+      { "name": "Public API", "aliases": ["public api", "api"], "shipped_on": "2026-09-01" }
+    ]
+  },
+  "deals": [
+    { "id": 1, "status": "lost", "lost_reason": "No SSO", "lost_time": "2026-03-01T10:00:00Z", "about": "fires" },
+    { "id": 2, "status": "lost", "lost_reason": "No SSO", "lost_time": "2026-06-09T10:00:00Z", "about": "lost the day before it shipped: fires" },
+    { "id": 3, "status": "lost", "lost_reason": "No SSO", "lost_time": "2026-06-10T10:00:00Z", "about": "lost the day it shipped: no" },
+    { "id": 4, "status": "lost", "lost_reason": "Needed single sign-on", "lost_time": "2026-03-01T10:00:00Z", "about": "longer alias: fires" },
+    { "id": 5, "status": "lost", "lost_reason": "Needs API", "lost_time": "2026-05-01T10:00:00Z", "about": "one-word generic alias: no" },
+    { "id": 6, "status": "lost", "lost_reason": "Wanted a public API", "lost_time": "2026-05-01T10:00:00Z", "about": "two-word alias: fires" },
+    { "id": 7, "status": "lost", "lost_reason": "No SSO", "lost_time": "2024-11-01T10:00:00Z", "about": "over 24 months ago: no" },
+    { "id": 8, "status": "lost", "lost_reason": "Went with SSOcorp", "lost_time": "2026-03-01T10:00:00Z", "about": "word inside another word: no" },
+    { "id": 9, "status": "lost", "lost_reason": "No SSO", "lost_time": "2026-06-09T23:30:00Z", "about": "00:30 on 10 Jun in London (BST): same day as the ship, no" }
+  ]
+}

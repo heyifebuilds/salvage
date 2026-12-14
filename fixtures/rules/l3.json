@@ -1,0 +1,36 @@
+{
+  "about": "L3 come back later. Notes written 20 May 2026; as_of 14 Dec 2026.",
+  "as_of": "2026-12-14",
+  "settings": { "lost_reasons": { "map": { "Went quiet": "no_decision" } } },
+  "deals": [
+    { "id": 1, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "come back in October: fires High" },
+    { "id": 2, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "next quarter: fires Medium" },
+    { "id": 3, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "February is in the future: no" },
+    { "id": 4, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "03/04/2026: no date" },
+    { "id": 5, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "activity on the deal after the date: no" },
+    { "id": 6, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "activity on the person after the date: no" },
+    { "id": 7, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "remove me: held" },
+    { "id": 8, "status": "lost", "lost_reason": "Come back in September", "lost_time": "2026-04-01T10:00:00Z", "about": "date in the lost reason: fires" },
+    { "id": 9, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "date in an activity subject: fires" },
+    { "id": 10, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2024-01-01T10:00:00Z", "about": "date over 18 months ago: no" },
+    { "id": 11, "status": "open", "stage_id": 1, "about": "open deal: no" },
+    { "id": 12, "status": "lost", "lost_reason": "Went quiet", "lost_time": "2026-05-01T10:00:00Z", "about": "note HTML: fires" }
+  ],
+  "notes": [
+    { "id": 1, "deal_id": 1, "content": "Good call. They asked us to come back in October.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 2, "deal_id": 2, "content": "Asked us to come back next quarter.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 3, "deal_id": 3, "content": "Come back in February.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 4, "deal_id": 4, "content": "Come back on 03/04/2026.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 5, "deal_id": 5, "content": "Come back in October.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 6, "deal_id": 6, "content": "Come back in October.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 7, "deal_id": 7, "content": "Come back in October. Actually, please remove me from your list.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 10, "deal_id": 10, "content": "Come back in March 2024.", "add_time": "2023-12-01T10:00:00Z" },
+    { "id": 11, "deal_id": 11, "content": "Come back in October.", "add_time": "2026-05-20T10:00:00Z" },
+    { "id": 12, "deal_id": 12, "content": "<p>Come back in <b>October</b>.</p>", "add_time": "2026-05-20T10:00:00Z" }
+  ],
+  "activities": [
+    { "id": 1, "deal_id": 9, "subject": "Revisit in October", "done": false, "add_time": "2026-05-01T10:00:00Z" },
+    { "id": 2, "deal_id": 5, "subject": "Call", "done": true, "marked_as_done_time": "2026-10-05T10:00:00Z" },
+    { "id": 3, "deal_id": null, "person_id": 2006, "subject": "Call", "done": true, "marked_as_done_time": "2026-11-01T10:00:00Z" }
+  ]
+}

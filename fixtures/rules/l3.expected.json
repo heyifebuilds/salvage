@@ -1,0 +1,10 @@
+{
+  "findings": [
+    { "deal_id": 1, "rule_id": "L3", "confidence": "High", "revisit_on": "2026-10-01" },
+    { "deal_id": 2, "rule_id": "L3", "confidence": "Medium", "revisit_on": "2026-07-01" },
+    { "deal_id": 8, "rule_id": "L3", "confidence": "High", "revisit_on": "2026-09-01" },
+    { "deal_id": 9, "rule_id": "L3", "confidence": "High", "revisit_on": "2026-10-01" },
+    { "deal_id": 12, "rule_id": "L3", "confidence": "High", "revisit_on": "2026-10-01" }
+  ],
+  "skipped": [{ "deal_id": 7, "rule_id": "L3", "reason": "opt_out_hold" }]
+}

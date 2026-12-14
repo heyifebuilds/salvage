@@ -1,0 +1,42 @@
+{
+  "name": "@heyife/salvage",
+  "version": "0.1.0",
+  "description": "Salvage by heyife: finds money in lost and quiet Pipedrive deals. Runs on your machine.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "salvage": "server/index.js"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js",
+    "pack:mcpb": "node scripts/pack-mcpb.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "sql.js": "^1.17.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@anthropic-ai/mcpb": "^2.1.2",
+    "@types/node": "^22.20.8",
+    "typescript": "5.9"
+  },
+  "files": [
+    "server/",
+    "dashboard/",
+    "manifest.json",
+    "icon.png",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "overrides": {
+    "tmp": "^0.2.7"
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "findings": [
+  {
+   "entity_key": "invoice:in1",
+   "rule_id": "B3",
+   "amount": 300,
+   "deal_id": 1,
+   "label": "payment failed"
+  },
+  {
+   "entity_key": "invoice:in3",
+   "rule_id": "B3",
+   "amount": 200,
+   "deal_id": 1,
+   "label": "overdue"
+  },
+  {
+   "entity_key": "invoice:in6",
+   "rule_id": "B3",
+   "amount": 100,
+   "deal_id": null,
+   "org_id": null
+  },
+  {
+   "entity_key": "invoice:in7",
+   "rule_id": "B3",
+   "amount": 150,
+   "deal_id": 3
+  }
+ ],
+ "skipped": []
+}

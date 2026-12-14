@@ -1,0 +1,18 @@
+{
+ "findings": [
+  {
+   "entity_key": "org:1001",
+   "rule_id": "C1",
+   "confidence": "Medium",
+   "amount": 2400,
+   "deal_id": 1
+  }
+ ],
+ "skipped": [
+  {
+   "rule_id": "C1",
+   "deal_id": 4,
+   "reason": "deal_open_on_org"
+  }
+ ]
+}

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>heyife identity: forged</title>
+<meta name="claude:search" content="A brand identity sheet for heyife, built around a steel mark that melts like liquid metal when it changes shape. It shows the logo, construction rules, icon set, type scale, colours, interaction examples, navigation, footer and assets, with live demos you can hover and click. Dark, monochrome and silver, like a brand guidelines book or style guide.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--s1:#101012;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--head:#f4f4f6;--body:#cfcfd4;--mute:#8e8e96;--disp:"Funnel Display",system-ui,sans-serif;--sans:"Funnel Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--snap:cubic-bezier(.2,.85,.1,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:72px clamp(20px,4.5vw,64px) 120px}
+.eyebrow{font:12px/1 var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px}
+h1{font:500 52px/1.02 var(--disp);color:var(--head);margin:0 0 18px;letter-spacing:-.03em}
+.lede{margin:0;max-width:640px;font-size:17px}
+h2{font:500 24px/1.15 var(--disp);color:var(--head);margin:0 0 6px;letter-spacing:-.015em}
+.sub{margin:0 0 22px;color:var(--mute);max-width:620px;font-size:15px}
+section{margin-top:88px}
+.g{display:grid;gap:14px}
+.c{background:var(--s1);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:28px}
+.lab{position:absolute;left:22px;top:20px;font:11px/1 var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.light{background:#f1f1f3;border-color:#e0e0e4}
+.light .lab{color:#6e6e76}
+svg{display:block;overflow:visible}
+.ink{fill:var(--head)}.light .ink{fill:#0a0a0b}
+
+/* hero */
+.hero{grid-template-columns:1fr 1fr}
+.hero .c{min-height:520px}
+.hero .c > svg{width:46%}
+.replay{position:absolute;right:20px;top:14px;font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);background:none;border:1px solid var(--line2);border-radius:99px;padding:8px 12px;cursor:pointer}
+.replay:hover{color:var(--head)}
+.name{position:absolute;left:22px;bottom:20px;font:12px/1 var(--mono);color:var(--mute)}
+
+/* melt: one svg per object; it only goes liquid while it changes */
+.swap{position:relative}
+.swap svg{width:100%;height:100%}
+.hero .swap{width:46%;aspect-ratio:1}
+
+/* logo */
+.logos{grid-template-columns:1fr 1fr}
+.logos .c{min-height:260px}
+.lk{display:flex;align-items:center;gap:18px}
+.lk svg{height:64px;width:64px}
+.lk b{font:600 60px/1 var(--disp);letter-spacing:-.035em;color:var(--head);margin-top:-6px}
+.light .lk b{color:#0a0a0b}
+
+/* construction */
+.build{grid-template-columns:1.25fr 1fr}
+.build .c{min-height:420px}
+.build .c > svg{width:62%}
+.guide{fill:none;stroke:rgba(255,255,255,.22);stroke-width:.35}
+.gtxt{font:3px var(--mono);fill:#8e8e96}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:22px;align-self:center;justify-items:start}
+.rules li{display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.rules li svg{width:56px;height:56px}
+.rules b{display:block;font:500 17px/1.25 var(--disp);color:var(--head)}
+.rules span{font-size:14.5px;color:var(--body)}
+.build .copy{justify-content:flex-start;padding:40px 36px}
+
+/* section shapes */
+.secs{grid-template-columns:repeat(5,1fr)}
+.secs .c{min-height:170px;flex-direction:column;gap:18px}
+.secs .c svg{width:56px;height:56px}
+.secs .c span{font:12px/1 var(--mono);color:var(--mute)}
+.sm{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:14px}
+.sm .c{align-items:stretch;justify-content:flex-start;flex-direction:column;padding:56px 28px 26px;gap:18px}
+.hsz{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.hsz svg{width:24px;height:24px}
+.hsz i{width:1px;height:24px;background:var(--line2)}
+.sm p{margin:0;font-size:14.5px}
+.sdemo{padding:0!important;gap:0!important}
+.sd-hd{display:flex;align-items:center;gap:9px;padding:16px 22px;border-bottom:1px solid var(--line);background:rgba(10,10,11,.92);font:600 21px/1 var(--disp);color:var(--head);letter-spacing:-.01em}
+.sd-hd .mk{width:25px;height:25px;display:block}
+.sd-hd small{margin-left:auto;font:11px/1 var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.sd-sc{height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a2a2e transparent}
+.sd-sc section{margin:0;min-height:230px;padding:34px 24px;border-bottom:1px solid var(--line)}
+.sd-sc section b{display:block;font:500 22px/1.15 var(--disp);color:var(--head);letter-spacing:-.02em;margin:10px 0 6px}
+.sd-sc section span{font:11px/1 var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.sd-sc section p{margin:0;font-size:14.5px;color:var(--mute);max-width:360px}
+.sd-sc .end{min-height:200px;border:0}
+@media (max-width:900px){.secs{grid-template-columns:repeat(2,1fr)}.sm{grid-template-columns:1fr}}
+
+/* tools */
+.tools{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tools .c{min-height:170px;flex-direction:column;gap:18px}
+.tools .c svg{width:56px;height:56px}
+.tools .c span{font:12px/1 var(--mono);color:var(--mute)}
+
+/* icon + pattern */
+.misc{grid-template-columns:1fr 2fr}
+.misc .c{min-height:260px}
+.icons{gap:20px}
+.tile{background:#0a0a0b;border:1px solid #26262a;display:flex;align-items:center;justify-content:center}
+.tile svg{width:60%;height:60%}
+.t96{width:104px;height:104px;border-radius:24px}.t40{width:40px;height:40px;border-radius:10px}.t16{width:16px;height:16px;border-radius:4px;border:0}
+.t16 svg{width:80%;height:80%}
+.pat{padding:0}
+.pat svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* on the site */
+.site{grid-template-columns:1fr}
+.site .c{justify-content:flex-start;align-items:stretch;padding:64px 56px 52px;flex-direction:column;gap:0}
+.rule{display:flex;align-items:center;height:12px;margin-bottom:34px;max-width:520px}
+.rule i{flex:1;height:2px;background:var(--head)}
+.rule s{width:22px;height:10px;background:var(--head);clip-path:polygon(0 30%,72% 30%,100% 100%,0 100%);margin-left:-1px}
+.site h3{font:500 36px/1.12 var(--disp);color:var(--head);margin:0 0 20px;letter-spacing:-.025em;max-width:620px}
+.site ul{list-style:none;margin:0 0 34px;padding:0;display:grid;gap:12px}
+.site li{display:flex;align-items:center;gap:14px}
+.site li s{width:12px;height:8px;background:var(--head);clip-path:polygon(30% 0,100% 0,70% 100%,0 100%);flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:12px;background:var(--head);color:#0a0a0b;border-radius:99px;padding:14px 16px 14px 24px;font:600 15px/1 var(--sans);border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--head);border:1px solid var(--line2)}
+.btn .swap{width:20px;height:20px}
+.btn .ink{fill:#0a0a0b}.btn.ghost .ink{fill:var(--head)}
+.hint{font:12px/1 var(--mono);color:var(--mute);margin-left:8px}
+
+/* brief */
+.brief{border:1px solid var(--line);border-radius:20px;padding:36px 40px}
+.brief ol{margin:0;padding-left:20px;display:grid;gap:10px;max-width:760px}
+.brief b{color:var(--head);font-weight:600}
+
+/* small parts */
+.parts{grid-template-columns:repeat(3,1fr)}
+.parts .c{min-height:230px;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:56px 26px 24px;gap:18px}
+.parts .show{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.parts b.t{font:500 17px/1.2 var(--disp);color:var(--head)}
+.parts p{margin:0;font-size:14px}
+.pl{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:15px;color:var(--head)}
+.pl li{display:flex;align-items:center;gap:12px}
+.pl svg{width:12px;height:12px;flex:none}
+.pl.ck svg{width:14px;height:14px}
+.tl{display:flex;align-items:center;gap:0}
+.tl i{flex:1;height:1px;background:var(--line2)}
+.tl svg{width:22px;height:22px;flex:none}
+.tl svg.off{opacity:.3}
+.tl svg.on{width:30px;height:30px}
+.tabs{display:flex;gap:26px;font:500 17px/1 var(--disp);color:var(--mute);position:relative;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.tabs span.on{color:var(--head)}
+.tabs .bar{position:absolute;left:0;bottom:-2px;height:3px;width:54px;background:var(--head);clip-path:polygon(0 100%,6px 0,100% 0,calc(100% - 6px) 100%);transition:transform .45s var(--snap),width .45s var(--snap)}
+.ext{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:99px;padding:10px 16px;font:600 14px/1 var(--sans);color:var(--head);align-self:flex-start}
+.ext svg{width:12px;height:12px}
+.dv{display:flex;align-items:center;height:12px}
+.dv i{flex:1;height:2px;background:var(--head)}
+.dv s{width:22px;height:10px;background:var(--head);clip-path:polygon(0 30%,72% 30%,100% 100%,0 100%);margin-left:-1px}
+/* where it moves */
+.moves{grid-template-columns:1.3fr 1fr}
+.moves .c{min-height:320px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:56px 30px 28px}
+.faq{border-top:1px solid var(--line);margin-top:6px}
+.faq .q{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer;font:500 18px/1.3 var(--disp);color:var(--head);background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left}
+.faq .tg{width:30px;height:30px;border:1px solid var(--line2);border-radius:99px;display:flex;align-items:center;justify-content:center;flex:none}
+.faq .tg .swap{width:13px;height:13px}
+.faq .a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--snap);color:var(--body);font-size:15px}
+.faq .a > div{overflow:hidden}
+.faq .open + .a{grid-template-rows:1fr}
+.faq .a p{margin:0;padding:14px 0 20px;max-width:520px}
+.where{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:w}
+.where li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:14.5px}
+.where li::before{counter-increment:w;content:counter(w);font:12px/1.6 var(--mono);color:var(--mute)}
+.where b{display:block;color:var(--head);font:500 16px/1.3 var(--disp)}
+.notm{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.notm b{color:var(--head);font-weight:600}
+@media (max-width:900px){.parts,.moves{grid-template-columns:1fr}}
+
+/* interaction */
+::selection{background:#c9d1db;color:#0a0a0b}
+:focus-visible{outline:2px solid #c9d1db;outline-offset:3px}
+.ix{grid-template-columns:repeat(2,1fr)}
+.ix .c{min-height:280px;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:56px 28px 24px;gap:18px}
+.ix .show{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.ix b.t{font:500 17px/1.2 var(--disp);color:var(--head)}
+.ix p{margin:0;font-size:14px;max-width:440px}
+.ix .wide{grid-column:span 2}
+.sheen{position:relative;overflow:hidden}
+.sheen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 36%,var(--band1,rgba(201,209,219,.12)) 47%,var(--band2,rgba(255,255,255,.22)) 50%,var(--band1,rgba(201,209,219,.12)) 53%,transparent 64%);transform:translateX(-130%)}
+.sheen:hover::after,.sheen:focus-visible::after{transform:translateX(130%);transition:transform .9s cubic-bezier(.45,0,.25,1)}
+.plate.sheen::after{background:linear-gradient(105deg,transparent 30%,rgba(201,209,219,.08) 42%,rgba(255,255,255,.18) 50%,rgba(201,209,219,.08) 58%,transparent 70%)}
+.plate.sheen:hover::after{transition:transform 1.3s cubic-bezier(.4,0,.2,1)}
+.plate{width:min(100%,340px);background:#151518;border:1px solid var(--line);border-radius:16px;padding:22px 22px 20px;transition:border-color .25s;cursor:default}
+.plate:hover{border-color:rgba(201,209,219,.45)}
+.plate .ph{display:block;margin:0 0 6px;font:500 22px/1.15 var(--disp);color:var(--head)}
+.plate span{font-size:14px;color:var(--body)}
+.fbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:12px;border:0;border-radius:99px;padding:14px 16px 14px 24px;font:600 15px/1 var(--sans);cursor:pointer;background:#f4f4f6;color:#0a0a0b;--band1:rgba(74,79,87,.08);--band2:rgba(74,79,87,.2)}
+.fbtn.ghost{background:transparent;color:var(--head);box-shadow:inset 0 0 0 1px var(--line2);--band1:rgba(201,209,219,.1);--band2:rgba(255,255,255,.2)}
+.fbtn .swap{width:18px;height:18px}
+.fbtn .ink{fill:#0a0a0b}.fbtn.ghost .ink{fill:var(--head)}
+.lnk{position:relative;color:var(--head);text-decoration:none;font-size:17px;padding-bottom:4px}
+.lnk::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--head);clip-path:polygon(0 100%,4px 0,100% 0,calc(100% - 4px) 100%);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--snap)}
+.lnk:hover::after,.lnk:focus-visible::after{transform:scaleX(1)}
+.fo{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fo input{background:#0d0d0f;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;color:var(--head);font:15px var(--sans);width:200px}
+.rv{display:grid;gap:10px;width:min(100%,360px)}
+.rv div{background:#151518;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px;color:var(--head)}
+.rv.go div{animation:rvIn .6s cubic-bezier(.25,.8,.2,1) both}
+.rv.go div:nth-child(2){animation-delay:.12s}.rv.go div:nth-child(3){animation-delay:.24s}
+@keyframes rvIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.mini{background:none;border:1px solid var(--line2);border-radius:99px;color:var(--mute);font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+.send{position:relative;overflow:hidden}
+.send .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#4a4f57;transform:scaleX(0);transform-origin:left}
+.send.busy .prog{animation:prog 1.2s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes prog{to{transform:scaleX(1)}}
+.rulesx{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rulesx li{border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14.5px}
+.rulesx b{display:block;color:var(--head);font:500 16px/1.3 var(--disp);margin-bottom:2px}
+@media (max-width:900px){.ix,.rulesx{grid-template-columns:1fr}.ix .wide{grid-column:auto}}
+@media (prefers-reduced-motion:reduce){.sheen::after{display:none}}
+
+/* nav and footer */
+.navd{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#0a0a0b}
+.hd{position:relative;display:flex;align-items:center;gap:22px;padding:18px 24px;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+.hd.scr{background:rgba(10,10,11,.92);border-bottom-color:var(--line)}
+.hd .lg{display:inline-flex;align-items:center;gap:9px;font:600 21px/1 var(--disp);color:var(--head);letter-spacing:-.01em;cursor:pointer}
+.hd .lg .mk{width:25px;height:25px;display:block}
+.hd .sl{width:7px;height:18px;background:var(--line3,#4a4f57);clip-path:polygon(64% 0,100% 0,36% 100%,0 100%)}
+.hd nav{position:relative;display:flex;gap:22px;font:500 14px/1 var(--sans);color:var(--mute)}
+.hd nav a{color:inherit;text-decoration:none;padding:6px 0;transition:color .2s;cursor:pointer}
+.hd nav a:hover,.hd nav a.on{color:var(--head)}
+.hd nav .bar{position:absolute;left:0;bottom:-6px;height:3px;background:var(--head);clip-path:polygon(0 100%,4px 0,100% 0,calc(100% - 4px) 100%);transition:transform .45s var(--snap),width .45s var(--snap)}
+.hd .cta{margin-left:auto;padding:11px 18px;font-size:14px}
+.navbody{padding:26px 24px 22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;border-top:1px solid var(--line)}
+.navbody p{margin:0;font-size:14px;max-width:560px}
+.navbody .ctl{display:flex;gap:10px}
+.navnotes{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.navnotes li{border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14.5px}
+.navnotes b{display:block;color:var(--head);font:500 16px/1.3 var(--disp);margin-bottom:2px}
+.navg{grid-template-columns:1fr 1fr 1fr;margin-top:18px}
+.navg .c{min-height:250px;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:56px 26px 22px;gap:16px}
+.navg .show{flex:1;display:flex;align-items:center;justify-content:center}
+.navg b.t{font:500 17px/1.2 var(--disp);color:var(--head)}
+.navg p{margin:0;font-size:14px}
+.phone{width:200px;border:1px solid var(--line2);border-radius:22px;background:#0a0a0b;overflow:hidden}
+.phone .top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.phone .top .lg{display:inline-flex;align-items:center;gap:7px;font:600 16px/1 var(--disp);color:var(--head)}
+.phone .top .lg svg{width:19px;height:19px}
+.phone .mb{width:34px;height:34px;border:1px solid var(--line2);border-radius:99px;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.phone .mb .swap{width:14px;height:14px}
+.phone .menu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--snap)}
+.phone .menu>div{overflow:hidden}
+.phone.open .menu{grid-template-rows:1fr}
+.phone .menu a{display:block;padding:11px 16px;border-top:1px solid var(--line);font:500 15px/1 var(--disp);color:var(--head);text-decoration:none}
+.ft2{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:18px 0;border-top:1px solid var(--line)}
+.ft2 .lg{display:inline-flex;align-items:center;gap:8px;font:600 18px/1 var(--disp);color:var(--head)}
+.ft2 .lg svg{width:21px;height:21px}
+.ft2 .rt{display:flex;align-items:center;gap:8px}
+.fi{width:38px;height:38px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;color:#c9d1db;transition:box-shadow .25s,color .25s;cursor:pointer}
+.fi:hover,.fi:focus-visible{color:#f4f4f6;box-shadow:inset 0 0 0 1px rgba(201,209,219,.55)}
+.fi svg{width:16px;height:16px;fill:currentColor}
+.fi.gh svg{width:17px;height:17px}
+.ftl{display:inline-flex;align-items:center;gap:7px;font:600 14px/1 var(--sans);color:#c9d1db;text-decoration:none;padding:10px 6px;cursor:pointer;transition:color .2s}
+.ftl:hover,.ftl:focus-visible{color:#f4f4f6}
+.ftl svg{width:11px;height:11px}
+.ftl .ink{fill:currentColor}
+.ftb{display:inline-flex;align-items:center;gap:8px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2);padding:10px 15px;font:600 14px/1 var(--sans);color:var(--head);margin-left:6px}
+.ftb svg{width:11px;height:11px}.ftb .ink{fill:currentColor}
+.ftopt{grid-template-columns:1fr 1fr}
+.ftopt .c{min-height:200px}
+@media (max-width:900px){.navg,.ftopt,.navnotes{grid-template-columns:1fr}.hd nav{display:none}.navbody{grid-template-columns:1fr}}
+
+/* light section */
+.lsec{border-radius:18px;overflow:hidden;background-color:#e9ecf0;background-image:var(--grain,none);color:#4a4f57;padding:40px 36px 36px;border:1px solid var(--line)}
+.lsec .eb{font:11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#4a4f57}
+.lsec .h{font:500 38px/1.05 var(--disp);letter-spacing:-.02em;color:#0a0a0b;margin:12px 0 26px}
+.lsec .pc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lsec .pp{background:#141416;border:1px solid #141416;border-radius:16px;padding:22px;color:#c9d1db;transition:border-color .25s}
+.lsec .pp:hover{border-color:#4a4f57}
+.lsec .pp b{display:block;color:#f4f4f6;font:500 16px/1.2 var(--disp)}
+.lsec .pp .n{display:block;color:#f4f4f6;font:500 40px/1 var(--disp);letter-spacing:-.02em;margin:12px 0 8px}
+.lsec .pp span{font-size:14px}
+.lsec ul{list-style:none;margin:22px 0 0;padding:18px 0 0;border-top:1px solid rgba(74,79,87,.3);display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;font-size:14.5px;color:#0a0a0b}
+.lsec li{display:flex;align-items:center;gap:10px}
+.lsec li svg{width:13px;height:13px;flex:none}
+.lsec li .ink{fill:#0a0a0b}
+.lrules{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lrules li{border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14.5px}
+.lrules b{display:block;color:var(--head);font:500 16px/1.3 var(--disp);margin-bottom:2px}
+.kit{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.kit .k{border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.kit .sw{height:120px;display:flex;align-items:center;justify-content:center;gap:9px;font:600 20px/1 var(--disp)}
+.kit .sw svg{width:30px;height:30px}
+.kit .sw.dk{background:#0a0a0b;color:#f4f4f6}.kit .sw.dk .ink{fill:#f4f4f6}
+.kit .sw.lt{background:#f4f4f6;color:#0a0a0b}.kit .sw.lt .ink{fill:#0a0a0b}
+.kit .sw.tr{background-color:#1a1a1d;background-image:linear-gradient(45deg,#232327 25%,transparent 25%,transparent 75%,#232327 75%),linear-gradient(45deg,#232327 25%,transparent 25%,transparent 75%,#232327 75%);background-size:16px 16px;background-position:0 0,8px 8px;color:#f4f4f6}.kit .sw.tr .ink{fill:#f4f4f6}
+.kit .sw.pf{background:#141416}
+.kit .av{width:76px;height:76px;border-radius:50%;background:#0a0a0b;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px var(--line2)}
+.kit .av svg{width:40px;height:40px}.kit .av .ink{fill:#f4f4f6}
+.kit .cap{padding:12px 14px;font-size:13.5px}
+.kit .cap b{display:block;color:var(--head);font:500 15px/1.3 var(--disp)}
+@media (max-width:900px){.lsec .pc,.lsec ul,.lrules,.kit{grid-template-columns:1fr}}
+
+/* type */
+.ty{border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.ty .r{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:baseline;padding:22px 26px;border-top:1px solid var(--line)}
+.ty .r:first-child{border-top:0}
+.ty .m{font:12px/1.55 var(--mono);color:var(--mute)}
+.ty .m b{display:block;color:var(--head);font:500 14px/1.3 var(--sans);margin-bottom:4px}
+.ty .x{color:var(--head);min-width:0}
+.t-d{font:500 72px/.98 var(--disp);letter-spacing:-.042em}
+.t-h2{font:500 52px/1.02 var(--disp);letter-spacing:-.035em}
+.t-h3{font:500 26px/1.1 var(--disp);letter-spacing:-.03em}
+.t-le{font:400 21px/1.5 var(--sans);color:#dcdce0!important}
+.t-b{font:400 17px/1.55 var(--sans);color:#dcdce0!important;max-width:58ch}
+.t-s{font:400 15px/1.5 var(--sans);color:#a8a8b0!important}
+.t-l{font:500 12.5px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#a8a8b0!important}
+.t-btn{font:600 16px/1 var(--sans)}
+.t-ch{background:linear-gradient(180deg,#fff 0%,#fff 30%,#e6eaef 45%,#f7f9fb 50%,#c6ccd5 52%,#d5dae1 62%,#eef1f4 80%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fams{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.fams .f{border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.fams .f .a{font-size:46px;line-height:1;color:var(--head);margin-bottom:12px}
+.fams .f b{display:block;color:var(--head);font:500 16px/1.3 var(--sans)}
+.fams .f span{font-size:13.5px}
+@media (max-width:900px){.ty .r{grid-template-columns:1fr;gap:8px}.t-d{font-size:46px}.t-h2{font-size:36px}.fams{grid-template-columns:1fr}}
+
+/* materials */
+.pal{grid-template-columns:repeat(4,1fr)}
+.sw{border-radius:20px;border:1px solid var(--line);overflow:hidden;background:var(--s1)}
+.sw i{display:block;height:120px}
+.sw div{padding:16px 18px 18px}
+.sw b{display:block;font:500 17px/1.2 var(--disp);color:var(--head)}
+.sw code{font:12px/1 var(--mono);color:var(--mute)}
+.sw span{display:block;margin-top:8px;font-size:14px}
+.mat{grid-template-columns:repeat(2,1fr);margin-top:14px}
+.mat .c{min-height:300px;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:28px}
+.mat .demo{flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding-top:24px}
+.mat .demo .swap{width:120px;height:120px}
+.mat .demo > svg{width:120px;height:120px}
+.mat b.t{font:500 18px/1.2 var(--disp);color:var(--head);margin-bottom:4px}
+.mat p{margin:0;font-size:14.5px;max-width:420px}
+.mat .chrome-line{max-width:none;font:500 40px/1.05 var(--disp);letter-spacing:-.03em;color:var(--head);text-align:center}
+.chrome-line em{font-style:normal;background:linear-gradient(180deg,#fff 0%,#dfe4ea 30%,#8a9099 52%,#c9d1db 72%,#f6f8fa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.render{width:100%;height:100%;min-height:150px;border:1px dashed rgba(255,255,255,.18);border-radius:14px;display:flex;align-items:center;justify-content:center;font:12px/1.4 var(--mono);color:var(--mute);text-align:center;padding:16px}
+.never{margin-top:14px;border:1px solid var(--line);border-radius:20px;padding:22px 26px;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:14.5px}
+.never b{color:var(--head);font-weight:600;margin-right:4px}
+@media (max-width:900px){.pal,.mat{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.pal,.mat{grid-template-columns:1fr}}
+
+@media (max-width:900px){.hero,.logos,.build,.misc{grid-template-columns:1fr}.tools{grid-template-columns:repeat(2,1fr)}h1{font-size:40px}.site .c{padding:56px 24px 32px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Forged from one bar of steel</h1>
+  <p class="lede">Like the metal-benders: one piece of steel, shaped into exactly the tool the moment needs. While it changes it goes liquid and loses all form. When it lands it is sharp, rigid and ready. Everything here is flat and cut from the same stock, so it all belongs together.</p>
+
+  <section style="margin-top:56px">
+    <div class="g hero">
+      <div class="c"><span class="lab">The mark</span><button class="replay" id="replay">Replay</button>
+        <div class="swap" id="forge" aria-label="heyife mark"></div>
+        <span class="name">Liquid steel takes shape, then holds</span></div>
+      <div class="c"><span class="lab">Any tool it needs</span><div class="swap" id="cycle"></div><span class="name" id="cyname">the mark</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Logo</h2>
+    <p class="sub">The "hi" mark with heyife in Funnel Display, the site's headline type.</p>
+    <div class="g logos">
+      <div class="c"><span class="lab">On dark</span><div class="lk"><svg viewBox="0 0 100 100" data-tool="hi"></svg><b>heyife</b></div></div>
+      <div class="c light"><span class="lab">On light</span><div class="lk"><svg viewBox="0 0 100 100" data-tool="hi"></svg><b>heyife</b></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>One stock, three rules</h2>
+    <p class="sub">Everything in the identity is made the same way. This is what makes it a system, not just a logo.</p>
+    <div class="g build">
+      <div class="c"><span class="lab">Construction</span><svg id="cons" viewBox="-8 -8 116 116" aria-hidden="true"></svg></div>
+      <div class="c copy"><ul class="rules">
+        <li><svg viewBox="0 0 100 100"><rect class="ink" x="0" y="43" width="100" height="14"/></svg><div><b>One bar width</b><span>Every stroke is the same thickness of steel.</span></div></li>
+        <li><svg viewBox="0 0 100 100"><path class="ink" d="M36 34L64 16V84L36 102Z" transform="translate(0 -9)"/></svg><div><b>Blade-cut ends</b><span>Ends are cut on a slant, all at the same angle, like steel off a blade.</span></div></li>
+        <li><svg viewBox="0 0 100 100"><path class="ink" d="M8 90V60A42 42 0 0 1 92 60V90H78V60A28 28 0 0 0 22 60V90Z"/></svg><div><b>One bend</b><span>Curves use the same bend, so a curve in the logo matches a curve anywhere else.</span></div></li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <p class="sub">Three families from Google Fonts. Funnel has a slightly squared, engineered feel that suits the steel. Headings sit tight, body text has room.</p>
+    <div class="fams">
+      <div class="f"><div class="a" style="font-family:var(--disp);font-weight:500;letter-spacing:-.04em">Aa</div><b>Funnel Display</b><span>Headings and the wordmark. Weight 500, 600 for the wordmark.</span></div>
+      <div class="f"><div class="a" style="font-family:var(--sans)">Aa</div><b>Funnel Sans</b><span>Body, buttons, forms. Weight 400, 600 for buttons and labels.</span></div>
+      <div class="f"><div class="a" style="font-family:var(--mono);font-size:40px">Aa</div><b>IBM Plex Mono</b><span>Small uppercase labels and figures in examples. Weight 500.</span></div>
+    </div>
+    <div class="ty">
+      <div class="r"><div class="m"><b>Display</b>Funnel Display 500<br>46 to 76px · line 0.98<br>tracking -0.042em</div><div class="x t-d">I build sales systems that <span class="t-ch">close more deals.</span></div></div>
+      <div class="r"><div class="m"><b>Section heading</b>Funnel Display 500<br>36 to 60px · line 1.02<br>tracking -0.035em</div><div class="x t-h2">How I build</div></div>
+      <div class="r"><div class="m"><b>Card heading</b>Funnel Display 500<br>22 to 28px · line 1.1<br>tracking -0.03em</div><div class="x t-h3">Connected data</div></div>
+      <div class="r"><div class="m"><b>Lede</b>Funnel Sans 400<br>18 to 22px · line 1.5<br>#dcdce0</div><div class="x t-le">I listen to your team, connect your data and build the system around how you sell.</div></div>
+      <div class="r"><div class="m"><b>Body</b>Funnel Sans 400<br>17px · line 1.55<br>#dcdce0</div><div class="x t-b">One shared ID, so your CRM shows each customer's full lifecycle, from the first signal to the signed deal.</div></div>
+      <div class="r"><div class="m"><b>Small</b>Funnel Sans 400<br>15px · line 1.5<br>#a8a8b0</div><div class="x t-s">First build live in two weeks. Fixed price. No minimum term.</div></div>
+      <div class="r"><div class="m"><b>Label</b>IBM Plex Mono 500<br>12.5px · uppercase<br>tracking 0.08em · #a8a8b0</div><div class="x t-l">What this is</div></div>
+      <div class="r"><div class="m"><b>Button</b>Funnel Sans 600<br>16px · line 1</div><div class="x t-btn">Tell me about your team</div></div>
+    </div>
+    <p class="sub" style="margin-top:14px">Sizes scale with the screen between the two numbers. The chrome phrase is the only gradient text, and only on the three moments in Materials.</p>
+  </section>
+
+  <section>
+    <h2>The tools</h2>
+    <p class="sub">The same steel, shaped into what the site needs. These replace every line icon on the site: button arrows, external links, list checks, FAQ toggles, replay.</p>
+    <div class="g tools" id="tools"></div>
+  </section>
+
+  <section>
+    <h2>Section shapes</h2>
+    <p class="sub">Five more pieces of the same steel, for the header logo. When you scroll into a section, the logo melts into that section's shape, then back to hi when you stop. Each one carries about the same amount of metal as hi, so the melt looks like the steel reshaping, not growing or shrinking.</p>
+    <div class="g secs" id="secs"></div>
+    <div class="sm">
+      <div class="c"><span class="lab">At header size, 24px</span><div class="hsz" id="hsz"></div>
+        <p>Every shape stays readable at the size of the header logo. Each is drawn from the real thing. The ingot and stack are cast bars with their ends sloped at the blade-cut angle. The rack is the mark's upright with offcuts resting on arms that tip up at the ends. The steps are one bar bent like a stair stringer, with the mark's blade cuts at both ends. Signal is three uprights under one blade cut.</p>
+        <p>Rules: one melt per section entered. Back to hi about 0.5s after scrolling stops, and never before the shape has held for 0.5s. At most one melt a second. Off for reduced motion: the logo stays hi.</p></div>
+      <div class="c sdemo"><div class="sd-hd"><span class="mk" id="sdMk"></span>heyife<small>Scroll inside</small></div>
+        <div class="sd-sc" id="sdSc"><section><span>Top of page</span><b>Start here</b><p>The logo is hi. Scroll down slowly, then stop.</p></section><section data-k="stack"><span>Section 1</span><b>Shape: stack</b><p>Scroll into this section and the logo melts into the stack, then back to hi when you stop.</p></section><section data-k="rack"><span>Section 2</span><b>Shape: rack</b><p>Scroll into this section and the logo melts into the rack, then back to hi when you stop.</p></section><section data-k="signal"><span>Section 3</span><b>Shape: signal</b><p>Scroll into this section and the logo melts into the signal, then back to hi when you stop.</p></section><section data-k="steps"><span>Section 4</span><b>Shape: steps</b><p>Scroll into this section and the logo melts into the steps, then back to hi when you stop.</p></section><section data-k="ingot"><span>Section 5</span><b>Shape: ingot</b><p>Scroll into this section and the logo melts into the ingot, then back to hi when you stop.</p></section><section class="end"><span>End</span><p>Scroll back up and each section melts the logo again.</p></section></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Small parts</h2>
+    <p class="sub">The pieces between the headlines. Each one is cut from the same stock as the mark.</p>
+    <div class="g parts">
+      <div class="c"><span class="lab">List marker</span><div class="show"><ul class="pl"><li><svg viewBox="0 0 100 100" data-tool="bullet"></svg>One set of numbers for everyone</li><li><svg viewBox="0 0 100 100" data-tool="bullet"></svg>A forecast you can trust</li></ul></div><b class="t">Offcut bullets</b><p>A small blade-cut piece replaces round dots in every list.</p></div>
+      <div class="c"><span class="lab">Included lists</span><div class="show"><ul class="pl ck"><li><svg viewBox="0 0 100 100" data-tool="check"></svg>The build, live in your tools</li><li><svg viewBox="0 0 100 100" data-tool="check"></svg>You own everything built</li></ul></div><b class="t">Forged checks</b><p>For lists of things included or promised, like the price section.</p></div>
+      <div class="c"><span class="lab">External link</span><div class="show"><span class="ext">LinkedIn <svg viewBox="0 0 100 100" data-tool="out"></svg></span></div><b class="t">Out arrow</b><p>The arrow, turned to point out. Used on any link that leaves the site.</p></div>
+      <div class="c"><span class="lab">Timeline</span><div class="show"><div class="tl"><svg class="off" viewBox="0 0 100 100" data-tool="bullet"></svg><i></i><svg class="on" viewBox="0 0 100 100" data-tool="bullet"></svg><i></i><svg class="off" viewBox="0 0 100 100" data-tool="bullet"></svg><i></i><svg class="off" viewBox="0 0 100 100" data-tool="bullet"></svg></div></div><b class="t">Cut markers</b><p>Steps on a line are offcuts. The current step is bigger and full white, the rest are dimmed.</p></div>
+      <div class="c"><span class="lab">Tabs</span><div class="show"><div class="tabs" id="tabs"><span class="on">Listen</span><span>Prove</span><span>Build</span><span>Check</span><span class="bar"></span></div></div><b class="t">Sliding bar</b><p>A blade-cut steel bar slides to the active tab and stops dead. Click the tabs.</p></div>
+      <div class="c"><span class="lab">Section divider</span><div class="show"><div class="dv"><i></i><s></s></div></div><b class="t">Blade-tip rule</b><p>Only at the start of major sections. Rows inside a section keep plain hairlines.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where the metal moves</h2>
+    <p class="sub">The melt is the signature, so it only happens in three places, plus the form when it sends. Everywhere else, things stay still or move rigidly.</p>
+    <div class="g moves">
+      <div class="c"><span class="lab">FAQ toggle: click a question</span>
+        <div class="faq" id="faq">
+          <button class="q" type="button" aria-expanded="false">Our CRM is a mess. Is that a problem? <span class="tg"><span class="swap"></span></span></button><div class="a"><div><p>No. Week one starts by mapping what is there and where it disagrees. Cleaning it up is often the first build.</p></div></div>
+          <button class="q" type="button" aria-expanded="false">Who owns what you build? <span class="tg"><span class="swap"></span></span></button><div class="a"><div><p>You do. Everything is built in your tools and handed over.</p></div></div>
+        </div>
+      </div>
+      <div class="c"><span class="lab">The three places</span>
+        <ol class="where">
+          <li><div><b>The logo, on page load</b>Liquid steel forms the mark, then it holds still.</div></li>
+          <li><div><b>Button arrows, on hover</b>The arrow melts into the next tool: a check, a plus.</div></li>
+          <li><div><b>Toggles, on open</b>The FAQ plus and the phone menu bars melt into a close as they open. A real change of state, so the melt means something.</div></li>
+        </ol>
+        <p class="notm"><b>Plus:</b> the contact form, when it sends: the arrow melts into a check.</p><p class="notm" style="margin-top:12px;padding-top:0;border:0"><b>Not here:</b> tabs, cards, scrolling, list markers, or every icon on the page. Those stay still or slide rigidly.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Icon and pattern</h2>
+    <p class="sub">The pattern is offcuts from the stock: the same blade-cut bars, laid out like steel on a rack. Use it once on the site, quietly, behind the final call to action.</p>
+    <div class="g misc">
+      <div class="c icons"><span class="lab">Icon 104 · 40 · 16</span><div class="tile t96"><svg viewBox="0 0 100 100" data-tool="hi"></svg></div><div class="tile t40"><svg viewBox="0 0 100 100" data-tool="hi"></svg></div><div class="tile t16"><svg viewBox="0 0 100 100" data-tool="hi"></svg></div></div>
+      <div class="c pat"><span class="lab" style="z-index:1;background:var(--s1);padding:6px 8px;margin:-6px -8px;border-radius:6px">Pattern</span><svg id="pat" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>On the site</h2>
+    <p class="sub">Dividers end in a blade cut, list markers are small offcuts, and button arrows melt into another tool on hover.</p>
+    <div class="g site"><div class="c">
+      <div class="rule"><i></i><s></s></div>
+      <h3>Your team sells. I build the system around them.</h3>
+      <ul><li><s></s>Rules and reporting the team trusts</li><li><s></s>Built with you, then handed over</li></ul>
+      <div class="btns">
+        <button class="btn" data-a="arrow" data-b="check">Tell me about your team <span class="swap"></span></button>
+        <button class="btn ghost" data-a="arrow" data-b="chart">See the work <span class="swap"></span></button>
+        <span class="hint">hover the buttons</span>
+      </div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2>Interaction</h2>
+    <p class="sub">One hover language for the whole site: light moving over steel. Try each one.</p>
+    <div class="g ix">
+      <div class="c"><span class="lab">Cards: hover</span><div class="show"><div class="plate sheen"><b class="ph">RevOps</b><span>Clean, connected data and a CRM that shows each customer's full lifecycle.</span></div></div><b class="t">Steel plate</b><p>The border sharpens to silver at once, then one band of light sweeps slowly across. The card stays where it is, without shadows or a cursor glow.</p></div>
+      <div class="c"><span class="lab">Buttons: hover</span><div class="show"><button class="fbtn sheen" data-a="arrow" data-b="check">Tell me about your team <span class="swap"></span></button><button class="fbtn ghost sheen" data-a="down" data-b="plus">Steal my method <span class="swap"></span></button></div><b class="t">Light across, arrow melts</b><p>The button stays flat while light runs across it once and the arrow melts into the next tool.</p></div>
+      <div class="c"><span class="lab">Text links: hover</span><div class="show"><a class="lnk" href="#" onclick="return false">Read how a build runs</a></div><b class="t">Blade underline</b><p>A thin blade-cut line draws in from the left and stops dead. The section menu uses the same sliding steel bar as the tabs.</p></div>
+      <div class="c"><span class="lab">Keyboard focus: press Tab</span><div class="show fo"><input type="text" placeholder="Work email" aria-label="Work email example"><button class="fbtn ghost" type="button">Focus me</button></div><b class="t">Silver outline</b><p>Every focusable thing gets the same 2px silver outline with a small gap. Needed for anyone using a keyboard, and it matches the steel.</p></div>
+      <div class="c"><span class="lab">On scroll</span><div class="show"><div class="rv go" id="rv"><div>Leadership: where the number needs to come from</div><div>Reps: how they sell day to day</div><div>Your tools: CRM, product, billing</div></div></div><b class="t">Slide and lock <button class="mini" id="rvBtn" type="button">Replay</button></b><p>Content arrives with a short 16px slide that eases into a firm stop, each item a beat after the last. It never fades slowly or melts.</p></div>
+      <div class="c"><span class="lab">Form: click send</span><div class="show"><button class="fbtn send" id="send" type="button"><span id="sendT">Send</span> <span class="swap"></span><span class="prog"></span></button></div><b class="t">Forging, then done</b><p>While sending, a steel bar runs along the button. On success the arrow melts into a check. The one extra melt, because it is the moment someone gets in touch.</p></div>
+    </div>
+    <ul class="rulesx">
+      <li><b>Selection</b>Selected text is silver, #c9d1db, with dark text.</li>
+      <li><b>No custom cursor</b>Keep the normal cursor, since custom cursors read as a gimmick.</li>
+      <li><b>Phones</b>No hover, so melts happen only on taps (FAQ, form) and the logo on load.</li>
+      <li><b>Reduced motion</b>If someone asks for less motion, every melt becomes an instant swap and the sheen is off.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Assets to make</h2>
+    <p class="sub">Files the identity still needs before launch.</p>
+    <ul class="rulesx">
+      <li><b>Favicon set</b>The mark at 16, 32, 48, 180 and 512px, plus favicon.ico, flat off-white on near-black.</li>
+      <li><b>Share image</b>1200 x 630 for links on LinkedIn and Slack: the mark, the headline and the steel palette.</li>
+      <li><b>LinkedIn banner</b>The big moment for a real polished-steel render of the mark, made in a 3D tool.</li>
+      <li><b>Profile picture</b>A square of the mark on near-black for LinkedIn, GitHub and anywhere else with an avatar.</li>
+    </ul>
+    <h3 class="sm" style="margin-top:28px">Export kit</h3>
+    <p class="sub">Monochrome only, with no colour version. The polished-steel render is the special version, done as material instead of colour.</p>
+    <div class="kit">
+      <div class="k"><div class="sw dk"><svg viewBox="0 0 100 100" data-tool="hi"></svg>heyife</div><div class="cap"><b>On dark</b>Off-white on near-black.</div></div>
+      <div class="k"><div class="sw lt"><svg viewBox="0 0 100 100" data-tool="hi"></svg>heyife</div><div class="cap"><b>On light</b>Near-black on off-white.</div></div>
+      <div class="k"><div class="sw tr"><svg viewBox="0 0 100 100" data-tool="hi"></svg>heyife</div><div class="cap"><b>Transparent</b>One for dark backgrounds, one for light.</div></div>
+      <div class="k"><div class="sw pf"><span class="av"><svg viewBox="0 0 100 100" data-tool="hi"></svg></span></div><div class="cap"><b>Profile picture</b>The mark centred on near-black, square and safe for circle crops.</div></div>
+    </div>
+    <p class="sub" style="margin-top:14px">Each comes as the mark alone and the mark with the wordmark, in SVG and PNG.</p>
+
+  </section>
+
+  <section>
+    <h2>Light section</h2>
+    <p class="sub">One section per page can turn light, for the moment that matters most. On this site that is the price.</p>
+    <div class="lsec">
+      <span class="eb">Price</span>
+      <div class="h">Fixed price, one cycle at a time.</div>
+      <div class="pc"><div class="pp"><b>First cycle</b><span class="n">£0,000</span><span>Price shown on the site</span></div><div class="pp"><b>Each cycle after</b><span class="n">£0,000</span><span>Price shown on the site</span></div></div>
+      <ul><li><svg viewBox="0 0 100 100" data-tool="check"></svg>The build, live in your tools</li><li><svg viewBox="0 0 100 100" data-tool="check"></svg>14 days of fixes after handover</li><li><svg viewBox="0 0 100 100" data-tool="check"></svg>A walkthrough video</li><li><svg viewBox="0 0 100 100" data-tool="check"></svg>You own everything built</li></ul>
+    </div>
+    <ul class="lrules">
+      <li><b>Flat light steel</b>Very light silver, #e9ecf0, with grain and kept flat, because a gradient would be chrome sitting still.</li>
+      <li><b>Dark plates on top</b>Cards stay near-black with no drop shadow. Hover sharpens the border, like every card.</li>
+      <li><b>One per page</b>Use it once per page at most, with graphite hairlines and small text and forged checks in near-black.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Navigation and footer</h2>
+    <p class="sub">The header and footer frame every page, so they stay quiet. Hover the logo and the links, then use the controls.</p>
+    <div class="navd">
+      <div class="hd" id="hd">
+        <span class="lg" id="hdLogo"><span class="mk"></span>heyife</span><span class="sl" aria-hidden="true"></span>
+        <nav id="hdNav"><a class="on">What I build</a><a>Example</a><a>How I build</a><a>Price</a><a>Questions</a><span class="bar"></span></nav>
+        <button class="fbtn sheen cta" type="button">Tell me about your team</button>
+      </div>
+      <div class="navbody"><p>At the top of the page the header has no background. Once you scroll, it gets near-black and a hairline underneath.</p>
+        <div class="ctl"><button class="mini" id="hdScroll" type="button">Show scrolled</button></div></div>
+    </div>
+    <ul class="navnotes">
+      <li><b>Logo</b>The mark melts in on load, then holds still. On hover it melts into an arrow and back.</li>
+      <li><b>Divider</b>The slash after the logo is a small piece of steel at the blade-cut angle.</li>
+      <li><b>Section links</b>Hover brightens the text. The steel bar sits only under the section you are reading, and slides as you scroll.</li>
+      <li><b>No progress line</b>The steel bar under the current section is the only reading marker.</li>
+    </ul>
+    <div class="g navg">
+      <div class="c"><span class="lab">Phone menu: tap</span><div class="show"><div class="phone" id="phone"><div class="top"><span class="lg"><svg viewBox="0 0 100 100" data-tool="hi"></svg>heyife</span><button class="mb" type="button" aria-label="Menu" aria-expanded="false"><span class="swap"></span></button></div><div class="menu"><div><a>What I build</a><a>Example</a><a>Price</a><a>Questions</a></div></div></div></div><b class="t">Bars melt into a close</b><p>Three blade-cut bars. Opening the menu is a real change of state, so it melts, the same rule as the FAQ.</p></div>
+      <div class="c"><span class="lab">Header CTA</span><div class="show"><button class="fbtn sheen" type="button">Tell me about your team</button></div><b class="t">Same as every button</b><p>Flat, with one sweep of light on hover.</p></div>
+      <div class="c"><span class="lab">Background</span><div class="show" style="flex-direction:column;gap:10px;align-items:stretch"><div class="hd" style="padding:12px 14px;border:1px solid var(--line);border-radius:12px"><span style="font-size:13px;color:var(--mute)">Top of page: none</span></div><div class="hd scr" style="padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#111113"><span style="font-size:13px;color:var(--head)">Scrolled: near-black, hairline</span></div></div><b class="t">Solid, not frosted</b><p>No frosted-glass blur. It is the generic app look and fights the steel.</p></div>
+    </div>
+    <h3 class="sm" style="margin-top:40px">Footer</h3>
+    <div class="g" style="grid-template-columns:1fr">
+      <div class="c" style="flex-direction:column;align-items:stretch;justify-content:center;padding:56px 26px 22px"><span class="lab">Footer</span>
+        <div class="ft2"><span class="lg"><svg viewBox="0 0 100 100" data-tool="hi"></svg>heyife</span><div class="rt"><a class="ftl" tabindex="0">LinkedIn <svg viewBox="0 0 100 100" data-tool="out"></svg></a><a class="ftl" tabindex="0">GitHub <svg viewBox="0 0 100 100" data-tool="out"></svg></a><span class="ftb">Try Sift <svg viewBox="0 0 100 100" data-tool="out"></svg></span></div></div>
+        <p style="margin:6px 0 0;font-size:14px">LinkedIn and GitHub as words with the forged out arrow, matching the About section, so no third-party logos appear. Links are silver and turn off-white on hover. The logo here is still.</p></div>
+    
+</div>
+  </section>
+
+  <section>
+    <h2>Materials</h2>
+    <p class="sub">Chrome has one job: it is light hitting metal that is moving or important. Everything at rest stays flat.</p>
+    <div class="g pal">
+      <div class="sw"><i style="background:#f4f4f6"></i><div><b>Off-white</b><code>#f4f4f6</code><span>The mark, the tools, headlines.</span></div></div>
+      <div class="sw"><i style="background:#c9d1db"></i><div><b>Silver</b><code>#c9d1db</code><span>Hairlines, small details, the light in the sheen.</span></div></div>
+      <div class="sw"><i style="background:#4a4f57"></i><div><b>Graphite</b><code>#4a4f57</code><span>The dark band in the sheen, quiet borders.</span></div></div>
+      <div class="sw"><i style="background:#0a0a0b;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)"></i><div><b>Near-black</b><code>#0a0a0b</code><span>The ground everything sits on.</span></div></div>
+    </div>
+    <div class="g mat">
+      <div class="c"><span class="lab">1 · At rest</span><div class="demo"><svg viewBox="0 0 100 100" data-tool="hi"></svg></div><b class="t">Flat steel</b><p>Marks, icons, dividers and buttons are flat off-white when still.</p></div>
+      <div class="c"><span class="lab">2 · In motion</span><div class="demo"><div class="swap" id="sheenDemo"></div></div><b class="t">The sheen</b><p>Whenever the metal changes shape, a band of light runs across it while it is liquid, and is gone when it lands. This is the brand's signature moment.</p></div>
+      <div class="c"><span class="lab">3 · Three moments</span><div class="demo"><p class="chrome-line">that <em>close more deals.</em></p></div><b class="t">Chrome phrases on three moments</b><p>Chrome text is one phrase inside a big headline, and only on three moments: the hero, the free kits and the final call to action. Body text and buttons stay flat.</p></div>
+      <div class="c"><span class="lab">4 · Hero renders</span><div class="demo"><div class="render">Real polished-steel render of the mark<br>made in Blender or Spline, not code</div></div><b class="t">Big still moments</b><p>For the share image, LinkedIn banner and proposal covers: the mark as real polished steel. This is where "expensive blacksmith" lives. Make it in a 3D tool. Faked in code, it looks like plastic.</p></div>
+    </div>
+    <div class="never"><span><b>Never:</b>bevels or embossing</span><span>glossy chrome on the logo</span><span>chrome on body text or UI</span><span>drips or blobs at rest</span><span>chrome phrases beyond the three moments</span></div>
+  </section>
+
+  <section>
+    <h2>For the site build</h2>
+    <p class="sub">The short version to hand over.</p>
+    <div class="brief"><ol>
+      <li><b>Flat steel only.</b> Off-white #f4f4f6 on #0a0a0b, or #0a0a0b on light. No bevels, no glossy chrome, no gradients on the mark.</li>
+      <li><b>One stock.</b> Every mark, icon and divider uses one bar width, blade-cut ends at the same angle, and one bend.</li>
+      <li><b>Liquid while changing, solid at rest.</b> When something changes shape (a logo loading, an arrow on hover, an icon swapping), it melts: it loses its form, flows, and snaps back dead sharp. Once it lands it is always crisp steel.</li>
+      <li><b>Chrome is light on metal.</b> Only as the sheen during a melt, one chrome phrase on each of three headlines (hero, free kits, final call to action), or a real 3D render for big still moments. Palette: off-white #f4f4f6, silver #c9d1db, graphite #4a4f57, near-black #0a0a0b.</li>
+      <li><b>Type.</b> Funnel Display 500 for headings with tight tracking, Funnel Sans for body and buttons, IBM Plex Mono for small uppercase labels. Full scale in Type above and in DESIGN.md.</li>
+      <li><b>Shape it to the job.</b> Use the tool set for every arrow, check, toggle and external link, and offcuts for bullets and timeline steps, in place of a stock icon library.</li>
+      <li><b>Melt in three places only.</b> The logo on load, button arrows on hover, toggles on open (FAQ and phone menu), plus the form arrow melting into a check when it sends. Tabs slide rigidly. The pattern appears once, behind the final call to action.</li>
+          <li><b>One hover language.</b> Cards and buttons: border sharpens and one band of light sweeps across. Nothing floats or glows. Links: blade underline draws in. Header: no background at the top, solid near-black with a hairline once scrolled, steel bar under the current section. Footer: text links with the out arrow, no social icons. Light section: at most one per page, flat light steel with dark plates and no gradient. Focus: 2px silver outline on everything. Scroll: 12px slide that stops dead.</li>
+    </ol></div>
+  </section>
+</main>
+<script src="forged.js"></script>
+<script>
+var T=FORGE.T,melter=FORGE.melter,fill=FORGE.fill;
+document.querySelectorAll('[data-tool]').forEach(function(s){fill(s,s.dataset.tool)});
+
+/* the mark: liquid steel resolving into the "hi", replayable */
+var fbox=document.getElementById('forge'),fm=melter(fbox,'hi',{dur:1700,max:9});
+document.getElementById('replay').onclick=function(){fbox.innerHTML='';fm=melter(fbox,'hi',{dur:1700,max:9})};
+
+/* any tool it needs */
+var order=['hi','arrow','check','chart','plus','close'],ci=0,cy=melter(document.getElementById('cycle'),'hi',{instant:true,dur:1700,max:7}),cyn=document.getElementById('cyname');
+(function loop(){setTimeout(function(){ci=(ci+1)%order.length;cy.to(order[ci],function(){cyn.textContent=T[order[ci]].name;loop()})},1500)})();
+
+/* materials: the sheen demo, melting back and forth */
+(function(){var m=melter(document.getElementById('sheenDemo'),'hi',{instant:true,dur:1700,max:7}),k=['arrow','hi'],i=0;(function loop(){setTimeout(function(){m.to(k[i%2],function(){i++;loop()})},1300)})()})();
+
+/* FAQ: the plus melts into a close as the answer opens */
+document.querySelectorAll('#faq .q').forEach(function(q){var m=melter(q.querySelector('.swap'),'plus',{instant:true,dur:800,max:6});
+  q.addEventListener('click',function(){var o=!q.classList.contains('open');q.classList.toggle('open',o);q.setAttribute('aria-expanded',o);(function go(){if(m.busy){setTimeout(go,40);return}m.to(o?'close':'plus')})()})});
+/* tabs: a rigid steel bar slides to the active tab */
+(function(){var t=document.getElementById('tabs'),bar=t.querySelector('.bar'),sp=[].slice.call(t.querySelectorAll('span:not(.bar)'));
+  function place(e){bar.style.width=e.offsetWidth+'px';bar.style.transform='translateX('+e.offsetLeft+'px)'}
+  sp.forEach(function(e){e.style.cursor='pointer';e.addEventListener('click',function(){sp.forEach(function(x){x.classList.remove('on')});e.classList.add('on');place(e)})});
+  if(document.fonts)document.fonts.ready.then(function(){place(t.querySelector('.on'))});place(t.querySelector('.on'))})();
+
+/* interaction demos */
+document.querySelectorAll('.ix .fbtn[data-a]').forEach(function(b){var m=melter(b.querySelector('.swap'),b.dataset.a,{instant:true,dur:800,max:6,sheen:b.classList.contains('ghost')?'dark':'light'});FORGE.hoverPair(b,m,b.dataset.a,b.dataset.b)});
+document.getElementById('rvBtn').onclick=function(){var r=document.getElementById('rv');r.classList.remove('go');void r.offsetWidth;r.classList.add('go')};
+(function(){var b=document.getElementById('send'),t=document.getElementById('sendT'),m=melter(b.querySelector('.swap'),'arrow',{instant:true,dur:900,max:6,sheen:'light'}),busy=false;
+  b.onclick=function(){if(busy)return;busy=true;t.textContent='Sending';b.classList.add('busy');
+    setTimeout(function(){b.classList.remove('busy');t.textContent='Sent';m.to('check',function(){setTimeout(function(){t.textContent='Send';m.to('arrow',function(){busy=false})},1800)})},1250)}})();
+
+/* nav demo */
+(function(){var lg=document.getElementById('hdLogo'),m=melter(lg.querySelector('.mk'),'hi',{dur:1500,max:8});FORGE.hoverPair(lg,m,'hi','arrow');
+  var nav=document.getElementById('hdNav'),bar=nav.querySelector('.bar'),as=[].slice.call(nav.querySelectorAll('a')),hd=document.getElementById('hd'),btn=document.getElementById('hdScroll'),i=0,t=null;
+  function place(e){bar.style.width=e.offsetWidth+'px';bar.style.transform='translateX('+e.offsetLeft+'px)'}
+  function set(k){as.forEach(function(a){a.classList.remove('on')});as[k].classList.add('on');place(as[k])}
+  as.forEach(function(a,k){a.addEventListener('click',function(){i=k;set(k)})});
+  btn.onclick=function(){var on=!hd.classList.contains('scr');hd.classList.toggle('scr',on);btn.textContent=on?'Show top of page':'Show scrolled';clearInterval(t);
+    if(on){i=0;set(0);t=setInterval(function(){i=(i+1)%as.length;set(i)},1600)}else{set(0)}};
+  (document.fonts?document.fonts.ready:Promise.resolve()).then(function(){place(as[0])});place(as[0])})();
+/* phone menu */
+(function(){var ph=document.getElementById('phone'),b=ph.querySelector('.mb'),m=melter(b.querySelector('.swap'),'menu',{instant:true,dur:800,max:6});
+  b.addEventListener('click',function(){var o=!ph.classList.contains('open');ph.classList.toggle('open',o);b.setAttribute('aria-expanded',o);(function go(){if(m.busy){setTimeout(go,40);return}m.to(o?'close':'menu')})()})})();
+
+/* section shapes and the scroll melt demo */
+var SEC=['stack','rack','signal','steps','ingot'];
+document.getElementById('secs').innerHTML=SEC.map(function(k){return '<div class="c"><svg viewBox="0 0 100 100">'+T[k].d+'</svg><span>'+T[k].name+'</span></div>'}).join('');
+document.getElementById('hsz').innerHTML=['hi'].concat(SEC).map(function(k,i){return (i===1?'<i></i>':'')+'<svg viewBox="0 0 100 100" aria-label="'+T[k].name+'">'+T[k].d+'</svg>'}).join('');
+(function(){var sc=document.getElementById('sdSc'),m=melter(document.getElementById('sdMk'),'hi',{instant:true,dur:700,max:7});
+  FORGE.sectionMelt(m,sc,[].map.call(sc.querySelectorAll('section[data-k]'),function(el){return {el:el,k:el.dataset.k}}))})();
+
+/* tools row */
+document.getElementById('tools').innerHTML=['arrow','down','out','check','plus','minus','close','menu','replay','chart'].map(function(k){return '<div class="c"><svg viewBox="0 0 100 100">'+T[k].d+'</svg><span>'+T[k].name+'</span></div>'}).join('');
+
+/* buttons: the arrow melts into another tool and back */
+document.querySelectorAll('.btn').forEach(function(b){var m=melter(b.querySelector('.swap'),b.dataset.a,{instant:true,dur:900,max:6,sheen:b.classList.contains('ghost')?'dark':'light'});FORGE.hoverPair(b,m,b.dataset.a,b.dataset.b)});
+
+/* construction drawing: the mark plus guides showing width, cut and bend */
+document.getElementById('cons').innerHTML=
+ '<g class="guide"><path d="M13 -6V106M27 -6V106M73 -6V106M87 -6V106"/><path d="M-6 4H106M-6 13H106M-6 62H106M-6 96H106"/><circle cx="38" cy="62" r="25"/><circle cx="38" cy="62" r="11"/><circle cx="68" cy="77" r="19"/><circle cx="68" cy="77" r="5"/></g>'+
+ '<g style="opacity:.92">'+T.hi.d+'</g>'+
+ '<text class="gtxt" x="13" y="-2">14</text><text class="gtxt" x="88.5" y="13">cut</text><text class="gtxt" x="30" y="40">bend</text>';
+
+/* pattern: rows of blade-cut offcuts, a few longer pieces picked out */
+(function(){var p='';for(var row=0;row<9;row++){var y=row*30,x=-40+(row%2)*22;var i=0;while(x<640){var long=((i*7+row*5)%11)===0,L=long?96:30;
+  p+='<path d="M'+x+' '+(y+14)+'L'+(x+9)+' '+y+'H'+(x+L)+'L'+(x+L-9)+' '+(y+14)+'Z" opacity="'+(long?.85:.16)+'"/>';x+=L+14;i++}}
+  document.getElementById('pat').innerHTML='<g fill="#f4f4f6">'+p+'</g>'})();
+</script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+{
+  "about": "L1 lost on timing or budget, 3 to 12 calendar months. as_of 14 Dec 2026.",
+  "as_of": "2026-12-14",
+  "settings": {
+    "lost_reasons": { "map": { "Timing": "timing", "Budget": "budget", "Competitor": "competitor" } },
+    "skips": { "dnc_person_label_ids": [], "customer_org_label_ids": [201], "cooldown_days": 90 }
+  },
+  "orgs": [{ "id": 1011, "label_ids": [201] }],
+  "people": [
+    { "id": 2008, "org_id": 1008, "emails": ["buyer@acme.example"] },
+    { "id": 2009, "org_id": 1009, "emails": ["new@acme.example"] }
+  ],
+  "deals": [
+    { "id": 1, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-09-14T10:00:00Z", "about": "exactly 3 months: fires" },
+    { "id": 2, "status": "lost", "lost_reason": "Budget", "lost_time": "2025-12-14T10:00:00Z", "about": "exactly 12 months: fires" },
+    { "id": 3, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-09-17T10:00:00Z", "about": "2.9 months: no" },
+    { "id": 4, "status": "lost", "lost_reason": "Timing", "lost_time": "2025-12-11T10:00:00Z", "about": "12.1 months: no" },
+    { "id": 5, "status": "lost", "lost_reason": "Competitor", "lost_time": "2026-06-01T10:00:00Z", "about": "competitor: no" },
+    { "id": 6, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "org_id": 1006, "about": "org has an open deal: skipped" },
+    { "id": 7, "status": "open", "stage_id": 1, "org_id": 1006, "about": "the open deal on 6's org" },
+    { "id": 8, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "about": "new deal under another org, same domain: skipped" },
+    { "id": 9, "status": "open", "stage_id": 1, "about": "the open deal on acme.example" },
+    { "id": 10, "status": "lost", "lost_reason": null, "lost_time": "2026-06-01T10:00:00Z", "about": "blank reason: no finding in M1" },
+    { "id": 11, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "about": "org labelled Customer: skipped" },
+    { "id": 12, "status": "lost", "lost_reason": " timing ", "lost_time": "2026-06-01T10:00:00Z", "about": "case and spaces: fires" },
+    { "id": 13, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "is_deleted": true, "about": "deleted: nothing" }
+  ]
+}

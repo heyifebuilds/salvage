@@ -1,0 +1,30 @@
+{
+  "about": "Q1 quiet proposal. Stage 4 is the proposal stage. as_of 14 Dec 2026, London.",
+  "as_of": "2026-12-14",
+  "settings": { "stages": { "proposal": [4] }, "skips": { "dnc_person_label_ids": [101], "customer_org_label_ids": [], "cooldown_days": 90 } },
+  "people": [{ "id": 2012, "org_id": 1012, "emails": ["x@dnc.example"], "label_ids": [101] }],
+  "deals": [
+    { "id": 1, "stage_id": 4, "stage_change_time": "2026-11-30T10:00:00Z", "about": "day 14: fires" },
+    { "id": 2, "stage_id": 4, "stage_change_time": "2026-12-01T10:00:00Z", "about": "day 13: no" },
+    { "id": 3, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "last_incoming_mail_time": "2026-11-05T09:00:00Z", "about": "buyer replied: no" },
+    { "id": 4, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "note after: no" },
+    { "id": 5, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "done activity after: no" },
+    { "id": 6, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "last_outgoing_mail_time": "2026-11-08T09:00:00Z", "about": "rep chased, no reply: fires, Chased" },
+    { "id": 7, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "app task ticked: fires" },
+    { "id": 8, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "open task, not done: fires" },
+    { "id": 9, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "note before the stage move: fires" },
+    { "id": 10, "stage_id": 3, "stage_change_time": "2026-11-01T10:00:00Z", "about": "not a proposal stage: no" },
+    { "id": 11, "stage_id": 4, "status": "lost", "lost_time": "2026-11-20T10:00:00Z", "stage_change_time": "2026-11-01T10:00:00Z", "about": "lost: no" },
+    { "id": 12, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "about": "person on do-not-contact: skipped" },
+    { "id": 13, "stage_id": 4, "stage_change_time": null, "add_time": "2026-11-20T10:00:00Z", "about": "no stage change time, uses add_time: fires" }
+  ],
+  "notes": [
+    { "id": 1, "deal_id": 4, "content": "<p>Spoke to them</p>", "add_time": "2026-11-10T10:00:00Z" },
+    { "id": 2, "deal_id": 9, "content": "Sent proposal", "add_time": "2026-10-30T10:00:00Z" }
+  ],
+  "activities": [
+    { "id": 1, "deal_id": 5, "done": true, "marked_as_done_time": "2026-11-12T10:00:00Z" },
+    { "id": 2, "deal_id": 7, "subject": "Leak scan: follow up", "note": "rls:42", "done": true, "marked_as_done_time": "2026-11-12T10:00:00Z" },
+    { "id": 3, "deal_id": 8, "done": false, "add_time": "2026-11-12T10:00:00Z" }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "findings": [
+  {
+   "entity_key": "customer:cA",
+   "rule_id": "B2",
+   "amount": 1200
+  },
+  {
+   "entity_key": "customer:cD",
+   "rule_id": "B2",
+   "amount": 1200,
+   "label": "on a trial, not paying yet"
+  },
+  {
+   "entity_key": "customer:cE",
+   "rule_id": "B2",
+   "amount": 500,
+   "label": "paid in the last 90 days"
+  }
+ ],
+ "skipped": []
+}

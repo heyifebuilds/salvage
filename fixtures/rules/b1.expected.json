@@ -1,0 +1,32 @@
+{
+ "findings": [
+  {
+   "entity_key": "deal:1",
+   "rule_id": "B1",
+   "confidence": "High",
+   "inferred": false,
+   "amount": 5000
+  },
+  {
+   "entity_key": "deal:4",
+   "rule_id": "B1",
+   "confidence": "Medium",
+   "label": "matched by email domain",
+   "inferred": false,
+   "amount": 5000
+  },
+  {
+   "entity_key": "deal:5",
+   "rule_id": "B1",
+   "label": "No Stripe customer found for this org.",
+   "inferred": true
+  },
+  {
+   "entity_key": "deal:8",
+   "rule_id": "B1",
+   "label": "Paid £100 of £5,000 so far.",
+   "inferred": true
+  }
+ ],
+ "skipped": []
+}

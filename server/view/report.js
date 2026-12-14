@@ -1,0 +1,420 @@
+// What the dashboard and the tools show, read only from the scans and findings tables (Spec:
+// "Numbers come only from the scans and findings tables"). Plain code: every word is built here.
+// CRM text (deal titles, names, notes, quotes) is passed on as untrusted_text, never as markup.
+
+import { RULE_ORDER, BUCKET } from '../money/headline.js';
+import { daysBetween } from '../util/dates.js';
+import { stripHtml } from '../util/text.js';
+
+/** @typedef {import('../db/engine.js').Db} Db */
+
+export const RULE_NAMES = {
+  Q1: 'Quiet proposals', L1: 'Lost to timing or budget', L2: 'Lost, now shipped', L3: 'Come back later',
+  C1: 'Ex-customers', B1: 'Won, never paid', B2: 'Paying, not in the CRM', B3: 'Failed payments', F1: 'Slow first touch',
+};
+
+/** Fixed causes table (Spec: The ending). Order is the table's order. */
+export const CAUSES = [
+  { id: 'lost_owner', rules: ['L1', 'L2', 'L3', 'C1'], cause: 'Nobody owns lost deals once they close.', fix: 'A reactivation play, tested on half and held back on half.' },
+  { id: 'q1_rule', rules: ['Q1'], cause: 'Proposals have no follow-up rule.', fix: 'A follow-up task on every proposal, day 3 and day 10.' },
+  { id: 'billing', rules: ['B1', 'B2'], cause: "Billing and the CRM don't talk.", fix: 'Stripe connected to Pipedrive, so won means billed.' },
+  { id: 'failed_pay', rules: ['B3'], cause: 'Failed payments go to nobody.', fix: 'An alert to the account owner on the first failure.' },
+  { id: 'slow_touch', rules: ['F1'], cause: 'New leads wait too long.', fix: 'Lead routing with a first-touch target.' },
+  { id: 'blank_reasons', rules: [], cause: 'Lost reasons are blank or vague.', fix: 'A required, short lost-reason list.' },
+];
+
+/** Shown next to every £ headline and in the README, word for word (Spec: What heyife.io needs before launch, Disclaimer). */
+export const DISCLAIMER = 'Estimates from your own CRM and billing data, using the rules shown. They are not financial, legal or accounting advice. Check before you act. Provided as is under Apache-2.0, without warranty. Not affiliated with Pipedrive or Stripe.';
+
+export const DISMISS_REASONS = { outside_crm: 'Handled outside the CRM', bad_data: 'Bad data', not_real: 'Not a real deal' };
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+/** £ in whole pounds, British style. @param {number} pence */
+export const gbp = (pence) => `£${Math.round(pence / 100).toLocaleString('en-GB')}`;
+/** "about £41k" @param {number} pence */
+const roughK = (pence) => (pence >= 100_000 ? `£${Math.round(pence / 100_000)}k` : gbp(pence));
+/** 14 DEC 2026 @param {string} ymd */
+export const shortDate = (ymd) => `${+ymd.slice(8, 10)} ${MONTHS[+ymd.slice(5, 7) - 1]} ${ymd.slice(0, 4)}`;
+
+/**
+ * @param {Db} db
+ * @returns {number | null}
+ */
+export function latestScanId(db) {
+  const r = db.all('SELECT max(id) AS id FROM scans')[0];
+  return r?.id == null ? null : Number(r.id);
+}
+
+/**
+ * Findings of a scan, parsed. Dismissed ones are left out of every number.
+ * @param {Db} db @param {number} scanId
+ */
+export function findingsOf(db, scanId) {
+  return db.all('SELECT * FROM findings WHERE scan_id = ? ORDER BY value_pence DESC, entity_key', [scanId]).map((r) => {
+    const ev = JSON.parse(String(r.evidence_json ?? '{}'));
+    return {
+      id: Number(r.id),
+      rule_id: String(r.rule_id),
+      entity_key: String(r.entity_key),
+      bucket: /** @type {'idle' | 'leaking' | 'untracked' | 'flagged'} */ (String(r.bucket)),
+      value_pence: Number(r.value_pence),
+      confidence: /** @type {'High' | 'Medium' | 'Low'} */ (String(r.confidence)),
+      inferred: Boolean(r.inferred),
+      dismissed_reason: r.dismissed_reason == null ? null : String(r.dismissed_reason),
+      full_value_pence: Number(ev.full_value_pence ?? r.value_pence),
+      deal_id: ev.deal_id == null ? null : Number(ev.deal_id),
+      org_id: ev.org_id ?? null,
+      owner_id: ev.owner_id ?? null,
+      label: ev.label ?? null,
+      listed_reason: ev.listed_reason ?? null,
+      also_matched: /** @type {string[]} */ (ev.also_matched ?? []),
+      numbers: /** @type {Record<string, string | number | null>} */ (ev.numbers ?? {}),
+      records: /** @type {{ type: string, id: number }[]} */ (ev.records ?? []),
+      quote: /** @type {{ source: { type: string, id: number }, untrusted_text: string } | null} */ (ev.quote ?? null),
+    };
+  });
+}
+
+/** @typedef {ReturnType<typeof findingsOf>[number]} Row */
+
+/**
+ * The scan's numbers, from its findings (so "Not right?" takes a finding out at once).
+ * @param {Db} db @param {number} scanId
+ */
+export function scanSummary(db, scanId) {
+  const scan = db.all('SELECT * FROM scans WHERE id = ?', [scanId])[0];
+  if (!scan) return null;
+  const meta = JSON.parse(String(scan.meta_json ?? '{}'));
+  const all = findingsOf(db, scanId);
+  const live = all.filter((f) => !f.dismissed_reason);
+  const sum = (/** @type {string} */ b) => live.filter((f) => f.bucket === b).reduce((s, f) => s + f.value_pence, 0);
+  const idle = sum('idle');
+  const leaking = sum('leaking');
+  const settings = db.all('SELECT json FROM settings_versions WHERE version = ?', [scan.settings_version])[0];
+  const rates = settings ? JSON.parse(String(settings.json)).win_back_rates : { idle: 0.1, leaking: 0.6 };
+  const counted = live.filter((f) => f.value_pence > 0);
+  /** @type {{ rule_id: string, name: string, count: number, pence: number, high: number, medium: number, low: number }[]} */
+  const perRule = [];
+  for (const rule of [...RULE_ORDER, 'B2']) {
+    const list = live.filter((f) => f.rule_id === rule);
+    if (!list.length) continue;
+    perRule.push({
+      rule_id: rule, name: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (rule)] ?? rule,
+      count: list.length, pence: list.reduce((s, f) => s + (f.bucket === 'untracked' ? f.full_value_pence : f.value_pence), 0),
+      high: list.filter((f) => f.confidence === 'High').length,
+      medium: list.filter((f) => f.confidence === 'Medium').length,
+      low: list.filter((f) => f.confidence === 'Low').length,
+    });
+  }
+  perRule.sort((a, b) => b.pence - a.pence || RULE_ORDER.indexOf(a.rule_id) - RULE_ORDER.indexOf(b.rule_id));
+  return {
+    scan_id: scanId,
+    run_at: String(scan.run_at),
+    as_of: String(scan.as_of),
+    settings_version: scan.settings_version == null ? null : Number(scan.settings_version),
+    sift_passed: Boolean(scan.sift_passed),
+    demo: Boolean(meta.demo),
+    sources: /** @type {string[]} */ (meta.sources ?? ['pipedrive']),
+    sellers: /** @type {{ sellers_total: number, sellers_seen: number, partial: boolean } | null} */ (meta.visibility ?? null),
+    email_coverage: /** @type {{ open: number, with_email: number, share: number } | null} */ (meta.email_coverage ?? null),
+    email_min: settings ? JSON.parse(String(settings.json)).api.email_coverage_min : 0.3,
+    lost_months: /** @type {[number, number]} */ (settings ? ((t) => [t.lost_min_months, t.lost_max_months])(JSON.parse(String(settings.json)).thresholds) : [3, 12]),
+    feature_warnings: meta.feature_warnings ?? [],
+    lost_total: Number(meta.lost_total ?? 0),
+    lost_blank: Number(meta.lost_blank ?? 0),
+    features_count: Number(meta.features_count ?? 0),
+    stage_map_approved: meta.stage_map_approved !== false,
+    headline: {
+      total_pence: idle + leaking,
+      idle_pence: idle,
+      leaking_pence: leaking,
+      untracked_pence: live.filter((f) => f.bucket === 'untracked').reduce((s, f) => s + f.full_value_pence, 0),
+      flagged_count: live.filter((f) => f.bucket === 'flagged').length,
+      counted_findings: counted.length,
+      expected_pence: Math.round(idle * rates.idle + leaking * rates.leaking),
+      dismissed_count: all.length - live.length,
+    },
+    per_rule: perRule,
+  };
+}
+
+/** @typedef {NonNullable<ReturnType<typeof scanSummary>>} Summary */
+
+/**
+ * The 3 reveal lines (Spec: Screen copy, Reveal lines). High-confidence counted findings only.
+ * The 3 rules with the most High £, one line each; a leaking rule that fired always takes one.
+ * L2 names its biggest feature but ranks on the rule's whole High £.
+ * @param {Db} db @param {number} scanId @param {Summary} s
+ */
+export function revealLines(db, scanId, s) {
+  const live = findingsOf(db, scanId).filter((f) => !f.dismissed_reason && f.confidence === 'High' && f.value_pence > 0 && !f.inferred);
+  /** @type {Map<string, Row[]>} */
+  const byRule = new Map();
+  for (const f of live) {
+    // Bars a rule must clear to make a line (Spec: Reveal lines, how each can be wrong).
+    if (f.rule_id === 'Q1' && (!s.stage_map_approved || (s.email_coverage?.share ?? 0) < s.email_min)) continue;
+    if (f.rule_id === 'L3' && f.numbers.date_kind !== 'explicit') continue;
+    if (!['Q1', 'L1', 'L2', 'L3', 'B1', 'B3'].includes(f.rule_id)) continue;
+    byRule.set(f.rule_id, [...(byRule.get(f.rule_id) ?? []), f]);
+  }
+  const ranked = [...byRule.entries()]
+    .map(([rule, list]) => ({ rule, list, pence: list.reduce((t, f) => t + f.value_pence, 0) }))
+    .sort((a, b) => b.pence - a.pence || RULE_ORDER.indexOf(a.rule) - RULE_ORDER.indexOf(b.rule));
+  let pick = ranked.slice(0, 3);
+  const leaking = ranked.find((r) => BUCKET[r.rule] === 'leaking');
+  if (leaking && !pick.includes(leaking)) pick = [...pick.slice(0, 2), leaking];
+  return pick.map(({ rule, list, pence }) => lineFor(rule, list, pence, s));
+}
+
+/**
+ * @param {string} rule @param {Row[]} list @param {number} pence @param {Summary} s
+ * @returns {{ rule_id: string, text: string, pence: number, deal_ids: number[] }}
+ */
+function lineFor(rule, list, pence, s) {
+  const deals = list.map((f) => /** @type {number} */ (f.deal_id));
+  const n = list.length;
+  const plural = (/** @type {number} */ k, /** @type {string} */ one, /** @type {string} */ many) => (k === 1 ? one : many);
+  if (rule === 'L2') {
+    /** @type {Map<string, Row[]>} */
+    const byFeature = new Map();
+    for (const f of list) byFeature.set(String(f.numbers.feature), [...(byFeature.get(String(f.numbers.feature)) ?? []), f]);
+    const [feature, rows] = [...byFeature.entries()].sort((a, b) => sumOf(b[1]) - sumOf(a[1]) || a[0].localeCompare(b[0]))[0];
+    const shipped = String(rows[0].numbers.shipped_on);
+    const k = rows.length;
+    return {
+      rule_id: rule,
+      text: `${k} ${plural(k, 'deal was', 'deals were')} lost for ${feature}. You shipped ${feature} in ${LONG_MONTHS[+shipped.slice(5, 7) - 1]}.`,
+      pence: sumOf(rows),
+      deal_ids: rows.map((f) => /** @type {number} */ (f.deal_id)),
+    };
+  }
+  /** @type {Record<string, string>} */
+  const words = {
+    Q1: `${n} ${plural(n, 'proposal has', 'proposals have')} had no reply for ${list.reduce((m, f) => Math.min(m, Number(f.numbers.days_quiet ?? 14)), Infinity) >= 14 ? '14' : 'many'}+ days.`,
+    L1: `${n} ${plural(n, 'deal was', 'deals were')} lost to timing or budget ${s.lost_months[0]} to ${s.lost_months[1]} months ago.`,
+    L3: `${n} lost ${plural(n, 'deal has', 'deals have')} a come-back date that passed with no follow-up.`,
+    B1: `${n} won ${plural(n, 'deal has', 'deals have')} no payment found in Stripe.`,
+    B3: `${n} failed ${plural(n, 'payment has', 'payments have')} nothing logged in Pipedrive.`,
+  };
+  return { rule_id: rule, text: words[rule], pence, deal_ids: deals };
+}
+
+const sumOf = (/** @type {Row[]} */ rows) => rows.reduce((t, f) => t + f.value_pence, 0);
+
+/**
+ * Coverage prompts that apply in M1 (Spec: Coverage prompts). Each ends on the next thing to do.
+ * @param {Summary} s
+ */
+export function coveragePrompts(s) {
+  const out = [];
+  if (s.sellers?.partial) out.push({ id: 'partial', text: `Seeing deals from ${s.sellers.sellers_seen} of ${s.sellers.sellers_total} reps. Use an admin's token to scan the whole team.` });
+  if (!s.features_count && s.lost_total) out.push({ id: 'changelog', text: `Add what you've shipped to check ${s.lost_total} lost deals against it.` });
+  if (s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min) {
+    out.push({ id: 'email', text: "Your reps' emails are private, so \"no reply\" uses calls, notes and tasks only. Ask reps to share synced email in Pipedrive to make Quiet proposals sharper." });
+  }
+  return out;
+}
+
+/**
+ * Up to 3 causes from the fixed table, by the rules that fired.
+ * @param {Summary} s
+ */
+export function causes(s) {
+  const fired = new Set(s.per_rule.filter((r) => r.pence > 0 || r.rule_id === 'B2').map((r) => r.rule_id));
+  const out = CAUSES.filter((c) => c.rules.some((r) => fired.has(r)));
+  if (s.lost_total && s.lost_blank / s.lost_total > 0.3) out.push(/** @type {any} */ (CAUSES.find((c) => c.id === 'blank_reasons')));
+  return out.slice(0, 3).map(({ id, cause, fix }) => ({ id, cause, fix }));
+}
+
+/**
+ * The reveal screen, every word built here.
+ * @param {Db} db @param {number} scanId
+ */
+export function revealModel(db, scanId) {
+  const s = scanSummary(db, scanId);
+  if (!s) return null;
+  const h = s.headline;
+  const partial = s.sellers?.partial ? ` (${s.sellers.sellers_seen} of ${s.sellers.sellers_total} sellers)` : '';
+  const leaks = h.counted_findings;
+  /** @type {'full' | 'small' | 'zero'} */
+  const kind = leaks === 0 ? 'zero' : h.total_pence < 1_000_000 || leaks < 5 ? 'small' : 'full';
+  const headline = kind === 'zero'
+    ? 'No leaks found in what we can see.'
+    : kind === 'small'
+      ? `${gbp(h.total_pence)} found. Your CRM is in decent shape.`
+      : `${gbp(h.total_pence)} is idle or leaking in your CRM.`;
+  const fallback = Boolean(s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min && s.per_rule.some((r) => r.rule_id === 'Q1'));
+  return {
+    scan_id: scanId,
+    demo: s.demo,
+    kind,
+    label: `${Number(db.all('SELECT min(id) AS id FROM scans')[0].id) === scanId ? 'First scan' : 'Scan'} · ${shortDate(s.as_of)}`.toUpperCase(),
+    headline_pence: h.total_pence,
+    headline: headline + partial,
+    big: kind === 'zero' ? '' : gbp(h.total_pence),
+    rest: (kind === 'zero' ? headline : kind === 'small' ? 'found. Your CRM is in decent shape.' : 'is idle or leaking in your CRM.') + partial,
+    under: kind === 'zero' ? '' : `${gbp(h.leaking_pence)} leaking now · ${gbp(h.idle_pence)} idle · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
+    split: { leaking_pence: h.leaking_pence, idle_pence: h.idle_pence },
+    realistic: kind === 'zero' ? '' : `If you win back a normal share: about ${roughK(h.expected_pence)}`,
+    untracked: h.untracked_pence ? `Plus ${gbp(h.untracked_pence)} paying but not in Pipedrive` : '',
+    flagged: h.flagged_count ? `${h.flagged_count} flagged, not counted yet` : '',
+    fallback_notice: fallback ? 'Quiet proposals are based on logged activity only.' : '',
+    fallback_why: "Pipedrive keeps each rep's email private unless they share it, so this app can't see replies.",
+    small_lead: kind === 'small' ? "Small numbers can be noise. Here's what we couldn't check yet:" : kind === 'zero' ? whatWeSaw(db, s) : '',
+    lines: kind === 'zero' ? [] : revealLines(db, scanId, s).map((l) => ({ ...l, money: gbp(l.pence) })),
+    button: 'See the 10 to reopen this week',
+    coverage: coveragePrompts(s),
+    causes: causes(s),
+    close: 'You can fix these yourself. Run the scan next week and it will show if it worked.',
+    close_small: 'Or I can build them with you in two weeks. Michael, heyife.',
+    footer: `Counted by code from your ${s.sources.includes('stripe') ? 'Pipedrive and Stripe' : 'Pipedrive'}. Every number opens to the deals behind it. Nothing was sent to heyife.`,
+    sift_passed: s.sift_passed,
+    disclaimer: DISCLAIMER,
+  };
+}
+
+/** @param {Db} db @param {Summary} s */
+function whatWeSaw(db, s) {
+  const deals = Number(db.all('SELECT count(*) AS n FROM deals WHERE is_deleted = 0')[0].n);
+  const reps = s.sellers ? `${s.sellers.sellers_seen} of ${s.sellers.sellers_total} reps` : 'every rep';
+  return `What we could see: ${deals} ${deals === 1 ? 'deal' : 'deals'}, ${reps}, ${s.sources.includes('stripe') ? 'billing from Stripe' : 'no billing'}.`;
+}
+
+/**
+ * Leak list rows. Filters: rule_id, bucket, owner_id, min_value (pence). At most `limit` rows (cap 50 for tools).
+ * @param {Db} db @param {number} scanId
+ * @param {{ rule_id?: string, bucket?: string, owner_id?: number, min_value_pence?: number, limit?: number }} [q]
+ */
+export function leakRows(db, scanId, q = {}) {
+  const scan = db.all('SELECT as_of FROM scans WHERE id = ?', [scanId])[0];
+  if (!scan) return { rows: [], total: 0 };
+  const asOf = String(scan.as_of);
+  const names = userNames(db);
+  const company = pipedriveCompany(db);
+  const live = findingsOf(db, scanId).filter((f) => !f.dismissed_reason)
+    .filter((f) => !q.rule_id || f.rule_id === q.rule_id)
+    .filter((f) => !q.bucket || f.bucket === q.bucket)
+    .filter((f) => q.owner_id == null || f.owner_id === q.owner_id)
+    .filter((f) => !q.min_value_pence || f.value_pence >= q.min_value_pence);
+  const rows = live.slice(0, q.limit ?? 500).map((f) => {
+    const deal = f.deal_id == null ? null : db.all('SELECT id, title, org_id, value, currency, status, lost_time, stage_change_time, add_time FROM deals WHERE id = ?', [f.deal_id])[0];
+    const org = deal?.org_id == null ? null : db.all('SELECT name FROM orgs WHERE id = ?', [deal.org_id])[0];
+    const since = deal ? String(deal.lost_time ?? deal.stage_change_time ?? deal.add_time ?? '').slice(0, 10) : '';
+    return {
+      finding_id: f.id,
+      rule_id: f.rule_id,
+      rule_name: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (f.rule_id)] ?? f.rule_id,
+      bucket: f.bucket,
+      deal_id: f.deal_id,
+      pipedrive_url: company && f.deal_id != null ? `https://${company}.pipedrive.com/deal/${f.deal_id}` : null,
+      deal: { untrusted_text: String(deal?.title ?? `Deal ${f.deal_id}`), source: { type: 'deal', id: f.deal_id } },
+      org: org?.name == null ? null : { untrusted_text: String(org.name), source: { type: 'org', id: Number(deal?.org_id) } },
+      rep: f.owner_id == null ? null : { untrusted_text: names.get(f.owner_id) ?? `User ${f.owner_id}`, source: { type: 'user', id: f.owner_id } },
+      owner_id: f.owner_id,
+      value_pence: f.value_pence,
+      money: f.value_pence ? gbp(f.value_pence) : '£0',
+      listed: f.listed_reason === 'smaller_deal_on_org' ? 'Same company as a bigger deal: not counted twice' : f.listed_reason === 'no_value' ? 'No value on the deal' : f.listed_reason === 'no_fx_rate' ? 'Add a rate to count this' : f.listed_reason === 'needs_approval' ? 'Flagged: not counted until you approve' : null,
+      confidence: f.confidence,
+      label: f.label,
+      age: since ? ageWords(since, asOf) : '',
+      reason: reasonWords(f),
+    };
+  });
+  return { rows, total: live.length };
+}
+
+/** @param {Row} f */
+function reasonWords(f) {
+  const n = f.numbers;
+  if (f.rule_id === 'Q1') return `No reply for ${n.days_quiet} days${f.label ? `, ${f.label}` : ''}`;
+  if (f.rule_id === 'L1') return `Lost to ${n.reason_group} on ${shortDate(String(n.lost_on))}`;
+  if (f.rule_id === 'L2') return `Lost for a feature you shipped on ${shortDate(String(n.shipped_on))}`;
+  if (f.rule_id === 'L3') return `Said come back ${shortDate(String(n.revisit_on))}`;
+  return RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (f.rule_id)] ?? f.rule_id;
+}
+
+/** "16 d", "7 mo" @param {string} from @param {string} to */
+function ageWords(from, to) {
+  const d = daysBetween(from, to);
+  return d < 60 ? `${d} d` : `${Math.floor(d / 30.44)} mo`;
+}
+
+/** The founder's Pipedrive company domain, checked to be a plain host label. @param {Db} db */
+export function pipedriveCompany(db) {
+  const v = db.all("SELECT value FROM meta WHERE key = 'pipedrive_company'")[0]?.value;
+  return v != null && /^[a-z0-9-]{1,63}$/i.test(String(v)) ? String(v) : null;
+}
+
+/** @param {Db} db */
+function userNames(db) {
+  return new Map(db.all('SELECT id, name FROM users').map((u) => [Number(u.id), u.name == null ? `User ${u.id}` : String(u.name)]));
+}
+
+/**
+ * Everything about one deal: the records behind its finding. CRM text as untrusted_text.
+ * @param {Db} db @param {number} dealId @param {number | null} scanId
+ */
+export function dealContext(db, dealId, scanId) {
+  const d = db.all('SELECT * FROM deals WHERE id = ?', [dealId])[0];
+  if (!d) return null;
+  const t = (/** @type {unknown} */ v, /** @type {string} */ type, /** @type {number} */ id) => (v == null ? null : { untrusted_text: String(v), source: { type, id } });
+  const person = d.person_id == null ? null : db.all('SELECT id, name, emails FROM people WHERE id = ?', [d.person_id])[0];
+  const org = d.org_id == null ? null : db.all('SELECT id, name FROM orgs WHERE id = ?', [d.org_id])[0];
+  const stage = d.stage_id == null ? null : db.all('SELECT name FROM stages WHERE id = ?', [d.stage_id])[0];
+  const names = userNames(db);
+  const activities = db.all('SELECT id, subject, done, add_time, marked_as_done_time, due_date FROM activities WHERE deal_id = ? OR (person_id = ? AND person_id IS NOT NULL) ORDER BY add_time DESC LIMIT 20', [dealId, d.person_id]);
+  const notes = db.all('SELECT id, content, add_time FROM notes WHERE deal_id = ? ORDER BY add_time DESC LIMIT 20', [dealId]);
+  const findings = scanId == null ? [] : findingsOf(db, scanId).filter((f) => f.deal_id === dealId);
+  /** @type {{ on: string, kind: string, text: { untrusted_text: string, source: { type: string, id: number } } | string }[]} */
+  const timeline = [
+    { on: String(d.add_time), kind: 'Added', text: 'Deal added' },
+    ...(d.stage_change_time ? [{ on: String(d.stage_change_time), kind: 'Moved to stage', text: stage?.name == null ? 'a stage' : /** @type {any} */ (t(stage.name, 'stage', Number(d.stage_id))) }] : []),
+    ...(d.won_time ? [{ on: String(d.won_time), kind: 'Won', text: 'Won' }] : []),
+    ...(d.lost_time ? [{ on: String(d.lost_time), kind: 'Lost', text: d.lost_reason == null ? 'Lost, no reason given' : /** @type {any} */ (t(d.lost_reason, 'deal', dealId)) }] : []),
+    ...(d.last_outgoing_mail_time ? [{ on: String(d.last_outgoing_mail_time), kind: 'Email', text: 'Email sent' }] : []),
+    ...(d.last_incoming_mail_time ? [{ on: String(d.last_incoming_mail_time), kind: 'Email', text: 'Email received' }] : []),
+    ...activities.map((a) => ({ on: String(a.marked_as_done_time ?? a.add_time), kind: a.done ? 'Done' : 'Task', text: /** @type {any} */ (t(a.subject ?? '(no subject)', 'activity', Number(a.id))) })),
+    ...notes.map((n) => ({ on: String(n.add_time), kind: 'Note', text: /** @type {any} */ (t(stripTags(String(n.content ?? '')), 'note', Number(n.id))) })),
+  ].sort((a, b) => (a.on < b.on ? 1 : -1));
+  const company = pipedriveCompany(db);
+  return {
+    pipedrive_url: company ? `https://${company}.pipedrive.com/deal/${dealId}` : null,
+    deal: {
+      id: dealId,
+      title: t(d.title ?? `Deal ${dealId}`, 'deal', dealId),
+      status: String(d.status),
+      stage: t(stage?.name, 'stage', Number(d.stage_id)),
+      value: d.value == null ? null : Number(d.value),
+      currency: d.currency == null ? null : String(d.currency),
+      owner: d.owner_id == null ? null : t(names.get(Number(d.owner_id)) ?? `User ${d.owner_id}`, 'user', Number(d.owner_id)),
+      lost_reason: t(d.lost_reason, 'deal', dealId),
+    },
+    person: person ? { id: Number(person.id), name: t(person.name, 'person', Number(person.id)) } : null,
+    org: org ? { id: Number(org.id), name: t(org.name, 'org', Number(org.id)) } : null,
+    findings: findings.map((f) => ({
+      finding_id: f.id, rule_id: f.rule_id, rule_name: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (f.rule_id)] ?? f.rule_id,
+      bucket: f.bucket, money: gbp(f.value_pence), value_pence: f.value_pence, confidence: f.confidence, label: f.label,
+      dismissed_reason: f.dismissed_reason, why: reasonWords(f), quote: f.quote, records: f.records,
+      feature: f.rule_id === 'L2' ? { name: t(f.numbers.feature, 'feature', 0), shipped_on: f.numbers.shipped_on } : null,
+    })),
+    timeline: timeline.slice(0, 30),
+  };
+}
+
+/** Notes arrive as HTML from Pipedrive: show their words only. @param {string} html */
+function stripTags(html) {
+  return stripHtml(html).replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * "Not right?": drops the finding from every number at once and keeps why.
+ * @param {Db} db @param {number} findingId @param {keyof typeof DISMISS_REASONS} reason
+ */
+export function dismissFinding(db, findingId, reason) {
+  if (!Object.hasOwn(DISMISS_REASONS, reason)) throw Object.assign(new Error('Unknown reason'), { code: 'bad_reason', status: 400 });
+  const row = db.all('SELECT id FROM findings WHERE id = ?', [findingId])[0];
+  if (!row) throw Object.assign(new Error('No such finding'), { code: 'not_found', status: 404 });
+  db.run('UPDATE findings SET dismissed_reason = ? WHERE id = ?', [reason, findingId]);
+}

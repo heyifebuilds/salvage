@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.3",
+  "name": "salvage",
+  "display_name": "Salvage by heyife",
+  "version": "0.1.0",
+  "description": "Finds money in lost and quiet Pipedrive deals. Runs on your machine. Nothing is sent to heyife.",
+  "author": { "name": "heyife", "url": "https://heyife.io" },
+  "homepage": "https://heyife.io/scan/",
+  "icon": "icon.png",
+  "license": "Apache-2.0",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.js"],
+      "env": {
+        "SALVAGE_PIPEDRIVE_TOKEN": "${user_config.pipedrive_token}",
+        "SALVAGE_DATA_DIR": "${user_config.data_dir}"
+      }
+    }
+  },
+  "tools": [
+    { "name": "ping", "description": "Check Salvage is running: Node version, database engine and dashboard link." },
+    { "name": "run_scan", "description": "Read Pipedrive into the local database and run the scan. Writes only to the local file." },
+    { "name": "open_dashboard", "description": "A fresh link to the local dashboard." },
+    { "name": "get_scan_summary", "description": "Headline £, counts per rule and the Sift check from the latest scan." },
+    { "name": "list_leaks", "description": "Findings from the latest scan, at most 50." },
+    { "name": "get_deal_context", "description": "One deal with the records behind its finding." }
+  ],
+  "user_config": {
+    "pipedrive_token": {
+      "type": "string",
+      "title": "Pipedrive API token",
+      "description": "Optional. Your personal Pipedrive API token. Leave blank to see the demo first.",
+      "sensitive": true,
+      "required": false
+    },
+    "data_dir": {
+      "type": "directory",
+      "title": "Data folder",
+      "description": "Where Salvage keeps its local database. Pick a folder that doesn't sync to the cloud.",
+      "default": "${HOME}/Salvage",
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32"],
+    "runtimes": { "node": ">=22.13.0" }
+  },
+  "privacy_policies": [
+    "https://heyife.io/scan/privacy",
+    "https://www.pipedrive.com/en/privacy"
+  ]
+}

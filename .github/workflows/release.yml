@@ -1,0 +1,90 @@
+# Release Salvage when a version tag is pushed, e.g. v0.2.0.
+#
+# Two jobs. build installs dependencies and runs code (tests, the .mcpb packer) with read-only
+# access and no way to publish. publish holds the publishing rights and runs none of that: it takes
+# the files build made and stages them.
+#
+# Nothing goes live from here on its own:
+# - npm: trusted publishing (no npm token stored anywhere) with provenance, so npm shows the commit
+#   each version came from. `npm stage publish` only stages it; it goes live when the maintainer
+#   approves it on npmjs.com with 2FA.
+# - GitHub: the .mcpb and SHA256SUMS go on a draft release. The maintainer publishes it by hand.
+# - publish runs in the "release" environment: only v* tags may deploy to it. Add the maintainer
+#   as its required reviewer once the plan allows (GitHub Pro, or a public repo).
+#
+# One-off setup outside the repo (see SECURITY.md, "What a local tool can't fix"): npm trusted
+# publisher for this repo and workflow, a "release" environment with a required reviewer, 2FA on
+# both accounts, and "private": true removed from package.json when the first release is ready.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - name: The tag, package.json and manifest.json name one version
+        run: |
+          v="v$(node -p "require('./package.json').version")"
+          m="v$(node -p "require('./manifest.json').version")"
+          test "$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but package.json says $v"; exit 1; }
+          test "$m" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but manifest.json says $m"; exit 1; }
+          test "$(node -p "require('./package.json').private === true")" = false || { echo "package.json is still private: true"; exit 1; }
+      - run: npm run pack:mcpb
+      - name: npm tarball and checksums
+        run: |
+          mkdir -p release
+          npm pack --ignore-scripts --pack-destination release
+          cp dist/salvage.mcpb release/
+          cd release && sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          if-no-files-found: error
+          path: release/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write # the draft GitHub release
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - name: Checksums still match what build made
+        working-directory: release
+        run: sha256sum -c SHA256SUMS
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.21.3, for trusted publishing and npm stage
+        run: npm install -g npm@11.21.3 --ignore-scripts
+      - name: Stage on npm, for approval with 2FA
+        working-directory: release
+        run: npm stage publish ./heyife-salvage-*.tgz --access public --provenance --ignore-scripts
+      - name: Draft GitHub release with the .mcpb and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "$GITHUB_REF_NAME" --notes "SHA-256 checksums are in SHA256SUMS." release/salvage.mcpb release/SHA256SUMS

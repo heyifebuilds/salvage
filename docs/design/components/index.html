@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forged app parts</title>
+<meta name="claude:search" content="An app parts sheet for the Revenue Leak Scan dashboard, built in the heyife forged identity. It shows the big pound headline, dense deal rows, monochrome status and confidence marks, approval states, weekly diff marks, leak breakdown bars, form controls, empty states, toasts and progress. Dark steel plates, a UI kit or component library page.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--s1:#101012;--s2:#151518;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--head:#f4f4f6;--body:#cfcfd4;--mute:#8e8e96;--sil:#c9d1db;--gr:#4a4f57;--disp:"Funnel Display",system-ui,sans-serif;--sans:"Funnel Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--snap:cubic-bezier(.2,.85,.1,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:64px clamp(16px,4.5vw,64px) 120px}
+h1{font:500 clamp(38px,5vw,52px)/1.02 var(--disp);color:var(--head);margin:0 0 18px;letter-spacing:-.03em}
+.lede{margin:0;max-width:660px;font-size:17px}
+h2{font:500 24px/1.15 var(--disp);color:var(--head);margin:0 0 6px;letter-spacing:-.015em}
+.sub{margin:0 0 22px;color:var(--mute);max-width:660px;font-size:15px}
+section{margin-top:88px}
+.g{display:grid;gap:14px}
+.c{background:var(--s1);border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;padding:56px 26px 24px;display:flex;flex-direction:column;gap:16px}
+.lab{position:absolute;left:22px;top:20px;font:11px/1 var(--mono);color:var(--mute);letter-spacing:.08em;text-transform:uppercase}
+.c > b.t{font:500 17px/1.2 var(--disp);color:var(--head)}
+.c > p{margin:0;font-size:14px;max-width:520px}
+.show{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+svg{display:block;overflow:visible}
+.ink{fill:var(--head)}
+.mono{font-family:var(--mono)}
+.ml{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--head)}
+.rulesx{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rulesx li{border:1px solid var(--line);border-radius:16px;padding:16px 18px;font-size:14.5px}
+.rulesx b{display:block;color:var(--head);font:500 16px/1.3 var(--disp);margin-bottom:2px}
+::selection{background:#c9d1db;color:#0a0a0b}
+:focus-visible{outline:2px solid #c9d1db;outline-offset:3px}
+
+/* shared steel bits from the identity sheet */
+.sheen{position:relative;overflow:hidden}
+.sheen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,rgba(201,209,219,.07) 42%,rgba(255,255,255,.14) 50%,rgba(201,209,219,.07) 58%,transparent 70%);transform:translateX(-130%)}
+.sheen:hover::after,.sheen:focus-visible::after{transform:translateX(130%);transition:transform 1.2s cubic-bezier(.4,0,.2,1)}
+.fbtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;padding:12px 14px 12px 20px;min-height:44px;font:600 14.5px/1 var(--sans);cursor:pointer;background:#f4f4f6;color:#0a0a0b;white-space:nowrap}
+.fbtn.ghost{background:transparent;color:var(--head);box-shadow:inset 0 0 0 1px var(--line2)}
+.fbtn.sm{padding:9px 14px;min-height:36px;font-size:13.5px}
+.fbtn.sm.ic{padding:9px 12px 9px 14px}
+.fbtn svg{width:14px;height:14px}.fbtn .ink{fill:#0a0a0b}.fbtn.ghost .ink{fill:var(--head)}
+.fbtn[disabled]{opacity:.38;cursor:default}
+.txt{background:none;border:0;color:var(--sil);font:600 13.5px/1 var(--sans);padding:10px 4px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.txt:hover{color:var(--head)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* ---------- 1. the big number ---------- */
+.hero{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.big{padding:64px clamp(22px,4vw,44px) 34px;gap:0;justify-content:center;min-height:440px}
+.big .ml{margin-bottom:18px}
+.bn{font:500 clamp(64px,11vw,128px)/.9 var(--mono);letter-spacing:-.06em;font-variant-numeric:tabular-nums;margin:0 0 14px;
+  background:linear-gradient(180deg,#fff 0%,#fff 28%,#e6eaef 44%,#f7f9fb 50%,#c6ccd5 53%,#d5dae1 64%,#eef1f4 82%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c .bs{font:500 clamp(20px,2.4vw,26px)/1.2 var(--disp);color:var(--head);letter-spacing:-.02em;margin:0 0 30px}
+.split{display:flex;gap:5px;height:18px;margin-bottom:14px}
+.split i{display:block;height:100%}
+.leakfill{background:var(--head)}
+.idlefill{background:repeating-linear-gradient(118deg,#9aa1ab 0 1.5px,transparent 1.5px 6px);box-shadow:inset 0 0 0 1px rgba(201,209,219,.35)}
+.cutL{clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.cutR{clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:14.5px;color:var(--head)}
+.legend span{display:inline-flex;align-items:center;gap:9px}
+.legend .num{font-size:14.5px}
+.legend em{font-style:normal;color:var(--mute)}
+.real{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:14.5px}
+.real b{color:var(--head);font-weight:500}
+.side{display:grid;gap:14px;grid-template-rows:auto auto 1fr}
+.side .c{padding:52px 22px 20px;gap:10px}
+.mini-n{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.mini-n .num{font-size:34px;letter-spacing:-.04em;line-height:1}
+.mini-n small{font-size:13.5px;color:var(--mute)}
+.compact{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.compact .num{font-size:44px;letter-spacing:-.05em;line-height:1}
+.compact .ml{margin-top:8px}
+
+/* ---------- marks ---------- */
+.mk{width:14px;height:14px;flex:none}
+.mk.lg{width:22px;height:22px}
+.marks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.marks .c{min-height:230px}
+.mrow{display:flex;align-items:center;gap:12px;color:var(--head);font-size:15px}
+.mrow .ml{margin-left:auto}
+.conf{display:inline-flex;align-items:center;gap:8px}
+.conf svg{width:16px;height:16px}
+.rc{display:inline-flex;align-items:center;justify-content:center;height:20px;padding:0 7px;border:1px solid var(--line2);border-radius:6px;font:500 11px/1 var(--mono);letter-spacing:.06em;color:var(--sil);flex:none}
+.chip{display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sil);border:1px solid var(--line2);border-radius:99px;padding:6px 10px 6px 8px;white-space:nowrap}
+.chip svg{width:11px;height:11px}
+.chip.solid{background:var(--head);color:#0a0a0b;border-color:var(--head)}
+.chip.solid .ink{fill:#0a0a0b}
+.chip.dash{border-style:dashed}
+.chip.dim{color:var(--mute);border-color:var(--line)}
+
+/* ---------- rows ---------- */
+.list{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--s1)}
+.lhd,.row{display:grid;grid-template-columns:22px minmax(0,1.4fr) 92px minmax(0,1.4fr) minmax(0,1.8fr) 40px 222px;gap:14px;align-items:center;padding:0 18px}
+.lhd{height:40px;border-bottom:1px solid var(--line)}
+.lhd span{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lhd .r,.row .v,.row .age{text-align:right}
+.row{position:relative;min-height:60px;padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .2s}
+.row:last-child{border-bottom:0}
+.row:hover{background:#131316}
+.row:hover::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(201,209,219,.28);pointer-events:none}
+.row.on{background:var(--s2)}
+.row.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--head);clip-path:polygon(0 4px,100% 0,100% 100%,0 calc(100% - 4px))}
+.row .d b{display:block;color:var(--head);font:500 15px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d span{font-size:13px;color:var(--mute)}
+.row .v{font:500 15px/1 var(--mono);color:var(--head);font-variant-numeric:tabular-nums}
+.row .rs{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--body)}
+.row .why{font-size:13.5px;color:var(--mute);line-height:1.4}
+.row .age{font:12px/1 var(--mono);color:var(--mute)}
+.act{display:flex!important;align-items:center;justify-content:flex-end;gap:8px}
+.out{display:inline-flex;align-items:center;gap:6px;font:600 13px/1 var(--sans);color:var(--sil);text-decoration:none;white-space:nowrap}.out svg{width:10px;height:10px}.out .ink{fill:currentColor}
+.inq{display:inline-flex;align-items:center;gap:6px;border:1px dashed rgba(201,209,219,.4);border-radius:99px;padding:7px 11px;font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sil);white-space:nowrap}.inq svg{width:10px;height:10px}
+.pg{display:inline-flex;align-items:center;gap:3px;font:500 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.pg svg{width:9px;height:9px}.pg em{font-style:normal;margin-left:5px}
+.fbtn.xs{padding:8px 12px;min-height:32px;font-size:12.5px}
+.seq{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.seq i{width:22px;height:1px;background:var(--line2)}
+.pcs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pl2{display:grid;grid-template-columns:16px 30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--s2);color:var(--head);font:500 16px/1.35 var(--disp)}
+.cz{display:grid;gap:8px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--s2)}.cz b{font:500 16px/1.25 var(--disp);color:var(--head)}.cz span{display:flex;gap:8px;font-size:13.5px;color:var(--mute)}.cz svg{width:12px;height:12px;margin-top:3px}
+.dfl{list-style:none;margin:0;padding:0;font-size:14px;color:var(--head)}.dfl li{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.dfl li:first-child{border-top:0}.dfl svg{width:11px;height:11px}.dfl em{font-style:normal;color:var(--mute)}
+.row.off{opacity:.45}
+.row.off .d b{text-decoration:line-through;text-decoration-color:var(--mute)}
+.row.flag .v{color:var(--mute)}
+.rownotes{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.rownotes .c{min-height:0;padding:22px}
+
+/* ---------- approval ---------- */
+.rail{display:flex;align-items:center;gap:0;margin:6px 0 26px;max-width:720px}
+.rail .st{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.rail .st svg{width:22px;height:22px}
+.rail .st span{font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.rail i{flex:1;height:1px;background:var(--line2);margin:0 8px 18px}
+.rail i.br{background:none;border-top:1px dashed var(--line2)}
+.appr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.qi{border-radius:16px;padding:18px 20px;display:grid;gap:12px;position:relative;overflow:hidden;background:var(--s2);border:1px solid var(--line)}
+.qi p{margin:0;color:var(--head);font-size:15px;line-height:1.5}
+.qi .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qi.prop{background:transparent;border:1px dashed rgba(201,209,219,.32)}
+.qi.writ{border-color:rgba(201,209,219,.5)}
+.qi.undo p{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(142,142,150,.6)}
+.qi .prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--sil);transform-origin:left;animation:run 1.8s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes run{0%{transform:scaleX(0)}70%{transform:scaleX(1)}100%{transform:scaleX(1);opacity:0}}
+.flags{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.fl{border-radius:14px;padding:16px 18px;display:grid;gap:8px;font-size:14.5px}
+.fl .ml{display:flex;align-items:center;gap:8px}
+.fl.stop{background:#f4f4f6;color:#0a0a0b}
+.fl.stop .ml{color:#0a0a0b}
+.fl.stop .ink{fill:#0a0a0b}
+.fl.check{border:1px solid rgba(201,209,219,.5);color:var(--head)}
+.fl.stale{border:1px dashed var(--line2);color:var(--body)}
+.fl svg{width:12px;height:12px}
+
+/* ---------- diff ---------- */
+.diffs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.diffs .c{min-height:210px}
+.dm{display:flex;align-items:center;gap:12px}
+.dm .bx{width:38px;height:38px;border-radius:99px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 1px var(--line2)}
+.dm .bx svg{width:15px;height:15px}
+.dm .bx.solid{background:var(--head);box-shadow:none}
+.dm .bx.solid .ink{fill:#0a0a0b}
+.dm .bx.dim .ink{fill:var(--mute)}
+.dm .num{font-size:22px;letter-spacing:-.03em}
+.dm .num.mute{color:var(--mute)}
+.week{border:1px solid var(--line);border-radius:18px;background:var(--s1);margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.week > div{padding:20px 20px 18px;border-left:1px solid var(--line);display:grid;gap:10px;align-content:start}
+.week > div:first-child{border-left:0}
+.week .dl{display:flex;align-items:center;gap:8px}
+.week .dl svg{width:12px;height:12px}
+.week .num{font-size:26px;letter-spacing:-.03em;line-height:1}
+.week small{font-size:13px;color:var(--mute)}
+.track{display:flex;align-items:center;gap:0;max-width:300px}
+.track svg{width:14px;height:14px;flex:none}
+.track i{flex:1;height:1px;background:var(--line2)}
+.track .off{opacity:.28}
+.tracks{display:grid;gap:14px}
+.tracks .tr{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:14px;align-items:center;font-size:14px;color:var(--head)}
+.tracks .tr .ml{text-align:right}
+
+/* ---------- bars ---------- */
+.bars{display:grid;gap:4px}
+.br{display:grid;grid-template-columns:34px minmax(0,190px) minmax(0,1fr) 92px 34px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--head)}
+.br:last-child{border-bottom:0}
+.br .tk{height:12px;position:relative}
+.br .tk i{position:absolute;left:0;top:0;bottom:0;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.br .v{font:500 14px/1 var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.br .n{font:12px/1 var(--mono);color:var(--mute);text-align:right}
+.br.thin .tk{border-top:1px dashed var(--line2);height:1px}
+.br.thin .v{color:var(--mute);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.barsg{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.beside{display:grid;gap:12px}
+.beside > div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;font-size:14px}
+.beside .num{margin-left:auto;font-size:15px}
+
+/* ---------- forms ---------- */
+.forms{grid-template-columns:repeat(3,minmax(0,1fr))}
+.forms .c{min-height:280px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--head);cursor:pointer}
+.tg:last-child{border-bottom:0}
+.tg small{display:block;font-size:13px;color:var(--mute)}
+.sw{position:relative;width:48px;height:26px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line2);flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:5px;left:6px;width:16px;height:16px;background:var(--mute);clip-path:polygon(35% 0,100% 0,65% 100%,0 100%);transition:transform .35s var(--snap),background .25s}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg input:checked + .sw{background:var(--head);box-shadow:none}
+.tg input:checked + .sw::after{transform:translateX(20px);background:#0a0a0b}
+.tg input:focus-visible + .sw{outline:2px solid #c9d1db;outline-offset:3px}
+.fld{display:grid;gap:7px}
+.fld label{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sel{appearance:none;-webkit-appearance:none;background:#0d0d0f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg transform='rotate(90 50 50)' fill='%23f4f4f6'%3E%3Cpath d='M19 43H64V57H10Z'/%3E%3Cpath d='M50 20L80 50L50 80L40 70L60 50L40 30Z'/%3E%3C/g%3E%3C/svg%3E") no-repeat right 16px center/12px;border:1px solid var(--line2);border-radius:12px;padding:12px 40px 12px 14px;color:var(--head);font:16px var(--sans);width:100%;min-height:46px;cursor:pointer}
+.sel:hover{border-color:rgba(201,209,219,.45)}
+.key{position:relative;display:flex;align-items:center;gap:10px;background:#0d0d0f;border:1px solid var(--line2);border-radius:12px;padding:0 12px 0 14px;min-height:46px;overflow:hidden}
+.key input{flex:1;background:none;border:0;color:var(--head);font:15px var(--mono);padding:12px 0;outline:0}
+.key input::placeholder{color:#5c5c63}
+.key:focus-within{outline:2px solid #c9d1db;outline-offset:3px}
+.key svg{width:14px;height:14px;flex:none}
+.key .prog{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--sil);transform-origin:left;animation:run 1.4s cubic-bezier(.5,0,.3,1) infinite}
+.key.ok{border-color:rgba(201,209,219,.5)}
+.key.bad{border-color:var(--head)}
+.hintl{font-size:13px;color:var(--mute);line-height:1.45}
+.hintl.bad{color:#0a0a0b;background:var(--head);border-radius:10px;padding:10px 12px}
+.ck{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--head);padding:7px 0;cursor:pointer}
+.ck input{position:absolute;opacity:0;width:1px;height:1px}
+.ck .bx{width:20px;height:20px;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line2);display:flex;align-items:center;justify-content:center;flex:none}
+.ck .bx svg{width:12px;height:12px;opacity:0}
+.ck input:checked + .bx{background:var(--head);box-shadow:none}
+.ck input:checked + .bx svg{opacity:1}
+.ck .bx .ink{fill:#0a0a0b}
+.ck input:focus-visible + .bx{outline:2px solid #c9d1db;outline-offset:3px}
+.ck small{margin-left:auto;font:12px/1 var(--mono);color:var(--mute)}
+.filt{display:flex;flex-wrap:wrap;gap:8px}
+.filt button{background:none;border:0;box-shadow:inset 0 0 0 1px var(--line2);border-radius:99px;color:var(--body);font:500 13.5px/1 var(--sans);padding:10px 14px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.filt button .rc{height:18px;padding:0 5px;border-color:currentColor;opacity:.75;color:inherit;font-size:10.5px}
+.filt button:has(.rc){gap:7px}
+.filt button.on{background:var(--head);color:#0a0a0b;box-shadow:none}
+.tabs{display:flex;gap:24px;font:500 15px/1 var(--disp);color:var(--mute);position:relative;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.tabs span{cursor:pointer}
+.tabs span.on{color:var(--head)}
+.tabs .bar{position:absolute;left:0;bottom:-2px;height:3px;width:40px;background:var(--head);clip-path:polygon(0 100%,5px 0,100% 0,calc(100% - 5px) 100%);transition:transform .45s var(--snap),width .45s var(--snap)}
+
+/* ---------- empty ---------- */
+.empt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.empt .c{padding:56px 28px 26px;min-height:360px}
+.c .eh{font:500 clamp(24px,2.6vw,30px)/1.12 var(--disp);color:var(--head);letter-spacing:-.025em;margin:0}
+.eh .num{font-weight:500}
+.cov{list-style:none;margin:0;padding:0;display:grid}
+.cov li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;color:var(--head)}
+.cov li svg{width:12px;height:12px}
+.ghostshape{position:absolute;right:22px;top:6px;width:74px;height:74px}
+.ghostshape path{fill:none;stroke:rgba(201,209,219,.4);stroke-width:2.5}
+.fbline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--head);border:1px solid rgba(201,209,219,.5);border-radius:12px;padding:10px 14px}
+.fbline svg{width:12px;height:12px}
+
+/* ---------- toasts ---------- */
+.toasts{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.desk{position:relative;min-height:420px;border:1px solid var(--line);border-radius:20px;background:var(--bg);overflow:hidden;padding:20px}
+.desk .ghostrows{display:grid;gap:10px;opacity:.35}
+.desk .ghostrows i{display:block;height:40px;border-radius:10px;background:var(--s1);border:1px solid var(--line)}
+.stack{position:absolute;right:18px;bottom:18px;left:18px;display:grid;gap:10px;justify-items:end}
+.toast{width:min(100%,380px);background:#141416;border:1px solid var(--line2);border-radius:14px;padding:14px 16px;display:grid;gap:10px;position:relative;overflow:hidden;color:var(--head);font-size:14.5px}
+.toast .tt{display:flex;align-items:center;gap:10px}
+.toast .tt .swap,.toast .tt svg{width:16px;height:16px;flex:none}
+.toast .tt b{font-weight:500}
+.toast .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.toast.in{animation:rvIn .6s cubic-bezier(.25,.8,.2,1) both}
+@keyframes rvIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.pbar{height:6px;position:relative;background:#1d1d21;clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.pbar i{position:absolute;left:0;top:0;bottom:0;background:var(--head);clip-path:polygon(0 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+.pbar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0,rgba(10,10,11,.35) 45%,transparent 60%);background-size:200% 100%;animation:glint 1.6s linear infinite}
+@keyframes glint{from{background-position:150% 0}to{background-position:-50% 0}}
+.meter{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.meter s{height:14px;background:#232327;clip-path:polygon(30% 0,100% 0,70% 100%,0 100%)}
+.meter s.u{background:var(--head)}
+.meter s.cap{background:none;box-shadow:inset 0 0 0 1px var(--line2)}
+.side2{display:grid;gap:14px;align-content:start}
+.side2 .c{padding:52px 22px 20px;min-height:0;gap:12px}
+.demob{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--head);color:#0a0a0b;border-radius:12px;padding:10px 12px 10px 16px;font-size:14px}
+.demob .ml{color:#0a0a0b}
+.demob .fbtn{margin-left:auto;background:#0a0a0b;color:#f4f4f6}
+.demob .fbtn .ink{fill:#f4f4f6}
+.mini{background:none;border:1px solid var(--line2);border-radius:99px;color:var(--mute);font:11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+.mini:hover{color:var(--head)}
+
+.sample{margin-top:10px;font-size:13px;color:var(--mute)}
+
+@media (max-width:980px){
+  .pcs{grid-template-columns:1fr}
+  .row .act{grid-column:2/-1;justify-content:flex-start}
+  .hero,.barsg,.toasts{grid-template-columns:1fr}
+  .marks,.diffs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .forms,.flags,.rownotes{grid-template-columns:1fr}
+  .week{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .week > div{border-left:0;border-top:1px solid var(--line)}
+  .lhd{display:none}
+  .row{grid-template-columns:18px minmax(0,1fr) auto;grid-template-areas:"m d v" ". rs rs" ". why why" ". cf cf" ". act act";row-gap:6px}
+  .row .m{grid-area:m;align-self:start;margin-top:3px}.row .d{grid-area:d}.row .v{grid-area:v;align-self:start}.row .rs{grid-area:rs}.row .why{grid-area:why}.row .cf{grid-area:cf}.row .age{grid-area:age}
+  .row .act{grid-area:act}
+}
+@media (max-width:620px){
+  .appr,.empt,.marks,.diffs,.rulesx{grid-template-columns:1fr}
+  .br{grid-template-columns:30px minmax(0,1fr) 80px;grid-template-areas:"r l v" ". tk tk"}
+  .br .rc{grid-area:r}.br .lb{grid-area:l}.br .v{grid-area:v}.br .tk{grid-area:tk}.br .n{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.sheen::after{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>App parts</h1>
+  <p class="lede">What the app needs on top of the site kit. Same steel. No new colours.</p>
+
+  <!-- 1. THE BIG NUMBER -->
+  <section style="margin-top:44px">
+    <div class="g hero">
+      <div class="c big"><span class="lab">The big £ number · Reveal</span>
+        <span class="ml">First scan · 14 Dec 2026</span>
+        <div class="bn" aria-label="£212,400">£212,400</div>
+        <p class="bs">is idle or leaking in your CRM.</p>
+        <div class="split" aria-hidden="true"><i class="leakfill cutL" style="width:18.3%"></i><i class="idlefill cutR" style="flex:1"></i></div>
+        <div class="legend">
+          <span><svg class="mk" viewBox="0 0 100 100" data-mark="leak"></svg><span class="num">£38,900</span> <em>leaking now</em></span>
+          <span><svg class="mk" viewBox="0 0 100 100" data-mark="idle"></svg><span class="num">£173,500</span> <em>idle</em></span>
+          <span><em>from</em> <span class="num">61</span> <em>leaks</em></span>
+        </div>
+        <div class="real"><span>If you win back a normal share: <b class="num">about £41k</b></span><span class="ml">10% idle · 60% leaking</span></div>
+      </div>
+      <div class="side">
+        <div class="c"><span class="lab">Beside it, not in it</span>
+          <div class="mini-n"><svg class="mk" viewBox="0 0 100 100" data-mark="untracked"></svg><span class="num">£10,800</span><small>untracked: paying, not in Pipedrive</small></div>
+          <div class="mini-n"><svg class="mk" viewBox="0 0 100 100" data-mark="flag"></svg><span class="num">9</span><small>flagged for a human look</small></div>
+        </div>
+        <div class="c"><span class="lab">Compact · Leak list header</span>
+          <div class="compact"><div><div class="num">£212,400</div><div class="ml">idle + leaking · about £41k realistic</div></div></div>
+          <div class="split" style="height:8px;margin:0" aria-hidden="true"><i class="leakfill cutL" style="width:18.3%"></i><i class="idlefill cutR" style="flex:1"></i></div>
+        </div>
+        <div class="c"><span class="lab">Rules</span>
+          <p style="margin:0;font-size:14px">Chrome only here. Every other £ is flat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STATUS MARKS -->
+  <section>
+    <h2>Status marks</h2>
+    <p class="sub">All cut from the offcut. Solid is moving, outline is still, split needs a look.</p>
+    <div class="g marks">
+      <div class="c"><span class="lab">Bucket</span><div class="show">
+        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="leak"></svg>Leaking<span class="ml">B1 B3</span></div>
+        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="idle"></svg>Idle<span class="ml">L Q C F</span></div>
+        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="untracked"></svg>Untracked<span class="ml">B2</span></div>
+        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="flag"></svg>Flagged<span class="ml">look</span></div>
+      </div><b class="t">Offcut by fill</b></div>
+      <div class="c"><span class="lab">Confidence</span><div class="show">
+        <div class="mrow"><span class="conf" data-conf="3"></span>High</div>
+        <div class="mrow"><span class="conf" data-conf="2"></span>Medium</div>
+        <div class="mrow"><span class="conf" data-conf="1"></span>Low</div>
+      </div><b class="t">Signal bars</b></div>
+      <div class="c"><span class="lab">Rule tag</span><div class="show">
+        <div class="btns"><span class="rc">Q1</span><span class="rc">L1</span><span class="rc">L2</span><span class="rc">L3</span><span class="rc">C1</span><span class="rc">B1</span><span class="rc">B2</span><span class="rc">B3</span><span class="rc">F1</span></div>
+      </div><b class="t">Mono ID in a hairline box</b></div>
+      <div class="c"><span class="lab">Chips</span><div class="show">
+        <div class="btns"><span class="chip solid"><svg viewBox="0 0 100 100" data-mark="leak"></svg>Leaking</span><span class="chip"><svg viewBox="0 0 100 100" data-mark="idle"></svg>Idle</span><span class="chip dash">Demo</span><span class="chip dim">Too few to judge</span></div>
+      </div><b class="t">Filled is loud, dashed is not real</b></div>
+    </div>
+  </section>
+
+  <!-- 3. DEAL ROWS -->
+  <section>
+    <h2>Deal rows</h2>
+    <p class="sub">Deal first, £ beside it. Two actions per row, nothing else.</p>
+    <div class="list" id="list">
+      <div class="lhd"><span></span><span>Deal</span><span class="r">Value</span><span>Reason</span><span>Why now</span><span>Conf.</span><span class="r">Act</span></div>
+    </div>
+    <p class="sample">Northwind Ledger demo data, made up.</p>
+    <div class="g rownotes" hidden>
+      <div class="c"><b class="t" style="font:500 16px/1.2 var(--disp);color:var(--head)">Open</b><p style="margin:0;font-size:14px">Row 1: a slightly lifted plate and the blade-cut bar on the left edge. Deal detail opens beside it.</p></div>
+      <div class="c"><b class="t" style="font:500 16px/1.2 var(--disp);color:var(--head)">Marked not right</b><p style="margin:0;font-size:14px">Brightway: dimmed and struck, kept in place so the founder sees what they removed.</p></div>
+      <div class="c"><b class="t" style="font:500 16px/1.2 var(--disp);color:var(--head)">Flagged</b><p style="margin:0;font-size:14px">Mercer Studio: £ in grey, because flagged money is not in the headline until someone says yes.</p></div>
+    </div>
+  </section>
+
+
+  <section>
+    <h2>Row actions</h2>
+    <p class="sub">Open in Pipedrive, or send as a task. The app reports; Pipedrive is where the work happens.</p>
+    <div class="c" style="min-height:0"><span class="lab">One slot, five states</span>
+      <div class="seq"><span class="out">Open in Pipedrive <svg viewBox="0 0 100 100" data-tool="out"></svg></span><i></i><button class="fbtn xs" type="button">Send as task <svg viewBox="0 0 100 100" data-tool="arrow"></svg></button><i></i><span class="inq"><svg viewBox="0 0 100 100" data-mark="idle"></svg>In queue</span><i></i><span class="pg" data-pg="1"></span><i></i><span class="pg" data-pg="2"></span><i></i><span class="pg" data-pg="3"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screen pieces</h2>
+    <p class="sub">Built for the four screens.</p>
+    <div class="g pcs">
+      <div class="c"><span class="lab">Proof line · Reveal</span><div class="pl2"><svg class="mk" viewBox="0 0 100 100" data-mark="idle"></svg><span class="rc">L2</span><span>7 deals were lost for SSO. You shipped SSO in June.</span><span class="num">£64,000</span></div></div>
+      <div class="c"><span class="lab">Cause and fix · Reveal</span><div class="cz"><b>Proposals have no follow-up rule.</b><span><svg viewBox="0 0 100 100" data-tool="arrow"></svg>A follow-up task on every proposal, day 3 and day 10.</span></div></div>
+      <div class="c"><span class="lab">Settings diff · Queue</span><ul class="dfl"><li><svg viewBox="0 0 100 100" data-tool="plus"></svg>Proposal stages <em>+ Contract out</em></li><li><svg viewBox="0 0 100 100" data-tool="plus"></svg>Inbound <em>Website form</em></li></ul></div>
+      <div class="c"><span class="lab">Evidence quote · Deal detail</span><blockquote style="margin:0;padding:12px 14px;border-left:2px solid var(--sil);background:#0d0d0f;border-radius:0 10px 10px 0;color:var(--head);font-size:14.5px">"Needs SSO before IT will sign"<span class="ml" style="display:block;margin-top:4px">Lost reason · 18 Feb</span></blockquote></div>
+    </div>
+  </section>
+
+  <!-- 4. APPROVAL STATES -->
+  <section>
+    <h2>Approval states</h2>
+    <p class="sub">Uncast until you say yes.</p>
+    <div class="rail" aria-hidden="true">
+      <div class="st"><svg viewBox="0 0 100 100" data-mark="idle"></svg><span>Proposed</span></div><i></i>
+      <div class="st"><svg viewBox="0 0 100 100" data-mark="leak"></svg><span>Approved</span></div><i></i>
+      <div class="st"><svg viewBox="0 0 100 100" data-tool="check"></svg><span>Written</span></div><i class="br"></i>
+      <div class="st" style="opacity:.5"><svg viewBox="0 0 100 100" data-tool="replay"></svg><span>Undone</span></div>
+    </div>
+    <div class="g appr">
+      <div class="qi prop"><div class="top"><span class="chip dash"><svg viewBox="0 0 100 100" data-mark="idle"></svg>Proposed</span><span class="ml">by you · from the reveal</span></div>
+        <p>This adds 1 task in Pipedrive on "Acme renewal" for Sam, due Wed 16 Dec. Nothing is emailed. You can undo it.</p>
+        <div class="btns"><button class="fbtn sm sheen ic" type="button">Add task <svg viewBox="0 0 100 100" data-tool="arrow"></svg></button><button class="fbtn sm ghost" type="button">Not now</button></div></div>
+      <div class="qi"><div class="top"><span class="chip solid"><svg viewBox="0 0 100 100" data-mark="leak"></svg>Approved</span><span class="ml">Writing · 1 of 1</span></div>
+        <p>This adds 1 task in Pipedrive on "Acme renewal" for Sam, due Wed 16 Dec. Nothing is emailed. You can undo it.</p>
+        <div class="btns"><button class="fbtn sm" type="button" disabled>Adding</button></div><span class="prog"></span></div>
+      <div class="qi writ"><div class="top"><span class="chip"><svg viewBox="0 0 100 100" data-tool="check"></svg>Written</span><span class="ml">15 Dec 09:41 · Jo said yes</span></div>
+        <p>Task added on "Acme renewal" for Sam, due Wed 16 Dec.</p>
+        <div class="btns"><button class="fbtn sm ghost" type="button">Undo</button><button class="txt" type="button">Copy a note for Sam</button></div></div>
+      <div class="qi undo"><div class="top"><span class="chip dim"><svg viewBox="0 0 100 100" data-tool="replay" style="opacity:.6"></svg>Undone</span><span class="ml">15 Dec 09:44 · task deleted</span></div>
+        <p>Task added on "Acme renewal" for Sam, due Wed 16 Dec.</p>
+        <div class="btns"><span class="hintl">Removed from Pipedrive. The finding stays on your list.</span></div></div>
+    </div>
+    <div class="g flags">
+      <div class="fl stop"><span class="ml"><svg viewBox="0 0 100 100" data-tool="close"></svg>Stop · was red</span>This draft has a link that isn't on the deal. Check it before you say yes.</div>
+      <div class="fl check"><span class="ml"><svg viewBox="0 0 100 100" data-mark="flag"></svg>Check · was amber</span>Consent rules are stricter in this country. Check before sending.</div>
+      <div class="fl stale"><span class="ml"><svg viewBox="0 0 100 100" data-tool="replay"></svg>Changed since</span><span>Acme renewal changed in Pipedrive since this was made. <button class="txt" type="button">Rebuild preview</button></span></div>
+    </div>
+  </section>
+
+  <!-- 5. DIFF MARKS -->
+  <section>
+    <h2>Diff marks</h2>
+    <p class="sub">For the weekly diff. Down is dimmed, never red.</p>
+    <div class="g diffs">
+      <div class="c"><span class="lab">Up</span><div class="show"><div class="dm"><span class="bx solid"><svg viewBox="0 0 100 100" data-tool="up"></svg></span><span class="num">+£8,000</span></div></div><b class="t">Won or paid</b></div>
+      <div class="c"><span class="lab">Down</span><div class="show"><div class="dm"><span class="bx dim"><svg viewBox="0 0 100 100" data-tool="down"></svg></span><span class="num mute">−£4,800</span></div></div><b class="t">Closed out or removed</b></div>
+      <div class="c"><span class="lab">New</span><div class="show"><div class="dm"><span class="bx"><svg viewBox="0 0 100 100" data-tool="plus"></svg></span><span class="num">4 new</span></div></div><b class="t">New this week</b></div>
+      <div class="c"><span class="lab">Came back</span><div class="show"><div class="dm"><span class="bx"><svg viewBox="0 0 100 100" data-tool="replay"></svg></span><span class="num">2 back</span></div></div><b class="t">Back in play</b></div>
+    </div>
+    <div class="week">
+      <div><span class="dl ml"><svg viewBox="0 0 100 100" data-tool="up"></svg>Won or paid</span><span class="num">£8,000</span><small>2 deals</small></div>
+      <div><span class="dl ml"><svg viewBox="0 0 100 100" data-tool="replay"></svg>Back in play</span><span class="num">£6,200</span><small>2 deals</small></div>
+      <div><span class="dl ml"><svg viewBox="0 0 100 100" data-mark="leak"></svg>Replied</span><span class="num">3</span><small>of 10 followed up</small></div>
+      <div><span class="dl ml"><svg viewBox="0 0 100 100" data-tool="plus"></svg>New</span><span class="num">£9,800</span><small>4 over £1,000</small></div>
+      <div><span class="dl ml"><svg viewBox="0 0 100 100" data-tool="down"></svg>Removed</span><span class="num" style="color:var(--mute)">1</span><small>by Sam · Not right?</small></div>
+    </div>
+    <div class="c" style="margin-top:14px;min-height:0"><span class="lab">Progress on a finding · v2 rows</span>
+      <div class="tracks">
+        <div class="tr"><span>Acme renewal</span><div class="track" data-step="1"></div><span class="ml">In hand</span></div>
+        <div class="tr"><span>Fennick Data</span><div class="track" data-step="2"></div><span class="ml">Chased</span></div>
+        <div class="tr"><span>Tamsin &amp; Co</span><div class="track" data-step="3"></div><span class="ml">Replied</span></div>
+      </div>
+      <p style="margin:0;font-size:14px">Cut markers from the site timeline. Approving a task never moves the £; only a reply, reopen, win or payment does.</p>
+    </div>
+  </section>
+
+  <!-- 6. BARS -->
+  <section>
+    <h2>Leak type bars</h2>
+    <p class="sub">Leaking in solid steel, idle in hatched stock.</p>
+    <div class="g barsg">
+      <div class="c" style="padding-top:52px"><span class="lab">By rule · £ and count</span><div class="bars" id="bars"></div></div>
+      <div class="beside">
+        <div><svg class="mk" viewBox="0 0 100 100" data-mark="untracked"></svg>Untracked, not in total<span class="num">£10,800</span></div>
+        <div><svg class="mk" viewBox="0 0 100 100" data-mark="flag"></svg>Flagged for a look<span class="num">9</span></div>
+        <div style="display:block"><span class="ml" style="display:block;margin-bottom:10px">By rep</span>
+          <div class="bars" id="reps"></div></div>
+      </div>
+    </div>
+    <p class="sample">Rule split is a sample for the demo company; totals match the S2 golden scan.</p>
+  </section>
+
+  <!-- 7. FORMS -->
+  <section>
+    <h2>Form controls</h2>
+    <p class="sub">State lives in the edge. Saved keys are never shown.</p>
+    <div class="g forms">
+      <div class="c"><span class="lab">Toggles · Settings</span><div class="show" style="gap:0">
+        <label class="tg">Monday reminder<input type="checkbox" id="t-mon" checked><span class="sw"></span></label>
+        <label class="tg"><span>Add notes to deals<small>Write kind, on by default</small></span><input type="checkbox" id="t-note" checked><span class="sw"></span></label>
+        <label class="tg"><span>Include drafts in tasks<small>Never emailed</small></span><input type="checkbox" id="t-draft"><span class="sw"></span></label>
+      </div></div>
+      <div class="c"><span class="lab">Selects and filters · Leak list</span><div class="show">
+        <div class="fld"><label for="s-rep">Rep</label><select class="sel" id="s-rep"><option>All reps</option><option>Sam Patel</option><option>Priya</option><option>Leo</option><option>Ana</option></select></div>
+        <div class="filt" id="filt"><button type="button" class="on">All</button><button type="button"><svg class="mk" viewBox="0 0 100 100" data-mark="leak"></svg>Leaking</button><button type="button">Idle</button><button type="button"><span class="rc">Q1</span>No reply</button><button type="button"><span class="rc">L2</span>Lost for SSO</button></div>
+        <div class="tabs" id="tabs"><span class="on">Findings</span><span>Timeline</span><span>Evidence</span><span class="bar"></span></div>
+      </div></div>
+      <div class="c"><span class="lab">Checks · Quick setup</span><div class="show" style="gap:0">
+        <label class="ck"><input type="checkbox" id="c-sam" checked><span class="bx"><svg viewBox="0 0 100 100" data-tool="check"></svg></span>Sam Patel<small>92 deals</small></label>
+        <label class="ck"><input type="checkbox" id="c-pri" checked><span class="bx"><svg viewBox="0 0 100 100" data-tool="check"></svg></span>Priya<small>84 deals</small></label>
+        <label class="ck"><input type="checkbox" id="c-leo" checked><span class="bx"><svg viewBox="0 0 100 100" data-tool="check"></svg></span>Leo<small>70 deals</small></label>
+        <label class="ck"><input type="checkbox" id="c-ana" checked><span class="bx"><svg viewBox="0 0 100 100" data-tool="check"></svg></span>Ana<small>54 deals</small></label>
+        <label class="ck"><input type="checkbox" id="c-fin"><span class="bx"><svg viewBox="0 0 100 100" data-tool="check"></svg></span>Finance admin · doesn't sell<small>0 deals</small></label>
+      </div></div>
+    </div>
+    <div class="g forms" style="margin-top:14px">
+      <div class="c" style="min-height:0"><span class="lab">Key field · empty</span>
+        <div class="fld"><label for="k1">Pipedrive token</label><div class="key"><input id="k1" type="password" placeholder="Paste your token" autocomplete="off"></div></div>
+        <span class="hintl">This token can do anything you can do in Pipedrive. This app only reads with it, and the code is open to check.</span></div>
+      <div class="c" style="min-height:0"><span class="lab">Key field · checking, then accepted</span>
+        <div class="fld"><label for="k2">Pipedrive token</label><div class="key"><input id="k2" type="text" value="••••••••••••••••a91f" readonly><span class="ml">Checking</span><span class="prog"></span></div></div>
+        <div class="fld"><div class="key ok"><input id="k3" type="text" value="••••••••••••••••a91f" readonly aria-label="Pipedrive token, accepted"><svg viewBox="0 0 100 100" data-tool="check"></svg></div></div>
+        <span class="hintl">Seeing deals from 6 of 6 reps.</span></div>
+      <div class="c" style="min-height:0"><span class="lab">Key field · refused</span>
+        <div class="fld"><label for="k4">Stripe key · optional</label><div class="key bad"><input id="k4" type="text" value="sk_live_••••••••••••" readonly><svg viewBox="0 0 100 100" data-tool="close"></svg></div></div>
+        <span class="hintl bad">This is a full-access key. Make a read-only one instead, it takes 2 minutes.</span></div>
+    </div>
+  </section>
+
+  <!-- 8. EMPTY AND THIN -->
+  <section>
+    <h2>Empty and thin data</h2>
+    <p class="sub">Honest number, then the next thing to connect. Never a dead end.</p>
+    <div class="g empt">
+      <div class="c"><span class="lab">Small number · under £10k or 5 findings</span>
+        <p class="eh"><span class="num">£6,200</span> found. Your CRM is in decent shape.</p>
+        <p style="margin:0;font-size:15px">Small numbers can be noise. Here's what we couldn't check yet:</p>
+        <ul class="cov" data-cov="stripe,changelog,emails"></ul></div>
+      <div class="c"><span class="lab">Zero findings</span>
+        <svg class="ghostshape" viewBox="0 0 100 100" aria-hidden="true"><path d="M2 74L21.3 44L78.7 44L98 74Z"/><path d="M13 39L18.8 30L81.2 30L87 39Z"/></svg>
+        <p class="eh" style="max-width:340px">No leaks found in what we can see.</p>
+        <p style="margin:0;font-size:15px">What we could see: <span class="num">140</span> deals, <span class="num">2 of 6</span> reps, no billing.</p>
+        <ul class="cov" data-cov="partial,stripe,house"></ul></div>
+    </div>
+    <div class="g empt" style="margin-top:14px">
+      <div class="c" style="min-height:0"><span class="lab">Too few to judge · under 20 in a group</span>
+        <div class="bars" id="thin"></div>
+        <p style="margin:0;font-size:14px">No £ and no bar, just a dashed hairline and the count, so a reader can see why.</p></div>
+      <div class="c" style="min-height:0"><span class="lab">Email fallback · under the headline</span>
+        <div class="fbline"><svg viewBox="0 0 100 100" data-mark="flag"></svg>Quiet proposals are based on logged activity only. <button class="txt" type="button" id="why" aria-expanded="false">Why?</button></div>
+        <p id="whyA" style="margin:0;font-size:14px;color:var(--head)" hidden>Pipedrive keeps each rep's email private unless they share it, so this app can't see replies.</p>
+        <p style="margin:0;font-size:14px">The Spec's amber line, as a silver-edged line with the split offcut. No pop-up. Each Q1 row also says "no reply logged in Pipedrive".</p></div>
+    </div>
+  </section>
+
+  <!-- 9. TOASTS AND PROGRESS -->
+  <section>
+    <h2>Toasts and progress</h2>
+    <p class="sub">Bottom right. A write landing melts the arrow into a check.</p>
+    <div class="g toasts">
+      <div class="desk"><div class="ghostrows"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="stack" id="stack">
+          <div class="toast"><div class="tt"><svg viewBox="0 0 100 100" data-tool="replay"></svg><b>Syncing Pipedrive</b></div>
+            <div class="pbar"><i style="width:61%"></i></div>
+            <div class="meta"><span class="ml">Deals 1,840 of 3,000</span><span class="ml">Activities next</span></div></div>
+          <div class="toast" id="landed"><div class="tt"><span class="swap" id="lsw"></span><b>Added 4 tasks for Sam.</b></div>
+            <div class="btns"><button class="txt" type="button">Copy a note for Sam</button><button class="fbtn sm ghost" type="button">Undo</button></div></div>
+        </div>
+      </div>
+      <div class="side2">
+        <div class="c"><span class="lab">API budget used today</span>
+          <div class="meter" id="meter" aria-label="3,014 of 7,500 tokens used"></div>
+          <div class="toast" style="width:100%;border:0;padding:0;background:none"><div class="meta"><span class="ml">3,014 of 7,500 tokens</span><span class="ml">25% of your 30,000</span></div></div>
+          <p style="margin:0;font-size:14px">Offcut segments. Filled is used, outlined is our cap left. We never touch the other 75%.</p></div>
+        <div class="c"><span class="lab">Saved · back to Claude</span>
+          <div class="toast" style="width:100%"><div class="tt"><svg viewBox="0 0 100 100" data-tool="check"></svg><b>Saved.</b></div><span>Back in Claude, say "carry on" and it picks up from here.</span></div></div>
+        <div class="c"><span class="lab">Stopped</span>
+          <div class="toast" style="width:100%"><div class="tt"><svg viewBox="0 0 100 100" data-tool="minus"></svg><b>Daily budget reached.</b></div><span>Sync picks up tomorrow. Nothing half-written.</span></div>
+          <button class="mini" id="replay" type="button" style="justify-self:start">Replay the write</button></div>
+      </div>
+    </div>
+    <div class="c" style="margin-top:14px;min-height:0;padding:52px 22px 20px"><span class="lab">Demo banner · every demo screen</span>
+      <div class="demob"><span class="ml">Demo company. Made-up data.</span><span>Northwind Ledger</span><button class="fbtn sm ic" type="button">Now try yours <svg viewBox="0 0 100 100" data-tool="arrow"></svg></button></div></div>
+  </section>
+
+  <section>
+    <h2>Rules for the app</h2>
+    <ul class="rulesx">
+      <li><b>Numbers in Plex Mono</b>Every £, count and date. Tabular figures so columns line up. Words stay in Funnel Sans.</li>
+      <li><b>State without colour</b>Solid, outline, dashed, split, dimmed. Spec's red and amber become an inverted plate and a silver edge.</li>
+      <li><b>Melts in the app</b>The logo on load, a write landing (arrow to check), and toggles that open. Rows, bars and filters move rigidly or not at all.</li>
+      <li><b>Hover is light on steel</b>Rows and cards sharpen their edge; buttons get one sheen. No shadows, no lifting.</li>
+    </ul>
+  </section>
+</main>
+<script src="forged.js"></script>
+<script>
+{
+const T=FORGE.T;
+const OFF='M18 72L42 28H82L58 72Z';
+const M={
+  leak:`<path class="ink" d="${OFF}"/>`,
+  idle:`<path d="${OFF}" fill="none" stroke="#c9d1db" stroke-width="9"/>`,
+  untracked:`<path d="${OFF}" fill="none" stroke="#8e8e96" stroke-width="8" stroke-dasharray="11 9"/>`,
+  flag:`<path fill="#c9d1db" d="M18 72L42 28H57L33 72Z"/><path fill="#c9d1db" d="M43 72L67 28H82L58 72Z"/>`
+};
+T.up={d:'<g transform="rotate(-90 50 50)">'+T.arrow.d+'</g>'};
+document.querySelectorAll('[data-tool]').forEach(s=>{s.innerHTML=T[s.dataset.tool].d});
+const mark=k=>`<svg class="mk" viewBox="0 0 100 100">${M[k]}</svg>`;
+const conf=n=>{const p=['M17 96L17 46.4L31 37.4L31 96Z','M43 96L43 29.7L57 20.7L57 96Z','M69 96L69 13L83 4L83 96Z'];return `<svg viewBox="0 0 100 100">${p.map((d,i)=>`<path d="${d}" fill="${i<n?'#f4f4f6':'#2e2e33'}"/>`).join('')}</svg>`};
+const fillMarks=()=>{document.querySelectorAll('[data-mark]').forEach(s=>{s.innerHTML=M[s.dataset.mark]});document.querySelectorAll('[data-conf]').forEach(s=>{s.innerHTML=conf(+s.dataset.conf)})};
+
+/* rows: Northwind Ledger demo findings */
+const rows=[
+  {b:'idle',d:'40-seat rollout',o:'Fennick Data · Priya',v:'£12,500',r:'L2',rs:'Lost for SSO, Feb',w:'You shipped SSO on 12 Jun, four months after they lost for it.',c:3,a:'10 mo',cl:'on'},
+  {b:'leak',d:'Q3 expansion',o:'Harlow Group · Sam',v:'£9,500',r:'B1',rs:'Won 2 Oct, not paid',w:'Won 73 days ago. No invoice or subscription found in Stripe.',c:3,a:'73 d'},
+  {b:'idle',p:3,d:'Pilot to paid',o:'Tamsin & Co · Sam',v:'£1,500',r:'L3',rs:'Said come back in Sep',w:'Their revisit date, 1 Sep, has passed. Nothing logged since.',c:3,a:'5 mo'},
+  {b:'idle',q:1,d:'Acme renewal',o:'Acme Corp · Sam',v:'£6,000',r:'Q1',rs:'Proposal quiet 16 days',w:'Proposal sent 28 Nov. No reply, call or note since.',c:3,a:'16 d'},
+  {b:'leak',d:'Onboarding pack',o:'Orbis Logistics · Priya',v:'£3,300',r:'B3',rs:'Invoice NL-1042 open',w:'Card declined on 28 Nov. Nobody has been told.',c:3,a:'16 d'},
+  {b:'idle',d:'Team plan',o:'Brightway · Priya',v:'£1,000',r:'L1',rs:'Lost on budget, Mar',w:'Note on 3 Mar: "no budget until next year". Inferred reason.',c:1,a:'9 mo',cl:'off'},
+  {b:'idle',p:2,d:'Data room add-on',o:'Kestrel Partners · Leo',v:'£3,800',r:'Q1',rs:'Proposal quiet 16 days',w:'Proposal sent 28 Nov. No reply, call or note since.',c:3,a:'16 d'},
+  {b:'flag',d:'Annual plan',o:'Mercer Studio Ltd · Leo',v:'£4,800',r:'B1',rs:'Match needs a look',w:'A Stripe payer may be this customer. Email domain only.',c:1,a:'45 d',cl:'flag'}
+];
+const PG=['','In hand','Chased','Replied'];
+const act=x=>`<a class="out" href="#" onclick="return false">Pipedrive <svg viewBox="0 0 100 100">${T.out.d}</svg></a>`+(x.p?`<span class="pg">${[1,2,3].map(k=>`<svg viewBox="0 0 100 100">${k<=x.p?M.leak:M.idle}</svg>`).join('')}<em>${PG[x.p]}</em></span>`:x.q?`<span class="inq"><svg viewBox="0 0 100 100">${M.idle}</svg>In queue</span>`:x.cl==='flag'?'<span class="inq" style="border-style:solid">Check first</span>':x.cl==='off'?'<span class="pg">Not right</span>':`<button class="fbtn xs" type="button">Send as task <svg viewBox="0 0 100 100">${T.arrow.d}</svg></button>`);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('list').insertAdjacentHTML('beforeend',rows.map(x=>`<div class="row sheen ${x.cl||''}" tabindex="0"><span class="m">${mark(x.b)}</span><div class="d"><b>${esc(x.d)}</b><span>${esc(x.o)}</span></div><span class="v">${x.v}</span><span class="rs"><span class="rc">${x.r}</span>${esc(x.rs)}</span><span class="why">${esc(x.w)}</span><span class="cf conf">${conf(x.c)}</span><span class="age act">${act(x)}</span></div>`).join(''));
+const list=document.getElementById('list');
+list.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r||r.classList.contains('off'))return;list.querySelectorAll('.row.on').forEach(x=>x.classList.remove('on'));r.classList.add('on')});
+
+/* bars */
+const B=[['L2','Lost, now shipped','idle',86500,10],['Q1','Quiet proposals','idle',41000,9],['B1','Won, never paid','leak',26600,4],['L1','Lost on timing or budget','idle',15000,15],['B3','Failed payments','leak',12300,5],['L3','Come back later','idle',12000,8],['C1','Ex-customers','idle',12000,4],['F1','Slow first touch','idle',7000,6]];
+const max=B[0][3],gbp=n=>'£'+n.toLocaleString('en-GB');
+const bar=(id,lab,k,v,n)=>`<div class="br"><span class="rc">${id}</span><span class="lb">${lab}</span><span class="tk"><i class="${k==='leak'?'leakfill':'idlefill'}" style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="v">${gbp(v)}</span><span class="n">${n}</span></div>`;
+document.getElementById('bars').innerHTML=B.map(b=>bar(...b)).join('');
+const R=[['Sam',74200,20],['Priya',68300,19],['Leo',41400,13],['Ana',28500,9]];
+document.getElementById('reps').innerHTML=R.map(r=>`<div class="br" style="grid-template-columns:52px minmax(0,1fr) 84px"><span class="lb">${r[0]}</span><span class="tk"><i class="idlefill" style="width:${(r[1]/R[0][1]*100).toFixed(1)}%"></i></span><span class="v">${gbp(r[1])}</span></div>`).join('');
+document.getElementById('thin').innerHTML=[['Win-back rate · Leo','7 deals'],['Win-back rate · Priya','28 deals']].map((t,i)=>i===0?`<div class="br thin" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 200px"><span class="lb">${t[0]}</span><span class="tk"></span><span class="v">Too few to judge · ${t[1]}</span></div>`:`<div class="br" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) 200px"><span class="lb">${t[0]}</span><span class="tk"><i class="idlefill" style="width:21%"></i></span><span class="v">11% · ${t[1]}</span></div>`).join('');
+
+/* coverage prompts */
+const COV={
+  partial:['Seeing deals from 2 of 6 reps. Use an admin\'s token to scan the whole team.','Change token'],
+  stripe:['Connect Stripe to check 38 won deals for payment. Takes 2 minutes, read-only.','Connect Stripe'],
+  changelog:['Add your changelog to check 120 lost deals against what you\'ve shipped since.','Add changelog'],
+  emails:['Your reps\' emails are private, so "no reply" uses calls, notes and tasks only.','How to share'],
+  house:['Any rules like "never contact within 6 months"? Add them so the scan respects them.','Add a rule']
+};
+document.querySelectorAll('[data-cov]').forEach(u=>{u.innerHTML=u.dataset.cov.split(',').map(k=>`<li><svg viewBox="0 0 100 100"><path class="ink" d="${OFF}"/></svg><span>${COV[k][0]}</span><button class="fbtn sm ghost" type="button">${COV[k][1]}</button></li>`).join('')});
+
+/* progress tracks */
+document.querySelectorAll('.track').forEach(t=>{const s=+t.dataset.step;t.innerHTML=[0,1,2].map(i=>`<svg class="${i<s?'':'off'}" viewBox="0 0 100 100">${i<s?M.leak:M.idle}</svg>`).join('<i></i>')});
+
+/* meter: 20 segments of the 7,500 cap; 3,014 used */
+document.getElementById('meter').innerHTML=Array.from({length:20},(_,i)=>`<s class="${i<Math.round(3014/7500*20)?'u':'cap'}"></s>`).join('');
+
+fillMarks();
+document.querySelectorAll('[data-pg]').forEach(e=>{const n=+e.dataset.pg;e.innerHTML=[1,2,3].map(k=>`<svg viewBox="0 0 100 100">${k<=n?M.leak:M.idle}</svg>`).join('')+`<em>${PG[n]}</em>`});
+
+/* filters and tabs */
+const filt=document.getElementById('filt');
+filt.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
+const tabs=document.getElementById('tabs'),tbar=tabs.querySelector('.bar'),sp=[...tabs.querySelectorAll('span:not(.bar)')];
+const place=el=>{tbar.style.width=el.offsetWidth+'px';tbar.style.transform='translateX('+el.offsetLeft+'px)'};
+sp.forEach(el=>el.addEventListener('click',()=>{sp.forEach(x=>x.classList.remove('on'));el.classList.add('on');place(el)}));
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>place(tabs.querySelector('.on')));place(tabs.querySelector('.on'));
+
+/* email fallback why */
+const why=document.getElementById('why'),whyA=document.getElementById('whyA');
+why.addEventListener('click',()=>{const o=whyA.hidden;whyA.hidden=!o;why.setAttribute('aria-expanded',o)});
+
+/* write landed: slide in, arrow melts into a check */
+const landed=document.getElementById('landed'),lsw=document.getElementById('lsw');let lm=null;
+const land=()=>{lsw.innerHTML='';lm=FORGE.melter(lsw,'arrow',{instant:true,dur:900,max:6,sheen:'light'});landed.classList.remove('in');void landed.offsetWidth;landed.classList.add('in');setTimeout(()=>lm.to('check'),450)};
+land();
+document.getElementById('replay').addEventListener('click',land);
+}
+</script>
+</body>
+</html>

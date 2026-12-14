@@ -1,0 +1,11 @@
+{
+  "about": "Q1 email fallback: under 30% of open proposal deals have email, so Q1 is Medium with the label. A logged reply still stops it.",
+  "as_of": "2026-12-14",
+  "settings": { "stages": { "proposal": [4] } },
+  "deals": [
+    { "id": 1, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "email_messages_count": 0 },
+    { "id": 2, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "email_messages_count": 0 },
+    { "id": 3, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "email_messages_count": 0 },
+    { "id": 4, "stage_id": 4, "stage_change_time": "2026-11-01T10:00:00Z", "email_messages_count": 1, "last_incoming_mail_time": "2026-11-03T10:00:00Z" }
+  ]
+}

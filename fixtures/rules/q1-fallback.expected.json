@@ -1,0 +1,8 @@
+{
+  "findings": [
+    { "deal_id": 1, "rule_id": "Q1", "confidence": "Medium", "label": "no reply logged in Pipedrive" },
+    { "deal_id": 2, "rule_id": "Q1", "confidence": "Medium", "label": "no reply logged in Pipedrive" },
+    { "deal_id": 3, "rule_id": "Q1", "confidence": "Medium", "label": "no reply logged in Pipedrive" }
+  ],
+  "skipped": []
+}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salvage</title>
+  <link rel="icon" href="/salvage-icon.svg">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hd">
+      <a class="lg" href="#reveal"><img src="/salvage.svg" width="88" height="22" alt="Salvage"></a><span class="sl"></span>
+      <a class="back hidden" id="back" href="#reveal">Back to the report</a>
+      <span class="sync ml" id="sync"></span>
+    </header>
+    <div class="demo hidden" id="demo"><span class="ml">Demo company. Made-up data.</span><span>Northwind Ledger</span><a href="#welcome" id="tryyours">Now try yours</a></div>
+    <div class="demo hidden" id="cloud"><span class="ml">Data folder</span><span id="cloudtext"></span></div>
+    <main class="body" id="main" aria-live="polite"></main>
+    <footer class="afoot">
+      <span class="ml">Salvage by heyife · runs on your machine</span>
+      <a href="#welcome">Start</a><a href="#reveal">Report</a><a href="#leaks">Leak list</a><a href="#queue" id="navq" class="hidden">Follow-ups</a><a href="#help">Get help</a><a href="#delete">Delete all data</a>
+    </footer>
+  </div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

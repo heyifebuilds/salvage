@@ -1,0 +1,11 @@
+{
+  "findings": [
+    { "deal_id": 1, "rule_id": "Q1", "confidence": "High", "days_quiet": 14 },
+    { "deal_id": 6, "rule_id": "Q1", "confidence": "High", "chased_on": "2026-11-08" },
+    { "deal_id": 7, "rule_id": "Q1", "confidence": "High" },
+    { "deal_id": 8, "rule_id": "Q1", "confidence": "High" },
+    { "deal_id": 9, "rule_id": "Q1", "confidence": "High" },
+    { "deal_id": 13, "rule_id": "Q1", "confidence": "High", "days_quiet": 24 }
+  ],
+  "skipped": [{ "deal_id": 12, "rule_id": "Q1", "reason": "do_not_contact" }]
+}

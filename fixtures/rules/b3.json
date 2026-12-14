@@ -1,0 +1,201 @@
+{
+ "about": "B3 failed or overdue, nothing logged on the org since. Unmatched customers still count; app-written tasks are not touches. as_of 14 Dec 2026.",
+ "as_of": "2026-12-14",
+ "deals": [
+  {
+   "id": 1,
+   "status": "won",
+   "won_time": "2025-01-01T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 2,
+   "status": "won",
+   "won_time": "2025-01-01T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 3,
+   "status": "won",
+   "won_time": "2025-01-01T10:00:00Z",
+   "value": 5000
+  }
+ ],
+ "activities": [
+  {
+   "id": 1,
+   "deal_id": 2,
+   "done": true,
+   "marked_as_done_time": "2026-12-05T10:00:00Z",
+   "subject": "Call about the card"
+  },
+  {
+   "id": 2,
+   "deal_id": 3,
+   "done": true,
+   "marked_as_done_time": "2026-12-05T10:00:00Z",
+   "subject": "Salvage: Follow up",
+   "note": "<p>x</p><p>Added by Salvage. [rls:a_0000000001]</p>"
+  },
+  {
+   "id": 3,
+   "deal_id": 1,
+   "done": false,
+   "add_time": "2026-12-06T10:00:00Z",
+   "subject": "Call next week"
+  }
+ ],
+ "stripe": {
+  "customers": [
+   {
+    "id": "c1",
+    "email": "p2001@org1001.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c2",
+    "email": "p2002@org1002.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c3",
+    "email": "p2003@org1003.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c9",
+    "email": "x@nowhere.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   }
+  ],
+  "invoices": [
+   {
+    "id": "in1",
+    "customer": "c1",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 1,
+    "amount_due": 30000,
+    "amount_paid": 0,
+    "amount_remaining": 30000,
+    "due_date": null,
+    "created": 1796119200,
+    "status_transitions": {
+     "finalized_at": 1796119200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in2",
+    "customer": "c2",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 1,
+    "amount_due": 30000,
+    "amount_paid": 0,
+    "amount_remaining": 30000,
+    "due_date": null,
+    "created": 1796119200,
+    "status_transitions": {
+     "finalized_at": 1796119200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in3",
+    "customer": "c1",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "send_invoice",
+    "attempt_count": 0,
+    "amount_due": 20000,
+    "amount_paid": 0,
+    "amount_remaining": 20000,
+    "due_date": 1796032800,
+    "created": 1793527200,
+    "status_transitions": {
+     "finalized_at": 1793527200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in4",
+    "customer": "c1",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "send_invoice",
+    "attempt_count": 0,
+    "amount_due": 20000,
+    "amount_paid": 0,
+    "amount_remaining": 20000,
+    "due_date": 1798624800,
+    "created": 1796119200,
+    "status_transitions": {
+     "finalized_at": 1796119200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in5",
+    "customer": "c1",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 0,
+    "amount_due": 20000,
+    "amount_paid": 0,
+    "amount_remaining": 20000,
+    "due_date": null,
+    "created": 1796896800,
+    "status_transitions": {
+     "finalized_at": 1796896800,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in6",
+    "customer": "c9",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 2,
+    "amount_due": 10000,
+    "amount_paid": 0,
+    "amount_remaining": 10000,
+    "due_date": null,
+    "created": 1796119200,
+    "status_transitions": {
+     "finalized_at": 1796119200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in7",
+    "customer": "c3",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 1,
+    "amount_due": 15000,
+    "amount_paid": 0,
+    "amount_remaining": 15000,
+    "due_date": null,
+    "created": 1796119200,
+    "status_transitions": {
+     "finalized_at": 1796119200,
+     "paid_at": null
+    }
+   }
+  ]
+ }
+}

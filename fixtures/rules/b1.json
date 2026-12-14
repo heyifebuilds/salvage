@@ -1,0 +1,148 @@
+{
+ "about": "B1 won, no payment found. 14 to 180 days, tiers 1 to 3, billed-later to Flagged. as_of 14 Dec 2026.",
+ "as_of": "2026-12-14",
+ "deals": [
+  {
+   "id": 1,
+   "status": "won",
+   "won_time": "2026-11-01T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 2,
+   "status": "won",
+   "won_time": "2026-12-05T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 3,
+   "status": "won",
+   "won_time": "2026-05-01T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 4,
+   "status": "won",
+   "won_time": "2026-10-15T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 5,
+   "status": "won",
+   "won_time": "2026-10-15T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 6,
+   "status": "won",
+   "won_time": "2026-10-15T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 7,
+   "status": "won",
+   "won_time": "2026-10-15T10:00:00Z",
+   "value": 5000
+  },
+  {
+   "id": 8,
+   "status": "won",
+   "won_time": "2026-10-15T10:00:00Z",
+   "value": 5000
+  }
+ ],
+ "stripe": {
+  "customers": [
+   {
+    "id": "c1",
+    "email": null,
+    "name": null,
+    "metadata": {
+     "pipedrive_org_id": "1001"
+    },
+    "livemode": false
+   },
+   {
+    "id": "c4",
+    "email": "new@org1004.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c6",
+    "email": "p2006@org1006.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c7",
+    "email": "p2007@org1007.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   },
+   {
+    "id": "c8",
+    "email": "p2008@org1008.example",
+    "name": null,
+    "metadata": {},
+    "livemode": false
+   }
+  ],
+  "invoices": [
+   {
+    "id": "in6",
+    "customer": "c6",
+    "status": "paid",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 0,
+    "amount_due": 500000,
+    "amount_paid": 500000,
+    "amount_remaining": 0,
+    "due_date": null,
+    "created": 1789898400,
+    "status_transitions": {
+     "finalized_at": 1789898400,
+     "paid_at": 1789898400
+    }
+   },
+   {
+    "id": "in7",
+    "customer": "c7",
+    "status": "open",
+    "currency": "gbp",
+    "collection_method": "send_invoice",
+    "attempt_count": 0,
+    "amount_due": 500000,
+    "amount_paid": 0,
+    "amount_remaining": 500000,
+    "due_date": 1796119200,
+    "created": 1793527200,
+    "status_transitions": {
+     "finalized_at": 1793527200,
+     "paid_at": null
+    }
+   },
+   {
+    "id": "in8",
+    "customer": "c8",
+    "status": "paid",
+    "currency": "gbp",
+    "collection_method": "charge_automatically",
+    "attempt_count": 0,
+    "amount_due": 10000,
+    "amount_paid": 10000,
+    "amount_remaining": 0,
+    "due_date": null,
+    "created": 1793527200,
+    "status_transitions": {
+     "finalized_at": 1793527200,
+     "paid_at": 1793527200
+    }
+   }
+  ]
+ }
+}
