@@ -4,6 +4,10 @@ Salvage finds money in your lost and quiet deals in Pipedrive and shows it in po
 
 Free and open source under Apache-2.0.
 
+![The Salvage report on the demo company: £154,500 idle across 42 leaks, led by 7 deals lost for SSO, which has since shipped.](https://raw.githubusercontent.com/heyifebuilds/salvage/main/docs/images/demo-report.png)
+
+*The demo report. Northwind Ledger is a made-up company that ships with Salvage, so you can try it with no key.*
+
 ## What it finds
 
 - Proposals that have had no reply for 14 days or more
@@ -20,12 +24,25 @@ Every £ comes from plain rules in the code, with the deals behind each number o
 **From npm.** For Claude Code or another MCP client, with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.1
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.2
 ```
 
 That runs the demo, with no token. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.
 
 Then ask Claude: "Show me the Salvage demo" or "Run my Salvage scan".
+
+## What Claude can do with it
+
+| Tool | What it does |
+| --- | --- |
+| `run_scan` | Reads Pipedrive into the local database and runs the rules |
+| `get_scan_summary` | The headline £ and the count for each rule |
+| `list_leaks` | The deals behind each number, up to 50 |
+| `get_deal_context` | One deal and the records behind its finding |
+| `open_dashboard` | A fresh link to the local dashboard |
+| `ping` | Checks Salvage is running |
+
+None of these write to Pipedrive.
 
 ## Safety
 
