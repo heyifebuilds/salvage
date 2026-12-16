@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.heyifebuilds/salvage",
+  "title": "Salvage",
+  "description": "Finds money in lost and quiet Pipedrive deals. Runs on your machine; nothing is sent to heyife.",
+  "repository": {
+    "url": "https://github.com/heyifebuilds/salvage",
+    "source": "github"
+  },
+  "websiteUrl": "https://heyife.io/scan",
+  "version": "0.1.4",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@heyife/salvage",
+      "version": "0.1.4",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SALVAGE_PIPEDRIVE_TOKEN",
+          "description": "Your personal Pipedrive API token. Leave it out to run the demo with no token.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SALVAGE_DATA_DIR",
+          "description": "Folder for the local database. Defaults to ~/Salvage. Pick one that does not sync to the cloud.",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

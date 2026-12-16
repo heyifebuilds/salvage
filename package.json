@@ -1,6 +1,7 @@
 {
   "name": "@heyife/salvage",
-  "version": "0.1.3",
+  "mcpName": "io.github.heyifebuilds/salvage",
+  "version": "0.1.4",
   "description": "Finds money in lost and quiet Pipedrive deals and shows it in your currency. A local MCP server for Claude. Runs on your machine; nothing leaves it.",
   "keywords": [
     "mcp",
