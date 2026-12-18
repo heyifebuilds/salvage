@@ -1,0 +1,70 @@
+{
+  "data": [
+    {
+      "id": "lead_Northgate0001",
+      "display_name": "Northgate Example Ltd",
+      "name": "Northgate Example Ltd",
+      "status_id": "stat_LeadQualified1",
+      "status_label": "Qualified",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "GB",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    },
+    {
+      "id": "lead_HarbourSample1",
+      "display_name": "Harbour Sample Co",
+      "name": "Harbour Sample Co",
+      "status_id": "stat_LeadQualified1",
+      "status_label": "Qualified",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "IE",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    },
+    {
+      "id": "lead_TimingExample1",
+      "display_name": "Timing Example GmbH",
+      "name": "Timing Example GmbH",
+      "status_id": "stat_LeadPotential1",
+      "status_label": "Potential",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "DE",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    },
+    {
+      "id": "lead_BudgetSample01",
+      "display_name": "Budget Sample BV",
+      "name": "Budget Sample BV",
+      "status_id": "stat_LeadPotential1",
+      "status_label": "Potential",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "NL",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    }
+  ],
+  "has_more": true,
+  "total_results": 7
+}

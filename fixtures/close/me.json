@@ -1,0 +1,19 @@
+{
+  "id": "user_AdaExample0001",
+  "first_name": "Ada",
+  "last_name": "Example",
+  "email": "ada@salvage-demo.example",
+  "organizations": [
+    {
+      "id": "orga_SampleOrg0001",
+      "name": "Sample Trading Ltd"
+    }
+  ],
+  "memberships": [
+    {
+      "id": "memb_AdaMember00001",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001"
+    }
+  ]
+}

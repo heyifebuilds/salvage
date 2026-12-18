@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "user_AdaExample0001",
+      "first_name": "Ada",
+      "last_name": "Example",
+      "email": "ada@salvage-demo.example",
+      "date_created": "2024-01-02T09:00:00.000000+00:00",
+      "date_updated": "2026-01-02T09:00:00.000000+00:00",
+      "image": null,
+      "organizations": [
+        "orga_SampleOrg0001"
+      ]
+    },
+    {
+      "id": "user_BramSample0002",
+      "first_name": "Bram",
+      "last_name": "Sample",
+      "email": "bram@salvage-demo.example",
+      "date_created": "2024-01-02T09:00:00.000000+00:00",
+      "date_updated": "2026-01-02T09:00:00.000000+00:00",
+      "image": null,
+      "organizations": [
+        "orga_SampleOrg0001"
+      ]
+    }
+  ],
+  "has_more": false
+}

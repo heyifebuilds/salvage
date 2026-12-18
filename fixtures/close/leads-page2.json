@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "id": "lead_FeatureExampl1",
+      "display_name": "Feature Example Inc",
+      "name": "Feature Example Inc",
+      "status_id": "stat_LeadBadFit0001",
+      "status_label": "Bad Fit",
+      "addresses": []
+    },
+    {
+      "id": "lead_Customer00001",
+      "display_name": "Customer Example plc",
+      "name": "Customer Example plc",
+      "status_id": "stat_LeadCustomer01",
+      "status_label": "Customer",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "GB",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    },
+    {
+      "id": "lead_OldTiming00001",
+      "display_name": "Oldfield Sample Ltd",
+      "name": "Oldfield Sample Ltd",
+      "status_id": "stat_LeadPotential1",
+      "status_label": "Potential",
+      "addresses": [
+        {
+          "label": "business",
+          "address_1": "1 Sample Street",
+          "city": "Sampleton",
+          "country": "GB",
+          "zipcode": "AB1 2CD"
+        }
+      ]
+    }
+  ],
+  "has_more": false,
+  "total_results": 7
+}

@@ -1,0 +1,62 @@
+{
+  "data": [
+    {
+      "_type": "Note",
+      "id": "acti_Note0000000001",
+      "lead_id": "lead_Northgate0001",
+      "contact_id": "cont_CaraExample001",
+      "note": "Sent the proposal pack.",
+      "note_html": "<body><p>Sent the proposal pack.</p></body>",
+      "title": null,
+      "activity_at": "2026-11-05T10:00:00.000000+00:00",
+      "date_created": "2026-11-05T10:00:00.000000+00:00",
+      "date_updated": "2026-11-05T10:00:00.000000+00:00",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001",
+      "created_by": "user_AdaExample0001",
+      "updated_by": "user_AdaExample0001",
+      "users": [],
+      "attachments": [],
+      "pinned": false
+    },
+    {
+      "_type": "Note",
+      "id": "acti_Note0000000002",
+      "lead_id": "lead_TimingExample1",
+      "contact_id": null,
+      "note": "Asked us to come back after their budget round.",
+      "note_html": "<body><p>Asked us to come back after their budget round.</p></body>",
+      "title": null,
+      "activity_at": "2026-06-16T09:00:00.000000+00:00",
+      "date_created": "2026-06-16T09:00:00.000000+00:00",
+      "date_updated": "2026-06-16T09:00:00.000000+00:00",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001",
+      "created_by": "user_AdaExample0001",
+      "updated_by": "user_AdaExample0001",
+      "users": [],
+      "attachments": [],
+      "pinned": false
+    },
+    {
+      "_type": "Note",
+      "id": "acti_Note0000000003",
+      "lead_id": "lead_Customer00001",
+      "contact_id": "cont_DanExample0001",
+      "note": "Renewal chat booked.",
+      "note_html": "<body><p>Renewal chat booked.</p></body>",
+      "title": null,
+      "activity_at": "2026-12-02T09:00:00.000000+00:00",
+      "date_created": "2026-12-02T09:00:00.000000+00:00",
+      "date_updated": "2026-12-02T09:00:00.000000+00:00",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001",
+      "created_by": "user_AdaExample0001",
+      "updated_by": "user_AdaExample0001",
+      "users": [],
+      "attachments": [],
+      "pinned": false
+    }
+  ],
+  "has_more": false
+}

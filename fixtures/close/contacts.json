@@ -1,0 +1,96 @@
+{
+  "data": [
+    {
+      "id": "cont_CaraExample001",
+      "lead_id": "lead_Northgate0001",
+      "name": "Cara Example",
+      "display_name": "Cara Example",
+      "emails": [
+        {
+          "email": "cara@northgate.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    },
+    {
+      "id": "cont_HalSample00001",
+      "lead_id": "lead_HarbourSample1",
+      "name": "Hal Sample",
+      "display_name": "Hal Sample",
+      "emails": [
+        {
+          "email": "hal@harbour.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    },
+    {
+      "id": "cont_FinExample0001",
+      "lead_id": "lead_TimingExample1",
+      "name": "Fin Example",
+      "display_name": "Fin Example",
+      "emails": [
+        {
+          "email": "fin@timing.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    },
+    {
+      "id": "cont_EvaSample00001",
+      "lead_id": "lead_BudgetSample01",
+      "name": "Eva Sample",
+      "display_name": "Eva Sample",
+      "emails": [
+        {
+          "email": "eva@budget.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    },
+    {
+      "id": "cont_GusSample00001",
+      "lead_id": "lead_FeatureExampl1",
+      "name": "Gus Sample",
+      "display_name": "Gus Sample",
+      "emails": [
+        {
+          "email": "gus@feature.example",
+          "type": "office",
+          "is_unsubscribed": true
+        }
+      ]
+    },
+    {
+      "id": "cont_DanExample0001",
+      "lead_id": "lead_Customer00001",
+      "name": "Dan Example",
+      "display_name": "Dan Example",
+      "emails": [
+        {
+          "email": "dan@customer.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    },
+    {
+      "id": "cont_OldContact0001",
+      "lead_id": "lead_OldTiming00001",
+      "name": "Olive Sample",
+      "display_name": "Olive Sample",
+      "emails": [
+        {
+          "email": "olive@oldfield.example",
+          "type": "office",
+          "is_unsubscribed": false
+        }
+      ]
+    }
+  ],
+  "has_more": false
+}

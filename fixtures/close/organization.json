@@ -1,0 +1,30 @@
+{
+  "id": "orga_SampleOrg0001",
+  "name": "Sample Trading Ltd",
+  "currency": "GBP",
+  "date_created": "2024-01-02T09:00:00.000000+00:00",
+  "memberships": [
+    {
+      "id": "memb_AdaMember00001",
+      "user_id": "user_AdaExample0001",
+      "user_full_name": "Ada Example",
+      "user_email": "ada@salvage-demo.example"
+    },
+    {
+      "id": "memb_BramMember0002",
+      "user_id": "user_BramSample0002",
+      "user_full_name": "Bram Sample",
+      "user_email": "bram@salvage-demo.example"
+    }
+  ],
+  "inactive_memberships": [
+    {
+      "id": "memb_CleoMember0003",
+      "user_id": "user_CleoFormer0003",
+      "user_full_name": "Cleo Former",
+      "user_email": "cleo@salvage-demo.example"
+    }
+  ],
+  "lead_statuses": [],
+  "pipelines": []
+}
