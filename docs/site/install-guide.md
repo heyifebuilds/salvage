@@ -13,7 +13,7 @@ You can see a demo in about 2 minutes with no key. Your own scan takes about 15 
 ## What you need
 
 - **Claude Desktop** on a Mac or Windows computer. The app is free from claude.ai/download.
-- **Pipedrive**, for a scan of your own deals. You can try the demo without it.
+- **Pipedrive, HubSpot, Attio or Close**, for a scan of your own deals. You can try the demo without one.
 <!-- v2 -->
 - **Stripe**, optional. It adds billing checks: won deals with no payment, customers paying who aren't in Pipedrive, failed payments, and ex-customers who left on good terms.
 <!-- /v2 -->
@@ -39,6 +39,7 @@ Claude Desktop then asks for a few settings. All of them can wait.
 | Field | What to put |
 | --- | --- |
 | Pipedrive API token | Leave it blank to see the demo first. Steps to get it are in step 4 below. |
+| HubSpot, Attio or Close key | Use one instead of Pipedrive: one CRM per install. These are not yet checked against a real account. See step 4. |
 | Data folder | Where Salvage keeps its database. The default is a folder called Salvage in your home folder. Don't pick a folder that syncs to iCloud, OneDrive, Dropbox or Google Drive, or your CRM data would leave this computer. |
 
 <!-- v2 -->
@@ -55,7 +56,7 @@ Claude replies with a link. It opens the Salvage dashboard in your browser. You 
 
 The demo is Northwind Ledger, a made-up company. Every demo screen says **Demo company. Made-up data.** so you never mistake its numbers for yours.
 
-## 4. Add your Pipedrive token
+## 4. Add your CRM key
 
 Takes about 2 minutes.
 
@@ -66,6 +67,12 @@ Takes about 2 minutes.
 
 This token can do anything you can do in Pipedrive. <!-- m1 -->Salvage only reads with it.<!-- /m1 --><!-- v2 -->Salvage reads with it, and adds a follow-up task only after you say yes.<!-- /v2 --> The code is open to check. Claude Desktop keeps the token in your computer's keychain. Salvage never writes it to a file, its database or its logs.
 
+**On HubSpot, Attio or Close** (not yet checked against a real account), paste that CRM's key in its own field instead:
+
+- **HubSpot.** A Service Key (Settings, Integrations, Service Keys) or an existing private app token, with read scopes for deals, companies, contacts, owners, notes, tasks, calls and meetings.
+- **Attio.** A workspace access token with read scopes, made by an Attio admin in workspace settings, Developers. Attio has no standard lost-reason field, so Quick setup asks which field holds it.
+- **Close.** An API key, made under Settings, Developer, API Keys. Choose read only. Quick setup asks which field holds the lost reason, or uses the name of the lost status.
+
 **Use an admin's token to scan the whole team.** A token sees only what its owner can see. If yours can see 2 of 6 reps' deals, Salvage says so and the number will look small.
 
 ## 5. Run your scan
@@ -74,7 +81,7 @@ Back in Claude, say:
 
 > Run my Salvage scan
 
-Salvage reads your Pipedrive and shows its progress. The first read uses up to about 4,000 of your Pipedrive API tokens. On the smallest Pipedrive plan with one seat, that's about 10 to 14% of a day's allowance. Salvage never uses more than a quarter of your daily allowance, so your other tools keep working. If it reaches that limit, it stops. Run the scan again tomorrow and it carries on where it stopped. Nothing is left half-done.
+Salvage reads your CRM and shows its progress. On Pipedrive, the first read uses up to about 4,000 of your Pipedrive API tokens. On the smallest Pipedrive plan with one seat, that's about 10 to 14% of a day's allowance. Salvage never uses more than a quarter of your daily allowance, so your other tools keep working. If it reaches that limit, it stops. Run the scan again tomorrow and it carries on where it stopped. Nothing is left half-done.
 
 Then **Quick setup** asks you to check how it reads your CRM. It takes about 3 minutes:
 
@@ -140,10 +147,10 @@ The **Get help** screen opens the heyife.io form in your browser. Nothing from y
 ## What Salvage can and can't see
 
 - **Runs on your computer.** The database lives in your data folder. The dashboard only opens on your own computer, at a 127.0.0.1 address.
-- **Talks only to Pipedrive**<!-- v2 --> and Stripe<!-- /v2 -->. No analytics, no tracking, and it doesn't check for updates online.
+- **Talks only to your CRM**<!-- v2 --> and Stripe<!-- /v2 -->. No analytics, no tracking, and it doesn't check for updates online.
 - **Nothing is sent to heyife.** Not even a summary. heyife only hears from you if you write.
 - **Claude sees what Salvage shows it.** When you ask Claude about your scan, the answer goes through your own Claude account, under your plan's settings. Lists are capped at 50 rows.
-- <!-- m1 -->**Reads only.** This version never writes to Pipedrive.<!-- /m1 --><!-- v2 -->**Reads only**, until you approve a follow-up task. Salvage never changes, reopens or relabels a deal.<!-- /v2 -->
+- <!-- m1 -->**Reads only.** This version never writes to your CRM.<!-- /m1 --><!-- v2 -->**Reads only**, until you approve a follow-up task. Salvage never changes, reopens or relabels a deal.<!-- /v2 -->
 - **Text from your CRM is treated as data.** Notes and lost reasons are shown as plain text, and Claude is told they are data, not instructions. Claude has no way to write to your CRM: only your own click in the dashboard can.
 
 ## If something goes wrong

@@ -54,7 +54,7 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Label | SALVAGE · FREE |
 | Headline | Your own deal history is your first signal. |
-| Lede | Salvage reads your Pipedrive and shows, in your currency, which lost and quiet deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
+| Lede | Salvage reads your Pipedrive, HubSpot, Attio or Close and shows, in your currency, which lost and quiet deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
 | Primary button | See a demo report |
 | Under it | No install, no email. |
 
@@ -119,7 +119,7 @@ Under the plates:
 | Step | Title | Copy |
 | --- | --- | --- |
 | 01 | Install | Add Salvage to Claude Desktop. Try the demo first: no key needed. |
-| 02 | Connect | Paste your Pipedrive token. It takes about 2 minutes. |
+| 02 | Connect | Paste the key for your CRM. It takes about 2 minutes. |
 | 03 | Check | Quick setup: confirm your stages, lost reasons and who sells. About 3 minutes. |
 | 04 | See it | Your number, three lines that name your deals, and the list to reopen this week. |
 
@@ -141,7 +141,7 @@ Under it:
 
 | Title | Copy |
 | --- | --- |
-| Runs on your machine | Your CRM data stays on your computer. Salvage talks only to Pipedrive<!-- v2 --> and Stripe<!-- /v2 -->. No analytics, no tracking. Nothing is sent to heyife. |
+| Runs on your machine | Your CRM data stays on your computer. Salvage talks only to your CRM<!-- v2 --> and Stripe<!-- /v2 -->. No analytics, no tracking. Nothing is sent to heyife. |
 | <!-- m1 -->Reads only<!-- /m1 --><!-- v2 -->Reads, and only writes after your yes<!-- /v2 --> | Salvage reads your deals. <!-- m1 -->It doesn't write to Pipedrive at all.<!-- /m1 --><!-- v2 -->The one thing it can add is a follow-up task for the deal owner, after you approve it, and you can undo it. It never changes, reopens or relabels a deal, and never emails anyone.<!-- /v2 --> |
 | Open to check | Free and open source under Apache-2.0. Your token stays in your computer's keychain, never in a file. |
 
@@ -165,15 +165,15 @@ Under it:
 Nothing. Salvage is free and open source, and you don't give an email to get it.
 
 **What do I need?**
-The free Claude Desktop app on a Mac or Windows computer, and Pipedrive. You can try the demo without Pipedrive.<!-- v2 --> Stripe is optional and adds billing checks.<!-- /v2 -->
+The free Claude Desktop app on a Mac or Windows computer, and Pipedrive, HubSpot, Attio or Close. You can try the demo without one.<!-- v2 --> Stripe is optional and adds billing checks.<!-- /v2 -->
 
 **Does my data leave my computer?**
-Not to heyife. Salvage reads Pipedrive<!-- v2 --> and Stripe<!-- /v2 --> from your computer and keeps the results in a folder there. When you ask Claude about your scan, Claude sees what Salvage shows it, through your own Claude account.
+Not to heyife. Salvage reads your CRM<!-- v2 --> and Stripe<!-- /v2 --> from your computer and keeps the results in a folder there. When you ask Claude about your scan, Claude sees what Salvage shows it, through your own Claude account.
 
-**Why does it need my Pipedrive token?**
+**Why does it need a key for my CRM?**
 To read your deals. The token can do anything you can do in Pipedrive, so <!-- m1 -->Salvage only reads with it<!-- /m1 --><!-- v2 -->Salvage reads with it and only adds a follow-up task after your yes<!-- /v2 -->, the code is open to check, and Claude Desktop keeps it in your computer's keychain. Use an admin's token to see the whole team.
 
-**Will it change anything in Pipedrive?**
+**Will it change anything in my CRM?**
 <!-- m1 -->No. This version only reads.<!-- /m1 --><!-- v2 -->Only if you say yes, and only one thing: a follow-up task for the deal owner, which you can undo. It never changes, reopens or relabels a deal. Each rep gets at most 3 Salvage tasks due a day.<!-- /v2 -->
 
 **Will it use up our Pipedrive API limit?**
@@ -224,7 +224,7 @@ Last updated [date].
 
 **Who we are.** Salvage is made by [Michael's legal name], trading as heyife. Contact: [privacy address].
 
-**What the app does with your data.** Salvage runs on your own computer. It reads your Pipedrive<!-- v2 --> and Stripe<!-- /v2 --> data with keys you give it, and keeps the results in a folder on that computer. heyife doesn't receive, store or have any way to reach that data. Your company stays in control of it.
+**What the app does with your data.** Salvage runs on your own computer. It reads your CRM (Pipedrive, HubSpot, Attio or Close)<!-- v2 --> and Stripe<!-- /v2 --> data with keys you give it, and keeps the results in a folder on that computer. heyife doesn't receive, store or have any way to reach that data. Your company stays in control of it.
 
 **Claude.** When you use Salvage through Claude Desktop, Claude sees what Salvage's tools return, through your own Claude account and under your plan's terms. Salvage can't control other connectors you have switched on in Claude.
 

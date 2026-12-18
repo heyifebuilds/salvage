@@ -2,6 +2,8 @@
 
 Copy only. Nothing here is published, and nothing in this folder is the live site.
 
+The live pages at heyife.io/salvage/ are written by hand in the heyife site repo (its `salvage/` folder is the source of truth). Nothing generates them from this folder. Keep this copy in step with them as reference, and keep its checks green.
+
 | File | What it is |
 | --- | --- |
 | `install-guide.md` | The end-user install guide, for heyife.io/salvage/install and the "How to install" link |
