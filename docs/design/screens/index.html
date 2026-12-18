@@ -365,7 +365,7 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
       <section class="view" id="v-welcome">
         <div class="wl">
           <div class="intro">
-            <h2 class="h">See which lost and quiet deals to reopen, in pounds.</h2>
+            <h2 class="h">See which stalled and lost deals to reopen, in pounds.</h2>
           </div>
           <div class="paths">
             <div class="plate">
@@ -566,10 +566,10 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
             <div class="it rep" id="sam">
               <div class="who"><b>Sam</b><span class="num">4 tasks · £18,400</span><span class="ml">due Wed to Thu</span></div>
               <ul class="tasks">
-                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Acme renewal<span>Follow up: proposal quiet 16 days</span><span class="num">£6,000</span></li>
+                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Acme renewal<span>Follow up: proposal stalled 16 days</span><span class="num">£6,000</span></li>
                 <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Pilot to paid · Tamsin<span>They said come back September</span><span class="num">£1,500</span></li>
-                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Seat top-up · Wren<span>Follow up: proposal quiet 16 days</span><span class="num">£5,400</span></li>
-                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Audit pack · Lindqvist<span>Follow up: proposal quiet 16 days</span><span class="num">£5,500</span></li>
+                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Seat top-up · Wren<span>Follow up: proposal stalled 16 days</span><span class="num">£5,400</span></li>
+                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Audit pack · Lindqvist<span>Follow up: proposal stalled 16 days</span><span class="num">£5,500</span></li>
               </ul>
               <p class="small">Tell Sam before you add these. Nothing is emailed.</p>
               <div class="btns"><button class="fbtn sm sheen" type="button" id="addSam">Add Sam's 4 <svg viewBox="0 0 100 100" data-tool="arrow"></svg></button><button class="fbtn sm ghost" type="button">Review one by one</button></div>
@@ -587,7 +587,7 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
             <div class="two">
               <div class="it rep"><div class="who"><b>Leo</b><span class="num">2 tasks · £13,000</span><span class="ml">due Wed</span></div>
                 <ul class="tasks"><li><svg viewBox="0 0 100 100" data-mark="idle"></svg>SSO rollout · Brandt<span>SSO shipped: back to Brandt</span><span class="num">£9,000</span></li>
-                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Renewal · Pell<span>Follow up: proposal quiet 16 days</span><span class="num">£4,000</span></li></ul>
+                <li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Renewal · Pell<span>Follow up: proposal stalled 16 days</span><span class="num">£4,000</span></li></ul>
                 <div class="btns"><button class="fbtn sm sheen" type="button">Add Leo's 2</button><button class="fbtn sm ghost" type="button">Review one by one</button></div></div>
               <div class="it rep"><div class="who"><b>Ana</b><span class="num">1 task · £8,000</span><span class="ml">due Thu</span></div>
                 <ul class="tasks"><li><svg viewBox="0 0 100 100" data-mark="idle"></svg>Group licence · Vale<span>SSO shipped: back to Vale</span><span class="num">£8,000</span></li></ul>
@@ -663,11 +663,11 @@ const rows=[
  {b:'idle',d:'Group licence',o:'Vale & Co · Ana',v:'£8,000',r:'L2',rs:'Lost for SSO',a:'7 mo',c:3,task:'Ana · SSO shipped: back to Vale · due Thu 17 Dec',
   why:'They lost for SSO. You shipped it in June.',q:['"Come back when you have SSO"','Lost reason · 14 May'],
   tl:[['leak','14 May','Lost · needs SSO'],['leak','Jun','SSO shipped'],['idle','Today','No contact since',1]]},
- {b:'idle',d:'Acme renewal',o:'Acme Corp · Sam',v:'£6,000',r:'Q1',rs:'Quiet 16 days',a:'16 d',c:3,task:'Sam · Follow up: proposal quiet 16 days · due Wed 16 Dec',
+ {b:'idle',d:'Acme renewal',o:'Acme Corp · Sam',v:'£6,000',r:'Q1',rs:'Stalled 16 days',a:'16 d',c:3,task:'Sam · Follow up: proposal stalled 16 days · due Wed 16 Dec',
   why:'Proposal sent 28 Nov. No reply since.',q:['No email, call or note since 28 Nov','Pipedrive activity'],
   tl:[['leak','28 Nov','Proposal sent'],['idle','Today','Quiet 16 days',1]],
   draft:'Hi Dana, just checking the proposal I sent on 28 Nov reached the right people. Would 15 minutes this week help? Sam'},
- {b:'idle',d:'Data room add-on',o:'Kestrel Partners · Leo',v:'£3,800',r:'Q1',rs:'Quiet 16 days',a:'16 d',c:3,task:'Leo · Follow up: proposal quiet 16 days',
+ {b:'idle',d:'Data room add-on',o:'Kestrel Partners · Leo',v:'£3,800',r:'Q1',rs:'Stalled 16 days',a:'16 d',c:3,task:'Leo · Follow up: proposal stalled 16 days',
   why:'Proposal sent 28 Nov. No reply since.',q:['No email, call or note since 28 Nov','Pipedrive activity'],
   tl:[['leak','28 Nov','Proposal sent'],['idle','Today','Quiet 16 days',1]]},
  {b:'idle',d:'Pilot to paid',o:'Tamsin & Co · Sam',v:'£1,500',r:'L3',rs:'Come back in Sep',a:'7 mo',c:3,task:'Sam · They said come back September · due Thu 17 Dec',

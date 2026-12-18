@@ -6,8 +6,8 @@
 import { runScan } from '../scan.js';
 import { defaultSettings, checkSettings, LOST_GROUPS } from '../settings/schema.js';
 import { guessGroup } from '../app/scanner.js';
-import { localDate } from '../util/dates.js';
-import { money } from '../money/format.js';
+import { localDate, isValidDate } from '../util/dates.js';
+import { money, moneyUnits } from '../money/format.js';
 import { RULE_NAMES } from '../view/report.js';
 import { cleanUntrusted } from '../util/untrusted.js';
 
@@ -61,8 +61,40 @@ const WAITING_STAGE = /proposal|quote|contract|negotiat|pricing|offer|sent/i;
  * @property {Record<string, string>} [lost_reason_groups] lost reason text to group (timing, budget, feature, competitor, no_decision, do_not_contact, other)
  */
 
-/** @param {unknown} iso */
-const okTime = (iso) => typeof iso === 'string' && Number.isFinite(Date.parse(iso));
+/** Milliseconds a time zone is ahead of UTC at an instant. @param {number} ms @param {string} tz */
+function zoneOffset(ms, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    .formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000;
+}
+
+/**
+ * A CRM time as a UTC ISO string, or null. A time with Z or an offset is taken as given. A time
+ * with no offset is read in the team's time zone, never the computer's. A bare date is that local
+ * day (at noon, clear of daylight-saving changes).
+ * @param {unknown} v @param {string} tz @returns {string | null}
+ */
+export function quickTime(v, tz) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim();
+  const m = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})?)?$/i.exec(t);
+  if (!m || !isValidDate(m[1])) return null;
+  if (m[3]) {
+    const ms = Date.parse(t.replace(' ', 'T'));
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+  }
+  const wall = Date.parse(`${m[1]}T${m[2] ?? '12:00'}Z`);
+  if (!Number.isFinite(wall)) return null;
+  let ms = wall - zoneOffset(wall, tz);
+  ms = wall - zoneOffset(ms, tz);
+  return new Date(ms).toISOString();
+}
+
+/** Settings errors, in the names the team used in rules. @param {string} e */
+const ruleWords = (e) => e
+  .replace(/thresholds\.quiet_days/g, 'stalled_after_days')
+  .replace(/(thresholds\.)?lost_min_months/g, 'lost_revisit_from_months')
+  .replace(/(thresholds\.)?lost_max_months/g, 'lost_revisit_to_months');
 
 /**
  * Number the CRM's own ids (text) 1, 2, 3... in a stable order, so the same deals give the same ids.
@@ -82,6 +114,8 @@ function numberer(values) {
  */
 export function quickCrm(input, o = {}) {
   const now = o.now ?? new Date().toISOString();
+  const tz = validZone(input.time_zone) ? /** @type {string} */ (input.time_zone) : 'Europe/London';
+  const at = (/** @type {unknown} */ v) => quickTime(v, tz);
   const deals = input.deals.slice(0, QUICK_MAX_DEALS);
   const key = (/** @type {string | null | undefined} */ s) => (s ?? '').trim().toLowerCase();
 
@@ -113,21 +147,25 @@ export function quickCrm(input, o = {}) {
   const out = [];
   /** @type {Map<number, { url: string | null, crm_id: string }>} */
   const refs = new Map();
-  const gaps = { no_created: 0, no_stage_time: 0, no_activity_time: 0, no_value: 0, other_currency: 0, lost_no_time: 0 };
+  const gaps = { no_created: 0, no_stage_time: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0, duplicates: 0 };
 
   for (const d of deals) {
     const id = /** @type {number} */ (dealIds.get(String(d.id)));
-    if (out.some((x) => x.id === id)) continue; // the same deal twice: keep the first
-    const created = okTime(d.created_at) ? String(d.created_at) : null;
+    if (refs.has(id)) { gaps.duplicates += 1; continue; } // the same deal twice: keep the first
+    const created = at(d.created_at);
     if (!created) gaps.no_created += 1;
     const status = d.status === 'won' || d.status === 'lost' ? d.status : 'open';
-    if (status === 'open' && !okTime(d.stage_entered_at)) gaps.no_stage_time += 1;
-    if (status === 'open' && !okTime(d.last_activity_at)) gaps.no_activity_time += 1;
-    if (status === 'lost' && !okTime(d.lost_at)) gaps.lost_no_time += 1;
+    const stageAt = at(d.stage_entered_at);
+    const activityAt = at(d.last_activity_at);
+    const lostAt = status === 'lost' ? at(d.lost_at) : null;
+    if (status === 'open' && !stageAt) gaps.no_stage_time += 1;
+    if (status === 'open' && !activityAt) gaps.no_activity_time += 1;
+    if (status === 'lost' && !lostAt) gaps.lost_no_time += 1;
     const value = typeof d.value === 'number' && Number.isFinite(d.value) && d.value > 0 ? d.value : null;
-    if (value == null) gaps.no_value += 1;
+    if (value == null && status !== 'won') gaps.no_value += 1;
     const currency = /^[A-Z]{3}$/.test((d.currency ?? '').toUpperCase()) ? String(d.currency).toUpperCase() : base;
-    if (currency !== base) gaps.other_currency += 1;
+    const inAt = at(d.last_email_in_at);
+    const outAt = at(d.last_email_out_at);
     const stageKey = key(d.stage);
     out.push({
       id,
@@ -140,22 +178,22 @@ export function quickCrm(input, o = {}) {
       value,
       currency,
       lost_reason: d.lost_reason == null || !String(d.lost_reason).trim() ? null : cleanUntrusted(d.lost_reason),
-      lost_time: status === 'lost' && okTime(d.lost_at) ? String(d.lost_at) : null,
-      won_time: status === 'won' && okTime(d.won_at) ? String(d.won_at) : null,
-      stage_change_time: okTime(d.stage_entered_at) ? String(d.stage_entered_at) : null,
+      lost_time: lostAt,
+      won_time: status === 'won' ? at(d.won_at) : null,
+      stage_change_time: stageAt,
       add_time: created ?? now,
-      last_incoming_mail_time: okTime(d.last_email_in_at) ? String(d.last_email_in_at) : null,
-      last_outgoing_mail_time: okTime(d.last_email_out_at) ? String(d.last_email_out_at) : null,
-      email_messages_count: okTime(d.last_email_in_at) || okTime(d.last_email_out_at) ? 1 : 0,
+      last_incoming_mail_time: inAt,
+      last_outgoing_mail_time: outAt,
+      email_messages_count: inAt || outAt ? 1 : 0,
     });
     // The latest activity stands in for the activity list a full read would have.
-    if (okTime(d.last_activity_at)) {
-      const at = String(d.last_activity_at);
-      activities.push({ id: activities.length + 1, deal_id: id, person_id: null, org_id: null, subject: null, done: true, add_time: at, marked_as_done_time: at });
+    if (activityAt) {
+      activities.push({ id: activities.length + 1, deal_id: id, person_id: null, org_id: null, subject: null, done: true, add_time: activityAt, marked_as_done_time: activityAt });
     }
     for (const n of (d.notes ?? []).slice(0, QUICK_MAX_NOTES)) {
-      if (!n || !okTime(n.at) || typeof n.text !== 'string') continue;
-      notes.push({ id: notes.length + 1, deal_id: id, person_id: null, org_id: null, content: cleanUntrusted(n.text, 2000), add_time: n.at });
+      const noteAt = n ? at(n.at) : null;
+      if (!n || !noteAt || typeof n.text !== 'string') continue;
+      notes.push({ id: notes.length + 1, deal_id: id, person_id: null, org_id: null, content: cleanUntrusted(n.text, 2000), add_time: noteAt });
     }
     refs.set(id, { url: typeof d.url === 'string' && /^https:\/\//.test(d.url) ? d.url : null, crm_id: String(d.id) });
   }
@@ -164,7 +202,7 @@ export function quickCrm(input, o = {}) {
   const reasons = [...new Set(out.map((d) => d.lost_reason).filter((r) => r != null))];
   const settings = {
     ...defaultSettings(),
-    time_zone: validZone(input.time_zone) ? /** @type {string} */ (input.time_zone) : 'Europe/London',
+    time_zone: tz,
     base_currency: base,
     stages: { proposal: waiting.map((s) => /** @type {number} */ (stageIds.get(s))) },
     lost_reasons: { map: Object.fromEntries(reasons.map((r) => [r, guessGroup(/** @type {string} */ (r))])) },
@@ -181,7 +219,7 @@ export function quickCrm(input, o = {}) {
     const hit = reasons.find((x) => String(x).trim().toLowerCase() === text.trim().toLowerCase());
     settings.lost_reasons.map[hit ?? text] = group;
   }
-  const errs = checkSettings(settings);
+  const errs = checkSettings(settings).map(ruleWords);
   if (errs.length) throw Object.assign(new Error(errs.join('; ')), { code: 'rules_refused', reasons: errs });
   /** @type {import('../crm/model.js').Crm} */
   const crm = { deals: out, activities, notes, people: [], orgs };
@@ -209,7 +247,7 @@ function validZone(tz) {
 export function quickScan(input, o = {}) {
   const now = o.now ?? new Date().toISOString();
   const m = quickCrm(input, { now });
-  const asOf = typeof input.as_of === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.as_of) ? input.as_of : localDate(now, m.settings.time_zone);
+  const asOf = typeof input.as_of === 'string' && isValidDate(input.as_of) ? input.as_of : localDate(now, m.settings.time_zone);
   const crmName = cleanUntrusted(input.crm || 'your CRM', 40);
   const scan = runScan(m.crm, m.settings, asOf, { crmName, v2: false });
   const cur = m.settings.base_currency;
@@ -222,11 +260,12 @@ export function quickScan(input, o = {}) {
       const d = /** @type {import('../crm/model.js').Deal} */ (byId.get(/** @type {number} */ (it.finding.deal_id)));
       const ref = m.refs.get(d.id);
       return {
-        crm_id: ref?.crm_id ?? String(d.id),
+        crm_id: { untrusted_text: ref?.crm_id ?? String(d.id) },
         deal: { untrusted_text: d.title ?? '' },
         rule_id: it.rule_id,
         rule: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (it.rule_id)] ?? it.rule_id,
-        value: money(it.full_value_pence, cur),
+        // No exchange rate: show the deal's own amount in its own currency, not 0.
+        value: it.listed_reason === 'no_fx_rate' && d.value != null ? moneyUnits(d.value, d.currency ?? undefined) : money(it.full_value_pence, cur),
         counted: it.value_pence > 0,
         listed: it.listed_reason,
         confidence: it.finding.confidence,
@@ -253,12 +292,18 @@ export function quickScan(input, o = {}) {
   /** What quick mode couldn't see. Each line is plain and short, for Claude to pass on. */
   const blind = [];
   const n = (/** @type {number} */ k, /** @type {string} */ one, /** @type {string} */ many) => `${k} ${k === 1 ? one : many}`;
-  if (m.truncated) blind.push(`${m.truncated} deals over the ${QUICK_MAX_DEALS} limit were left out.`);
+  const was = (/** @type {number} */ k) => (k === 1 ? 'was' : 'were');
+  const its = (/** @type {number} */ k) => (k === 1 ? 'its' : 'their');
+  const otherCurrency = scan.items.filter((it) => it.listed_reason === 'no_fx_rate').length;
+  if (m.truncated) blind.push(`${n(m.truncated, 'deal', 'deals')} over the ${QUICK_MAX_DEALS} limit ${was(m.truncated)} left out.`);
+  if (m.gaps.duplicates) blind.push(`${n(m.gaps.duplicates, 'deal was', 'deals were')} passed twice, so the copy was left out.`);
   if (!m.waitingNames.length) blind.push('No stage looked like "waiting on the buyer" (proposal, quote, contract), so stalled proposals were not checked. Name the stages to check them.');
-  if (m.gaps.no_stage_time) blind.push(`${n(m.gaps.no_stage_time, 'open deal', 'open deals')} had no stage date, so their age was counted from when they were created.`);
+  if (m.gaps.no_stage_time) blind.push(`${n(m.gaps.no_stage_time, 'open deal', 'open deals')} had no stage date, so ${its(m.gaps.no_stage_time)} age was counted from when ${m.gaps.no_stage_time === 1 ? 'it was' : 'they were'} created.`);
   if (m.gaps.no_activity_time) blind.push(`${n(m.gaps.no_activity_time, 'open deal', 'open deals')} had no last activity date, so a recent call or email may have been missed.`);
   if (m.gaps.lost_no_time) blind.push(`${n(m.gaps.lost_no_time, 'lost deal', 'lost deals')} had no lost date and ${m.gaps.lost_no_time === 1 ? 'was' : 'were'} not checked.`);
-  if (m.gaps.other_currency) blind.push(`${n(m.gaps.other_currency, 'deal', 'deals')} in another currency ${m.gaps.other_currency === 1 ? 'is' : 'are'} listed but not counted.`);
+  if (m.gaps.no_created) blind.push(`${n(m.gaps.no_created, 'deal', 'deals')} had no created date, so ${m.gaps.no_created === 1 ? 'it' : 'they'} could only be checked from ${its(m.gaps.no_created)} stage date.`);
+  if (m.gaps.no_value) blind.push(`${n(m.gaps.no_value, 'deal', 'deals')} had no value, so ${m.gaps.no_value === 1 ? 'it is' : 'they are'} listed at 0 if found.`);
+  if (otherCurrency) blind.push(`${n(otherCurrency, 'deal', 'deals')} in another currency ${otherCurrency === 1 ? 'is' : 'are'} listed in ${otherCurrency === 1 ? 'its' : 'their'} own currency but not counted.`);
 
   return {
     mode: 'quick',
@@ -284,6 +329,6 @@ export function quickScan(input, o = {}) {
     rows,
     more: Math.max(0, scan.items.length - rows.length),
     quick_mode_could_not_see: blind,
-    full_mode: `Quick mode read ${m.crm.deals.length} deals through ${crmName}'s own connection, with only the latest activity on each. Full mode reads every deal and its whole history with a read-only key, so the numbers are exact and Salvage can't change anything in ${crmName}.`,
+    full_mode: `Quick mode read ${n(m.crm.deals.length, 'deal', 'deals')} through ${crmName}'s own connection, with only the latest activity on each. Full mode reads every deal and its whole history with a key of your own, so the numbers are exact. Salvage only reads, in both modes.`,
   };
 }

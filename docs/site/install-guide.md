@@ -6,7 +6,7 @@
 
 # Install Salvage
 
-Salvage finds money in your lost and quiet deals and shows it in your currency. It runs on your computer, inside the free Claude Desktop app. Nothing is sent to heyife.
+Salvage shows what your stalled and lost deals are worth, in your currency. It runs on your computer, inside the free Claude Desktop app. Nothing is sent to heyife.
 
 You can see a demo in about 2 minutes with no key. Your own scan takes about 15 minutes.
 
@@ -95,7 +95,7 @@ Click **Approve and scan**.
 
 ## What you'll see
 
-- **The reveal.** One number: how much is <!-- m1 -->idle in your lost and quiet deals<!-- /m1 --><!-- v2 -->idle or leaking in your CRM<!-- /v2 -->. Under it, three lines that name your deals and say why, such as "9 proposals have had no reply for 14+ days. £41,000." Every number opens to the deals behind it.
+- **The reveal.** One number: how much is <!-- m1 -->in your stalled and lost deals<!-- /m1 --><!-- v2 -->stalled or leaking in your CRM<!-- /v2 -->. Under it, three lines that name your deals and say why, such as "9 proposals have had no reply for 14+ days. £41,000." Every number opens to the deals behind it.
 - **An assumption, labelled as one**, beside the headline: we assume 10% of idle and 60% of leaking value is recoverable, shown with the raw total.
 - **The leak list.** One row per deal, with its value in your currency, how sure Salvage is, and why it was flagged. Every row has **Open in Pipedrive**.
 - **Not right?** on every finding. Say why (handled outside the CRM, bad data, or not a real deal) and it leaves your total at once.

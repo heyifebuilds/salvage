@@ -44,7 +44,7 @@ Pipedrive · Stripe ·
 Demo company. Made-up data.
 Northwind Ledger
 Now try yours
-See which lost and quiet deals to reopen, in your currency.
+See which stalled and lost deals to reopen, in your currency.
 Try the demo · 2 minutes
 Northwind Ledger · made up
 £212,400
@@ -292,16 +292,16 @@ Sam
 4 tasks · £18,400
 due Wed to Thu
 Acme renewal
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £6,000
 Pilot to paid · Tamsin
 They said come back September
 £1,500
 Seat top-up · Wren
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £5,400
 Audit pack · Lindqvist
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £5,500
 Tell Sam before you add these. Nothing is emailed.
 Add Sam's 4
@@ -330,7 +330,7 @@ SSO rollout · Brandt
 SSO shipped: back to Brandt
 £9,000
 Renewal · Pell
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £4,000
 Add Leo's 2
 Review one by one

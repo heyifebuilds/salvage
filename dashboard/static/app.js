@@ -68,7 +68,7 @@ async function welcome() {
   const demoReveal = await api('/api/demo-peek');
   const connectMsg = h('p', { class: 'errl' });
   return h('div', { class: 'wl' },
-    h('div', { class: 'intro' }, h('h2', { class: 'h' }, 'See which lost and quiet deals to reopen, in your currency.')),
+    h('div', { class: 'intro' }, h('h2', { class: 'h' }, 'See which stalled and lost deals to reopen, in your currency.')),
     state.cloud_warning && h('p', { class: 'warn' }, state.cloud_warning),
     h('div', { class: 'paths' },
       h('div', { class: 'plate' },

@@ -210,7 +210,7 @@ The Send to Pipedrive rule (14 Dec) carries over as the "Send to CRM" rule: one 
 Attio tasks have one text field, no subject, no type and no separate note. The Pipedrive subject, why-now, draft and footer become one block:
 
 ```
-[Salvage] Follow up: proposal quiet 18 days
+[Salvage] Follow up: proposal stalled 18 days
 
 Proposal sent 28 Nov. No reply, call or note since. £6,000.
 

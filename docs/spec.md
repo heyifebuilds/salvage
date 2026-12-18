@@ -481,13 +481,13 @@ What lands in Pipedrive:
 | Owner | Deal owner. Pipedrive shows the token's user (the founder) as creator. Owner no longer active: the queue asks who gets it | Sam, created by Jo |
 | Type | Task key, else Call | Task |
 | Due | Next working day, at most 3 per rep a day, biggest £ first. No time of day | Tue 16 Dec |
-| Subject | Fixed per rule, with one fact | Follow up: proposal quiet 18 days |
+| Subject | Fixed per rule, with one fact | Follow up: proposal stalled 18 days |
 | Linked to | Deal and its person | Acme renewal · Dana Reid |
 | Note, top | Why now, 280 characters at most | Proposal sent 28 Nov. No reply, call or note since. £6,000. |
 | Note, middle | "DRAFT, NOT SENT. Copy it into your own email if it helps." Then the draft and the code footer | See drafts below |
 | Note, end | "Added by Revenue Leak Scan after Jo said yes on 15 Dec. Not right? Tick it done and say why. \[rls:a\_812\]" |  |
 
-Subjects by rule: Q1 "Follow up: proposal quiet {n} days" · L1 "Win-back: lost on {timing or budget} in {month}" · L2 "{Feature} shipped: back to {org}" · L3 "They said come back {date}" · C1 "Ex-customer check-in: {org}" · F1 "First touch: new lead waiting {n}h" · B1 "Check billing: won {date}, no payment in Stripe" · B3 "Check billing: invoice {number} open since {date}". B1 and B3 are for the team, never a draft, and carry only what Billing facts in Pipedrive allows (Trust and safety): no decline reason, no card detail. There is no "Add note only": the app never writes a deal note (14 Dec).
+Subjects by rule: Q1 "Follow up: proposal stalled {n} days" · L1 "Win-back: lost on {timing or budget} in {month}" · L2 "{Feature} shipped: back to {org}" · L3 "They said come back {date}" · C1 "Ex-customer check-in: {org}" · F1 "First touch: new lead waiting {n}h" · B1 "Check billing: won {date}, no payment in Stripe" · B3 "Check billing: invoice {number} open since {date}". B1 and B3 are for the team, never a draft, and carry only what Billing facts in Pipedrive allows (Trust and safety): no decline reason, no card detail. There is no "Add note only": the app never writes a deal note (14 Dec).
 
 How reps live with it. Reps install nothing and never see the dashboard.
 
@@ -540,7 +540,7 @@ Two people walk the same path. A real number in under 15 minutes from download, 
 
 | Step | Cold founder | Warm head of sales | Broke before | Fix |
 | --- | --- | --- | --- | --- |
-| 1. Card on heyife.io | Clicks "Revenue Leak Scan" in "The method I'm paid for, free for your agents" | Gets a direct link to the same page after the call | Nothing said what it needs or what it costs them | Card line: "Your own deal history is your first signal. See which lost and quiet deals to reopen, in pounds. Runs on your machine." Click opens heyife.io/salvage, not GitHub |
+| 1. Card on heyife.io | Clicks "Revenue Leak Scan" in "The method I'm paid for, free for your agents" | Gets a direct link to the same page after the call | Nothing said what it needs or what it costs them | Card line: "Your own deal history is your first signal. See which stalled and lost deals to reopen, in pounds. Runs on your machine." Click opens heyife.io/salvage, not GitHub |
 | 2. Scan page | Reads one screen: what it finds, 3 proof points, demo report | Skips to Download | No way to see value without installing | "See a demo report" button: a static page of the demo company's reveal. No install, no email |
 | 3. Download | Clicks "Download for Claude Desktop" | Same | Founder without Claude Desktop hits a wall | Page says "Needs the free Claude Desktop app" with its link, above the button. Small links: "Source on GitHub", "Prefer the terminal? npx" |
 | 4. Install | Double-clicks the file, Claude Desktop asks for keys | Same | Pipedrive token was required at install, before they had seen anything | Both keys optional at install. Demo needs no key. Keys can be added later in the extension's settings |
@@ -1408,7 +1408,7 @@ Questions. Ask about what they did, not what they would like.
 | --- | --- | --- |
 | Before | When did you last go through your lost deals? What did you do with them? | A real habit, or none |
 | Before | How do you find out a proposal has gone quiet? | Manual checks, rep updates |
-| Before | Roughly how much is sitting in lost and quiet deals? | Their guess, to compare |
+| Before | Roughly how much is sitting in stalled and lost deals? | Their guess, to compare |
 | After | In your words, what is this number? | Idle and leaking understood |
 | After | Which line surprised you? Which did you already know? | Is it new to them |
 | After | If you had to bet, how much of this is real? | The bet |

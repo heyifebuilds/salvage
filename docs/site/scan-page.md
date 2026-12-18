@@ -33,8 +33,8 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Tag | Free |
 | Title | Salvage |
-| Line | Your own deal history is your first signal. See which lost and quiet deals to reopen, in your currency. |
-| Bullet 1 | Lost and quiet deals worth reopening |
+| Line | Your own deal history is your first signal. See which stalled and lost deals to reopen, in your currency. |
+| Bullet 1 | Stalled and lost deals worth reopening |
 | Bullet 2 | Matches why you lost to what you've shipped since |
 | Bullet 3 | Runs on your machine, never writes without your yes |
 | Note | Pipedrive now. HubSpot, Attio and Close in testing |
@@ -54,7 +54,7 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Label | SALVAGE · FREE |
 | Headline | Your own deal history is your first signal. |
-| Lede | Salvage reads your Pipedrive, HubSpot, Attio or Close and shows, in your currency, which lost and quiet deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
+| Lede | Salvage reads your Pipedrive, HubSpot, Attio or Close and shows, in your currency, which stalled and lost deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
 | Primary button | See a demo report |
 | Under it | No install, no email. |
 
@@ -241,7 +241,7 @@ Last updated [date].
 *For anyone editing this copy.*
 
 - The product is **Salvage**, or **Salvage by heyife** where the brand needs saying.
-- "Lost and quiet deals", "idle", "leaking", "in your currency": the words the app uses.
+- "Stalled and lost deals", "stalled", "leaking", "in your currency": the words the app uses. Never "idle" in user-facing text.
 - Say "follow-up task", never "note" or "message", for what Salvage adds to Pipedrive.
 - No em dashes. British spelling. £ before the number.
 - Numbers never appear in this copy unless they come from the Spec or the shipped demo scan.

@@ -113,7 +113,7 @@ function subject(f, org) {
   const n = f.numbers;
   const month = (/** @type {unknown} */ d) => shortDate(String(d)).slice(String(d).slice(8, 10).startsWith('0') ? 2 : 3);
   const s = {
-    Q1: `Follow up: proposal quiet ${n.days_quiet} days`,
+    Q1: `Follow up: proposal stalled ${n.days_quiet} days`,
     L1: `Win-back: lost on ${n.reason_group} in ${month(n.lost_on)}`,
     L2: `${n.feature} shipped: back to ${org ?? 'them'}`,
     L3: `They said come back ${shortDate(String(n.revisit_on))}`,
