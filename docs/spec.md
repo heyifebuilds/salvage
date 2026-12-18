@@ -756,6 +756,8 @@ The npx path stays for teams who want the dashboard without Claude open. To reop
 
 The scan is the free audit. A founder who writes in gets a short reply, a 20-minute walk-through of their scan on their own screen, then one fixed-price offer scoped from their own reds. Same shape as Craftt: free audit, then a flat-price tune-up scoped from it, and "if you fix it yourself, the only ask is a testimonial".
 
+**Get help threshold · decided 18 Dec.** The free 20-minute walk-through is offered when the scan finds £10,000 or more. Below that, the founder gets a written reply. Any price is only in the reply, never on the page. Get help is a plain link to heyife.io/#start or hello@heyife.io, with nothing from the scan in it.
+
 | Step | When | What Michael does |
 | --- | --- | --- |
 | 1. Reply | Within 24 hours | Answers what they wrote. Offers a 20-minute walk-through with 2 times, the founder sharing their screen. Michael sees only what they choose to show and keeps no deal names in his notes |

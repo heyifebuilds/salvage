@@ -12,7 +12,7 @@
     "revenue",
     "local-first"
   ],
-  "homepage": "https://heyife.io/scan",
+  "homepage": "https://heyife.io/salvage/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/heyifebuilds/salvage.git"

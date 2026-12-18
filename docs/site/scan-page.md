@@ -10,9 +10,9 @@
 Four pieces:
 
 1. The kit card on the heyife.io home page.
-2. The Salvage page at heyife.io/scan.
+2. The Salvage page at heyife.io/salvage.
 3. The banner on the static demo report.
-4. The privacy note at heyife.io/scan/privacy (draft; template-based, no lawyer review needed for launch).
+4. The privacy note at heyife.io/salvage/privacy (draft; template-based, no lawyer review needed for launch).
 
 The install guide (`install-guide.md`) is the page the "How to install" link opens.
 
@@ -22,7 +22,7 @@ Layout notes are in *italics*. Everything else is copy, word for word.
 
 ## 1. Kit card, home page
 
-*Goes in the Skill kits section, beside the GTM foundation and ICP kits. Same card build: tag, title, line, three offcut bullets, button. No email form on this card: the button goes straight to heyife.io/scan.*
+*Goes in the Skill kits section, beside the GTM foundation and ICP kits. Same card build: tag, title, line, three offcut bullets, button. No email form on this card: the button goes straight to heyife.io/salvage.*
 
 Section heading, proposed change from the current "free for your agents":
 
@@ -40,11 +40,11 @@ Section heading, proposed change from the current "free for your agents":
 | Note | Pipedrive now, more CRMs later |
 | Button | See a demo scan |
 
-*Footer: add "Salvage" beside "Try Sift" as a text link to heyife.io/scan, no out arrow (it stays on the site).*
+*Footer: add "Salvage" beside "Try Sift" as a text link to heyife.io/salvage, no out arrow (it stays on the site).*
 
 ---
 
-## 2. heyife.io/scan
+## 2. heyife.io/salvage
 
 *One screen first: hero, demo, download. Everything below it is for people who want to check before they install. Same header and footer as the home page. No chrome text on this page: the brand keeps chrome phrases to the home page's three moments. No price on this page.*
 
@@ -110,7 +110,7 @@ Section heading, proposed change from the current "free for your agents":
 
 Under the plates:
 
-> Every number opens to the deals behind it. Code does the counting, not AI, and Sift checks every total before it shows.
+> Every number opens to the deals behind it. Code does the counting, not AI, and a tie-out check makes every total add up and tie to your records before it shows.
 
 ### How it works
 
@@ -147,14 +147,15 @@ Under it:
 
 ### Get help with what it finds
 
-*Quiet plate, near the end. No price.*
+*A step of its own in How it works on heyife.io/salvage, and a quiet block under the Salvage card on the home page. No price on the page: any price is only in the reply. A plain link to the form at heyife.io/#start or to hello@heyife.io, with nothing from the scan in it.*
 
 | Part | Copy |
 | --- | --- |
-| Heading | Found something? |
-| Copy | You can fix most leaks yourself. Run the scan next week and it will show if it worked. If you'd like a hand, tell me what it found, in your own words. Salvage sends me nothing. I reply within 24 hours on working days. |
-| Sign-off | Michael, heyife |
-| Button | Tell me about your team |
+| Label | GET HELP |
+| Heading | Get help (Salvage page step) / Salvage found something? (home page) |
+| Copy | If the scan finds £10,000 or more, I'll walk you through it on a free 20-minute call. Otherwise you get a written reply, with any price in it. |
+| Link | Tell me what it found (to heyife.io/#start), or email hello@heyife.io |
+| Note | It's a plain link: nothing from your scan is sent unless you type it in. |
 
 ### Questions
 
@@ -209,11 +210,11 @@ Your admin may need to allow extensions in Claude. Or run Salvage from the termi
 | Banner link | Now try yours |
 | Footer | This is a made-up company, scanned by Salvage on [scan date]. Nothing here is a real deal. |
 
-*"Now try yours" goes back to the Download section of heyife.io/scan.*
+*"Now try yours" goes back to the Download section of heyife.io/salvage.*
 
 ---
 
-## 4. Privacy note, heyife.io/scan/privacy
+## 4. Privacy note, heyife.io/salvage/privacy
 
 *Draft. Before launch it needs the missing Article 13 items: lawful basis, retention, recipients, transfers and a complaints route (see the legal research in the private salvage-internal repo). Not legal advice.*
 

@@ -19,7 +19,7 @@ Every amount comes from plain rules in the code, with the deals behind each numb
 
 ## Install
 
-**Claude Desktop (recommended).** Download `salvage.mcpb` from [heyife.io/scan](https://heyife.io/scan), then in Claude Desktop go to **Settings**, **Desktop app**, **Extensions** and drag the file onto the page. Your Pipedrive token is kept in your computer's keychain. The full guide is at [heyife.io/scan](https://heyife.io/scan).
+**Claude Desktop (recommended).** Download `salvage.mcpb` from [heyife.io/salvage](https://heyife.io/salvage/), then in Claude Desktop go to **Settings**, **Desktop app**, **Extensions** and drag the file onto the page. Your Pipedrive token is kept in your computer's keychain. The full guide is at [heyife.io/salvage](https://heyife.io/salvage/).
 
 **From npm.** For Claude Code or another MCP client, with Node 22.13 or later:
 
