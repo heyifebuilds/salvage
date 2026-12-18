@@ -203,7 +203,7 @@ export function stalledDeals(inp, dials = REVIEW_DEFAULTS) {
   const dealsById = new Map(p.open.map((d) => [d.id, d]));
   const owners = [...byOwner].map(([owner_id, list]) => {
     const t = total(list.map((r) => /** @type {Deal} */ (dealsById.get(r.deal_id))), p.counted);
-    return { owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, count: list.length, value: t.value, other_currency: t.other_currency, deal_ids: list.map((r) => r.deal_id) };
+    return { owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) || `User ${owner_id}` : null, count: list.length, value: t.value, other_currency: t.other_currency, deal_ids: list.map((r) => r.deal_id) };
   }).sort((a, b) => b.value - a.value || b.count - a.count);
   const all = total(rows.map((r) => /** @type {Deal} */ (dealsById.get(r.deal_id))), p.counted);
   const openTotal = total(p.open, p.counted);
@@ -225,7 +225,8 @@ export function stalledDeals(inp, dials = REVIEW_DEFAULTS) {
  */
 function baselineAt(snaps, day) {
   const dates = [...new Set(snaps.map((s) => s.snapshot_date))].sort();
-  const on = dates.filter((x) => x <= day).pop();
+  // The last copy before the day: a copy taken on the day itself may already hold that day's changes.
+  const on = dates.filter((x) => x < day).pop();
   return on ?? null;
 }
 
@@ -305,7 +306,7 @@ export function changesSince(inp, since) {
         const item = { ...p.ref(d), from: b.value, to: d.value };
         (d.value > b.value ? valueUp : valueDown).push(item);
       }
-      if (b.owner_id != null && d.owner_id != null && b.owner_id !== d.owner_id) ownerChanged.push({ ...p.ref(d), from_owner: inp.owners?.get(b.owner_id) ?? null, to_owner: inp.owners?.get(d.owner_id) ?? null });
+      if (b.owner_id != null && d.owner_id != null && b.owner_id !== d.owner_id) ownerChanged.push({ ...p.ref(d), from_owner: inp.owners?.get(b.owner_id) || `User ${b.owner_id}`, to_owner: inp.owners?.get(d.owner_id) || `User ${d.owner_id}` });
     }
     slipped.sort((a, b) => b.slips - a.slips || (b.value ?? 0) - (a.value ?? 0));
     const sumMove = (/** @type {{ from: number, to: number, counted: boolean }[]} */ xs) => Math.round(xs.filter((x) => x.counted).reduce((s, x) => s + (x.to - x.from), 0) * 100) / 100;
@@ -373,7 +374,7 @@ export function crmCheck(inp, dials = REVIEW_DEFAULTS) {
     e.open += 1;
     per.set(d.owner_id, e);
   }
-  const owners = [...per].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, open: e.open, gaps: e.gaps }))
+  const owners = [...per].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) || `User ${owner_id}` : null, open: e.open, gaps: e.gaps }))
     .sort((a, b) => Object.values(b.gaps).reduce((s, n) => s + n, 0) - Object.values(a.gaps).reduce((s, n) => s + n, 0));
   return { open: p.open.length, lost_last_12_months: lost.length, next_step_known: p.open.some((d) => p.knows(d.id)), no_activity_days: dials.no_activity_days, checks, owners };
 }
@@ -460,7 +461,7 @@ export function boardNumbers(inp, period) {
     other_currency: new Set([...created, ...won, ...lost, ...dueSoon].filter((d) => !p.counted(d) && d.value).map((d) => d.id)).size,
     metrics,
     lost_reasons: [...reasons.values()].sort((a, b) => b.count - a.count || b.value - a.value).slice(0, 8),
-    win_rate_by_owner: [...perOwner].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, won: e.won, lost: e.lost, rate: Math.round((e.won / (e.won + e.lost)) * 1000) / 1000 })).sort((a, b) => b.won + b.lost - (a.won + a.lost)),
+    win_rate_by_owner: [...perOwner].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) || `User ${owner_id}` : null, won: e.won, lost: e.lost, rate: Math.round((e.won / (e.won + e.lost)) * 1000) / 1000 })).sort((a, b) => b.won + b.lost - (a.won + a.lost)),
   };
 }
 

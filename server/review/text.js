@@ -7,7 +7,8 @@ import { cleanUntrusted } from '../util/untrusted.js';
 /** CRM text in a Markdown table: escape everything that could make a link, image, HTML or format. @param {string} t */
 export const cell = (t) => t.replace(/[\\`*_[\]()!<>#|~]/g, (c) => `\\${c}`);
 /** One line, in quotes, so CRM text can't pass for Salvage's own words. @param {unknown} t */
-export const quoted = (t) => `"${String(t ?? '').replace(/\s+/g, ' ').trim()}"`;
+// Straight quotes inside become curly ones, so CRM text can't close its own quotes and pass for Salvage's words.
+export const quoted = (t) => `"${String(t ?? '').replace(/\s+/g, ' ').trim().replace(/"/g, '\u201D')}"`;
 
 /**
  * Break the patterns GFM turns into links on its own (www., scheme://, name@host) with a word joiner,
@@ -18,7 +19,9 @@ export const noAutolink = (t) => t.replace(/(www)\./gi, '$1\u2060.').replace(/:\
 /** CRM text anywhere in the Markdown: cleaned, capped, quoted, escaped and never a link. @param {unknown} t */
 export const crmText = (t) => noAutolink(cell(quoted(cleanUntrusted(t, 200))));
 /** An owner: their name as CRM text, "User 12" when the CRM gave no name, "No owner" when there is none. @param {number | null} id @param {string | null | undefined} name */
-export const ownerText = (id, name) => (id == null ? 'No owner' : crmText(name ?? `User ${id}`));
+export const ownerText = (id, name) => (id == null ? 'No owner' : crmText(name || `User ${id}`));
+/** An amount, or why there isn't one: deals in another currency are listed, never added. @param {{ value: number, other_currency?: number }} x @param {(v: number) => string} fmt */
+export const amountOr = (x, fmt) => (x.value ? fmt(x.value) : x.other_currency ? 'in another currency' : fmt(0));
 
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 /** "1 Dec 2026" from 2026-12-01. @param {string | null | undefined} d */
@@ -89,10 +92,10 @@ export function stalledText(s, c, rows = 10) {
     ...s.rows.slice(0, rows).map((r) => `| ${dealCell(r, c)} | ${ownerText(r.owner_id, c.owner(r.owner_id))} | ${r.reasons.map((x) => reasonWords(x, r.stage)).join('; ')} | ${valueCell(r, c)} |`),
   ];
   if (s.rows.length > rows) out.push('', `And ${s.rows.length - rows} more.`);
-  out.push('', `By owner: ${s.owners.slice(0, 8).map((o) => `${ownerText(o.owner_id, o.owner)} ${o.count} (${m(o.value, c)})`).join(' · ')}.`);
+  out.push('', `By owner: ${s.owners.slice(0, 8).map((o) => `${ownerText(o.owner_id, o.owner)} ${o.count} (${amountOr(o, (v) => m(v, c))})`).join(' · ')}.`);
   const oc = otherNote(s.other_currency);
   if (oc) out.push(oc);
-  out.push(`Rules: nothing logged for ${s.rules.no_activity_days}+ days · close date passed · in one stage ${s.rules.stage_limit_days}+ days (${s.rules.stage_limit_from})${s.rules.next_step_known ? '' : ' · next steps not checked: no open tasks came through'}. A missing next step is noted on a listed deal, never lists one alone.`);
+  out.push(`Rules: nothing logged for ${s.rules.no_activity_days}+ days · close date passed · in one stage ${s.rules.stage_limit_days}+ days (${s.rules.stage_limit_from})${s.rules.next_step_known ? '' : ' · next steps not checked: no open tasks came through'}.${s.rules.next_step_known ? ' A missing next step is noted on a listed deal, never lists one alone.' : ''}`);
   return out;
 }
 
@@ -147,7 +150,7 @@ export function checkText(k, c) {
     '',
     '| Check | Deals | Share | Value |',
     '| --- | --- | --- | --- |',
-    ...rows.map((x) => `| ${CHECK_WORDS[x.key] ?? x.key}${x.key === 'no_activity' ? ` (${k.no_activity_days}+ days)` : ''} | ${x.count} of ${x.of} | ${pct(x.share)} | ${x.key.startsWith('lost_') || x.key === 'no_value' || !x.count ? '' : x.count === x.other_currency ? 'in another currency' : m(x.value, c)} |`),
+    ...rows.map((x) => `| ${CHECK_WORDS[x.key] ?? x.key}${x.key === 'no_activity' ? ` (${k.no_activity_days}+ days)` : ''} | ${x.count} of ${x.of} | ${pct(x.share)} | ${x.key.startsWith('lost_') || x.key === 'no_value' || !x.count ? '' : x.value ? m(x.value, c) : x.other_currency ? 'in another currency' : ''} |`),
   ];
   const gappy = k.owners.filter((o) => Object.keys(o.gaps).length).slice(0, 6);
   if (gappy.length) out.push('', `Most gaps by owner: ${gappy.map((o) => `${ownerText(o.owner_id, o.owner)} ${Object.values(o.gaps).reduce((s, n) => s + n, 0)} across ${o.open} open`).join(' · ')}.`);

@@ -558,7 +558,7 @@ function stalledPane(r, q, go) {
   const chips = h('div', { class: 'filt' },
     h('button', { type: 'button', class: owner ? '' : 'on', 'aria-pressed': String(!owner), onclick: () => go({ owner: '' }) }, 'Everyone'),
     s.owners.map((/** @type {any} */ o) => h('button', { type: 'button', class: key(o) === owner ? 'on' : '', 'aria-pressed': String(key(o) === owner), onclick: () => go({ owner: key(o) }) },
-      `${o.owner ? ut(o.owner) : 'No owner'} · ${o.count} · ${units(o.value, r.currency)}`)));
+      `${o.owner_id == null ? 'No owner' : ut(o.owner) || `User ${o.owner_id}`} · ${o.count} · ${o.value || !o.other_currency ? units(o.value, r.currency) : 'in another currency'}`)));
   const list = h('div', { class: 'list' },
     rows.length ? rows.map((/** @type {any} */ x) => reviewRow(x, r, h('ul', { class: 'why' }, x.reasons.map((/** @type {any} */ w) => h('li', {}, whyWords(w, x.stage))))))
       : h('p', { class: 'small', style: { padding: '16px' } }, s.count ? 'Nothing stalled for this owner.' : 'Nothing looks stalled.'));
@@ -608,7 +608,7 @@ function checkPane(r) {
       const bar = h('i');
       bar.style.width = `${Math.round(x.share * 100)}%`;
       return h('div', { class: 'crow' },
-        h('div', { class: 'd' }, h('b', {}, CHECK_NAMES[x.key] ?? x.key), h('span', { class: 'small' }, `${x.count} of ${x.of}${x.key === 'no_activity' ? `, ${k.no_activity_days}+ days` : ''}${x.count && !x.key.startsWith('lost_') && x.key !== 'no_value' ? ` · ${x.count === x.other_currency ? 'in another currency' : units(x.value, r.currency)}` : ''}`)),
+        h('div', { class: 'd' }, h('b', {}, CHECK_NAMES[x.key] ?? x.key), h('span', { class: 'small' }, `${x.count} of ${x.of}${x.key === 'no_activity' ? `, ${k.no_activity_days}+ days` : ''}${x.count && !x.key.startsWith('lost_') && x.key !== 'no_value' ? ` · ${x.value ? units(x.value, r.currency) : x.other_currency ? 'in another currency' : 'no value'}` : ''}`)),
         h('span', { class: 'v num' }, pct(x.share)),
         h('div', { class: 'bar2' }, bar),
         behind(x.deals, x.count, r));

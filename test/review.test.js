@@ -111,7 +111,7 @@ test('changes: with copies, slips, pull-ins, stage moves both ways, value and ow
     { snapshot_date: '2026-12-07', deal_id: 2, status: 'open', stage_id: 2, value: 6000, expected_close_date: '2026-12-31', owner_id: 1 },
     { snapshot_date: '2026-12-07', deal_id: 3, status: 'open', stage_id: 2, value: 3000, expected_close_date: null, owner_id: 1 },
   ];
-  const r = changesSince(inp(crm, { snapshots }), '2026-12-07');
+  const r = changesSince(inp(crm, { snapshots }), '2026-12-08'); // the copy before 8 Dec, from 7 Dec, is the baseline
   assert.equal(r.basis, 'copy');
   const c = r.from_copy;
   assert.equal(c.baseline, '2026-12-07');
@@ -309,4 +309,15 @@ test('board: the median days to win lists only the deals it was worked out from'
   const cyc = b.metrics.find((m) => m.key === 'sales_cycle');
   assert.equal(cyc?.count, 1);
   assert.deepEqual(cyc?.deals.map((d) => d.deal_id), [1]);
+});
+
+test('changes: a copy taken on the since day is not the baseline, so that day\'s slips still show', () => {
+  const crm = { deals: [deal({ id: 1, expected_close_date: '2026-12-20' })] };
+  const snapshots = [
+    { snapshot_date: '2026-12-07', deal_id: 1, status: 'open', stage_id: 1, value: 1000, expected_close_date: '2026-12-10', owner_id: 1 },
+    { snapshot_date: '2026-12-08', deal_id: 1, status: 'open', stage_id: 1, value: 1000, expected_close_date: '2026-12-20', owner_id: 1 },
+  ];
+  const r = changesSince(inp(crm, { snapshots }), '2026-12-08');
+  assert.equal(r.from_copy?.baseline, '2026-12-07');
+  assert.deepEqual(r.from_copy?.slipped.map((x) => x.deal_id), [1]);
 });
