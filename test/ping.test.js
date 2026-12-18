@@ -43,6 +43,11 @@ for (const [label, env, want] of [
     assert.equal(/** @type {any} */ (q.structuredContent).rows[0].rule_id, 'Q1');
     assert.match(/** @type {any} */ (q.content)[0].text, /Quick scan of 1 deal from HubSpot/);
 
+    const { prompts } = await client.listPrompts();
+    assert.deepEqual(prompts.map((x) => x.name), ['quick_scan']);
+    const p = await client.getPrompt({ name: 'quick_scan', arguments: { rules: 'stalled after 21 days' } });
+    assert.match(/** @type {any} */ (p.messages[0].content).text, /My own rules: stalled after 21 days/);
+
     const res = await client.callTool({ name: 'ping', arguments: {} });
     const s = /** @type {any} */ (res.structuredContent);
     assert.equal(s.engine, want);

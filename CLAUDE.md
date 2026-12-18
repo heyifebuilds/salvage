@@ -1,6 +1,6 @@
 # CLAUDE.md · Salvage
 
-Salvage by heyife (`@heyife/salvage`): a free local tool that reads a small B2B team's Pipedrive and Stripe history, finds money in lost, quiet and unbilled deals, shows it in the CRM's own currency, and sends follow-ups into Pipedrive as tasks after a yes. Runs on their machine. Nothing leaves it.
+Salvage by heyife (`@heyife/salvage`): a free local tool that reads a small B2B team's Pipedrive and Stripe history, shows what stalled, lost and unbilled deals are worth in the CRM's own currency, and sends follow-ups into Pipedrive as tasks after a yes. Quick mode (`quick_scan`) scans deals Claude read through the CRM connector the user already has, with the same rules and no key. Runs on their machine. Nothing is sent to heyife. Say stalled, never idle.
 
 Planned as "Revenue Leak Scan". Every old name means Salvage.
 

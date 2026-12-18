@@ -254,6 +254,27 @@ export function registerTools(server, app, dashboard) {
     return { content: text(say.join('\n')), structuredContent: r };
   });
 
+  // The quick scan as a prompt, so it shows in Claude's prompt menu: one click, no typing.
+  server.registerPrompt('quick_scan', {
+    title: 'Salvage quick scan',
+    description: 'Find stalled and lost deals worth a look, using the CRM you already connected in Claude. No key, no setup.',
+    argsSchema: { rules: z.string().max(500).optional().describe('Optional. Your own definitions, in your words, e.g. "stalled after 21 days"') },
+  }, ({ rules }) => ({
+    messages: [{
+      role: 'user',
+      content: {
+        type: 'text',
+        text: [
+          'Run a Salvage quick scan on my CRM.',
+          'Use the CRM connector I already have in Claude to read every open deal and every deal lost in the last 24 months, with the fields the quick_scan tool asks for. Leave out any value the CRM does not have; never guess one.',
+          'Then call quick_scan and show me the headline, the deals behind it, which rules were used, what quick mode could not see, and the full mode line.',
+          rules ? `My own rules: ${rules}. Pass them to quick_scan as rules and waiting_stages.` : '',
+          'If I have no CRM connected in Claude, tell me how to connect one, or offer the Salvage demo.',
+        ].filter(Boolean).join('\n'),
+      },
+    }],
+  }));
+
   // v2 only (SALVAGE_V2_WRITES=1). Never registered in M1. Proposes; never sends: only the founder's
   // click in the dashboard sends, one at a time, with the preview's nonce.
   if (app.writesEnabled) {

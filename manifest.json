@@ -3,7 +3,7 @@
   "name": "salvage",
   "display_name": "Salvage by heyife",
   "version": "0.1.5",
-  "description": "Finds money in lost and quiet deals in your CRM, in your currency. Pipedrive, with HubSpot, Attio and Close not yet checked against a real account. Runs on your machine. Nothing is sent to heyife.",
+  "description": "Shows what your stalled and lost CRM deals are worth, in your currency. Quick mode uses the CRM you already connected in Claude, no key needed. Full mode reads Pipedrive, HubSpot, Attio or Close with a read-only key (HubSpot, Attio and Close not yet checked against a real account). Runs on your machine. Nothing is sent to heyife.",
   "author": { "name": "heyife", "url": "https://heyife.io" },
   "homepage": "https://heyife.io/salvage/",
   "icon": "icon.png",
@@ -31,6 +31,14 @@
     { "name": "get_scan_summary", "description": "Headline amount, counts per rule, the three proof lines naming their deals, the recovery assumption, the tie-out check and a Get help link." },
     { "name": "list_leaks", "description": "Findings from the latest scan, at most 50, each with a link to the deal in the CRM. Filter by rule, bucket or rep; totals per rep." },
     { "name": "get_deal_context", "description": "One deal with the records behind its finding." }
+  ],
+  "prompts": [
+    {
+      "name": "quick_scan",
+      "description": "Find stalled and lost deals worth a look, using the CRM you already connected in Claude. No key, no setup.",
+      "arguments": ["rules"],
+      "text": "Run a Salvage quick scan on my CRM. Use the CRM connector I already have in Claude to read every open deal and every deal lost in the last 24 months, then call quick_scan. My own rules, if any: ${arguments.rules}"
+    }
   ],
   "user_config": {
     "pipedrive_token": {
