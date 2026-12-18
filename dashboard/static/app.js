@@ -210,7 +210,7 @@ async function reveal() {
       h('span', {}, mark('leaking'), h('span', { class: 'num' }, money(r.split.leaking_pence, r.currency)), h('em', {}, 'leaking now')),
       h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence, r.currency)), h('em', {}, 'stalled')),
       h('span', {}, h('em', {}, 'from'), h('span', { class: 'num' }, r.under.split('from ')[1]?.split(' ')[0] ?? ''), h('em', {}, 'leaks'))),
-    h('p', { class: 'real' }, r.assumption && h('span', {}, h('em', {}, `${r.assumption.label}: `), `${r.assumption.text} `, h('b', { class: 'num' }, r.assumption.amount), ` of the ${r.assumption.raw_total} found.`), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
+    h('p', { class: 'real' }, r.assumption && h('span', {}, h('em', {}, `${r.assumption.label}: `), `${r.assumption.text} `, h('b', { class: 'num' }, r.assumption.amount), ` of the ${r.assumption.raw_total} total.`), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
     r.fallback_notice && h('details', { class: 'stuck' }, h('summary', {}, `${r.fallback_notice} Why?`), h('p', { class: 'small' }, r.fallback_why)),
     r.kind !== 'zero' && h('p', { class: 'small disc' }, r.disclaimer)));
   if (r.small_lead) rv.append(h('p', { class: 'lead' }, r.small_lead));

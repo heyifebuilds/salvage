@@ -27,6 +27,14 @@ export const CAUSES = [
 ];
 
 /** Shown next to every £ headline and in the README, word for word (Spec: What heyife.io needs before launch, Disclaimer). */
+/**
+ * The disclaimer for one scan: names the CRM it read, and Stripe only when billing was read.
+ * @param {string} crm @param {boolean} [stripe]
+ */
+export const disclaimerFor = (crm, stripe = false) => DISCLAIMER
+  .replace('CRM and billing data', stripe ? 'CRM and billing data' : 'CRM data')
+  .replace('Not affiliated with Pipedrive or Stripe.', `Not affiliated with ${crm || 'your CRM vendor'}${stripe ? ' or Stripe' : ''}.`);
+
 export const DISCLAIMER = 'Estimates from your own CRM and billing data, using the rules shown. They are not financial, legal or accounting advice. Check before you act. Provided as is under Apache-2.0, without warranty. Not affiliated with Pipedrive or Stripe.';
 
 export const DISMISS_REASONS = { outside_crm: 'Handled outside the CRM', bad_data: 'Bad data', not_real: 'Not a real deal' };
@@ -355,7 +363,7 @@ export function revealModel(db, scanId) {
   const headline = kind === 'zero'
     ? 'No leaks found in what we can see.'
     : kind === 'small'
-      ? `${money(h.total_pence, s.currency)} found. Your CRM is in decent shape.`
+      ? `${money(h.total_pence, s.currency)} stalled or leaking. Your CRM is in decent shape.`
       : `${money(h.total_pence, s.currency)} is stalled or leaking in your CRM.`;
   const fallback = Boolean(s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min && s.per_rule.some((r) => r.rule_id === 'Q1'));
   return {
@@ -367,10 +375,10 @@ export function revealModel(db, scanId) {
     headline_pence: h.total_pence,
     headline: headline + partial,
     big: kind === 'zero' ? '' : money(h.total_pence, s.currency),
-    rest: (kind === 'zero' ? headline : kind === 'small' ? 'found. Your CRM is in decent shape.' : 'is stalled or leaking in your CRM.') + partial,
+    rest: (kind === 'zero' ? headline : kind === 'small' ? 'stalled or leaking. Your CRM is in decent shape.' : 'is stalled or leaking in your CRM.') + partial,
     under: kind === 'zero' ? '' : `${money(h.leaking_pence, s.currency)} leaking now · ${money(h.idle_pence, s.currency)} stalled · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
     split: { leaking_pence: h.leaking_pence, idle_pence: h.idle_pence },
-    realistic: kind === 'zero' ? '' : (({ label, text, amount, raw_total }) => `${label}: ${text} That is ${amount} of the ${raw_total} found.`)(assumption(s)),
+    realistic: kind === 'zero' ? '' : (({ label, text, amount, raw_total }) => `${label}: ${text} That is ${amount} of the ${raw_total} total.`)(assumption(s)),
     assumption: kind === 'zero' ? null : assumption(s),
     untracked: h.untracked_pence ? `Plus ${money(h.untracked_pence, s.currency)} paying but not in ${s.crm}` : '',
     flagged: h.flagged_count ? `${h.flagged_count} flagged, not counted yet` : '',
@@ -390,7 +398,7 @@ export function revealModel(db, scanId) {
     sift_passed: s.sift_passed,
     tie_out_passed: s.tie_out_passed,
     tie_out: tieOut(s),
-    disclaimer: DISCLAIMER,
+    disclaimer: disclaimerFor(s.crm, s.sources.includes('stripe')),
   };
 }
 

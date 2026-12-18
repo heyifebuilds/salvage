@@ -109,7 +109,7 @@ test('the realistic figure is labelled an assumption, with the code\'s rates and
   assert.deepEqual(defaultSettings().win_back_rates, { idle: 0.1, leaking: 0.6 });
   const r = /** @type {any} */ (revealModel(db, id));
   assert.deepEqual(r.assumption, { label: 'Assumption', text: 'We assume 10% of stalled and 60% of leaking value is recoverable.', amount: 'about £15k', raw_total: '£154,500' });
-  assert.equal(r.realistic, 'Assumption: We assume 10% of stalled and 60% of leaking value is recoverable. That is about £15k of the £154,500 found.');
+  assert.equal(r.realistic, 'Assumption: We assume 10% of stalled and 60% of leaking value is recoverable. That is about £15k of the £154,500 total.');
   assert.doesNotMatch(read('dashboard/static/app.js'), /normal share/);
   // Rates that change in settings change the words.
   const t = await small([{ id: 1, value: 3000, ...lost }]);
@@ -473,4 +473,11 @@ test('a scan records the CRM it read as its source; HubSpot closed at probabilit
   const { dealStatus } = await import('../server/hubspot/map.js');
   assert.equal(dealStatus({ hs_is_closed: 'true' }, /** @type {any} */ ({ closed: false, probability: 1 })), 'won');
   assert.equal(dealStatus({ hs_is_closed: 'true' }, /** @type {any} */ ({ closed: false, probability: 0 })), 'lost');
+});
+
+test('the disclaimer names the CRM that was read, and Stripe only when billing was read', async () => {
+  const { disclaimerFor } = await import('../server/view/report.js');
+  assert.match(disclaimerFor('HubSpot'), /Not affiliated with HubSpot\.$/);
+  assert.match(disclaimerFor('HubSpot'), /your own CRM data,/);
+  assert.match(disclaimerFor('Pipedrive', true), /CRM and billing data.*Not affiliated with Pipedrive or Stripe\.$/);
 });

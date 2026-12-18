@@ -134,7 +134,7 @@ test('thin and empty: small and zero scans say so and end on what to connect', a
   const small = await tinyScan([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
   const r = /** @type {any} */ (revealModel(small.db, small.id));
   assert.equal(r.kind, 'small');
-  assert.equal(r.headline, '£5,000 found. Your CRM is in decent shape.');
+  assert.equal(r.headline, '£5,000 stalled or leaking. Your CRM is in decent shape.');
   assert.equal(r.small_lead, "Small numbers can be noise. Here's what we couldn't check yet:");
   assert.ok(r.coverage.length >= 1, 'ends on the next thing to connect');
 
