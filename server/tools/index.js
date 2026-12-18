@@ -200,6 +200,8 @@ export function registerTools(server, app, dashboard) {
         stage_entered_at: quickTime,
         created_at: z.string().max(40),
         last_activity_at: quickTime,
+        close_date: z.string().max(40).nullable().optional(),
+        next_step_at: z.string().max(40).nullable().optional(),
         last_email_in_at: quickTime,
         last_email_out_at: quickTime,
         company: quickText,

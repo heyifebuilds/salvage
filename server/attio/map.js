@@ -101,6 +101,9 @@ const firstRef = (rec, slug) => {
   return r ? String(r.target_record_id) : null;
 };
 
+/** Attribute slugs a workspace may use for the expected close date. */
+export const CLOSE_DATE_SLUGS = ['close_date', 'expected_close_date', 'estimated_close_date'];
+
 /**
  * @param {any} d a deals record from POST /v2/objects/deals/records/query
  * @param {IdMap} ids
@@ -151,6 +154,8 @@ export function mapDeal(d, ids, o) {
     lost_time: status === 'lost' ? since : null,
     won_time: status === 'won' ? since : null,
     stage_change_time: since,
+    // Attio has no standard close date: a date attribute named close date, if the workspace has one. Unverified against a real reply.
+    expected_close_date: status === 'open' ? CLOSE_DATE_SLUGS.map((k) => isoDay(vals(d, k)[0]?.value)).find(Boolean) ?? null : null,
     add_time: add,
     update_time: null,
     last_incoming_mail_time: null,
