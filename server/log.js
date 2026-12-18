@@ -7,6 +7,9 @@
 const SECRET = [
   /\b(?:sk|rk|pk)_(?:live|test)_[A-Za-z0-9]+/g,
   /\b[a-f0-9]{32,}\b/gi,
+  // Close API keys (api_<id>.<secret>) and HubSpot private app tokens (pat-...).
+  /\bapi_[A-Za-z0-9]{10,}\.[A-Za-z0-9]{10,}\b/g,
+  /\bpat-[a-z0-9]{2,4}-[A-Za-z0-9-]{20,}\b/g,
   /\b[A-Za-z0-9_-]{40,}\b/g,
 ];
 

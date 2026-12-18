@@ -1,0 +1,184 @@
+{
+  "data": [
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000003",
+        "record_id": "c0000000-0000-4000-8000-000000000001"
+      },
+      "created_at": "2025-11-03T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/company/c0000000-0000-4000-8000-000000000001/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Northfield Ledger Ltd"
+          }
+        ],
+        "domains": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "domain",
+            "domain": "northfield.example",
+            "root_domain": "northfield.example"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000003",
+        "record_id": "c0000000-0000-4000-8000-000000000002"
+      },
+      "created_at": "2025-11-03T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/company/c0000000-0000-4000-8000-000000000002/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Oakridge Supplies"
+          }
+        ],
+        "domains": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "domain",
+            "domain": "oakridge.example",
+            "root_domain": "oakridge.example"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000003",
+        "record_id": "c0000000-0000-4000-8000-000000000003"
+      },
+      "created_at": "2025-11-03T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/company/c0000000-0000-4000-8000-000000000003/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Brightwater Studio"
+          }
+        ],
+        "domains": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "domain",
+            "domain": "brightwater.example",
+            "root_domain": "brightwater.example"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000003",
+        "record_id": "c0000000-0000-4000-8000-000000000004"
+      },
+      "created_at": "2025-11-03T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/company/c0000000-0000-4000-8000-000000000004/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Hollowpine Analytics"
+          }
+        ],
+        "domains": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "domain",
+            "domain": "hollowpine.example",
+            "root_domain": "hollowpine.example"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000003",
+        "record_id": "c0000000-0000-4000-8000-000000000005"
+      },
+      "created_at": "2025-11-03T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/company/c0000000-0000-4000-8000-000000000005/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Stillbrook Foods"
+          }
+        ],
+        "domains": [
+          {
+            "active_from": "2025-11-03T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "domain",
+            "domain": "stillbrook.example",
+            "root_domain": "stillbrook.example"
+          }
+        ]
+      }
+    }
+  ]
+}

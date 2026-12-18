@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "_type": "Call",
+      "id": "acti_Call0000000001",
+      "lead_id": "lead_Customer00001",
+      "contact_id": "cont_DanExample0001",
+      "direction": "outbound",
+      "status": "completed",
+      "disposition": "answered",
+      "duration": 300,
+      "note": "Talked about seats.",
+      "activity_at": "2026-12-01T15:00:00+00:00",
+      "date_created": "2026-12-01T15:06:00.000000+00:00",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001"
+    },
+    {
+      "_type": "Call",
+      "id": "acti_Call0000000002",
+      "lead_id": "lead_Northgate0001",
+      "contact_id": "cont_CaraExample001",
+      "direction": "outbound",
+      "status": "completed",
+      "disposition": "answered",
+      "duration": 120,
+      "note": "",
+      "activity_at": "2026-10-25T11:00:00+00:00",
+      "date_created": "2026-10-25T11:03:00.000000+00:00",
+      "organization_id": "orga_SampleOrg0001",
+      "user_id": "user_AdaExample0001"
+    }
+  ],
+  "has_more": false
+}

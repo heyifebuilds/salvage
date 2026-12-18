@@ -1,0 +1,100 @@
+{
+  "results": [
+    {
+      "id": "305",
+      "properties": {
+        "email": "eli@eastfield.example",
+        "firstname": "Eli",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "305"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "205",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "306",
+      "properties": {
+        "email": "fen@fernhill.example",
+        "firstname": "Fen",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "306"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "206",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "308",
+      "properties": {
+        "email": "hal@hollowmere.example",
+        "firstname": "Hal",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "308"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "208",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "309",
+      "properties": {
+        "email": "ivo@ivybridge.example",
+        "firstname": "Ivo",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": "true",
+        "hs_object_id": "309"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "209",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "results": [
+    {
+      "id": "831",
+      "properties": {
+        "hs_timestamp": "2027-01-10T10:00:00.000Z",
+        "hs_meeting_title": "Contract walk-through",
+        "hs_meeting_start_time": "2027-01-10T10:00:00.000Z",
+        "hs_meeting_outcome": "SCHEDULED",
+        "hs_meeting_body": null,
+        "hs_createdate": "2026-11-26T10:00:00.000Z"
+      },
+      "createdAt": "2026-11-26T10:00:00.000Z",
+      "updatedAt": "2026-11-26T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "102",
+              "type": "meeting_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "302",
+              "type": "meeting_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "202",
+              "type": "meeting_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "832",
+      "properties": {
+        "hs_timestamp": "2026-08-20T10:00:00.000Z",
+        "hs_meeting_title": "Renewal review",
+        "hs_meeting_start_time": "2026-08-20T10:00:00.000Z",
+        "hs_meeting_outcome": "COMPLETED",
+        "hs_meeting_body": "<p>Agreed terms.</p>",
+        "hs_createdate": "2026-08-01T10:00:00.000Z"
+      },
+      "createdAt": "2026-08-01T10:00:00.000Z",
+      "updatedAt": "2026-08-20T11:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "106",
+              "type": "meeting_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "306",
+              "type": "meeting_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "206",
+              "type": "meeting_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

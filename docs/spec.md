@@ -515,7 +515,7 @@ Two paths, from M1. Both run the same engine and the same dashboard.
 
 | Step | Claude Desktop extension (.mcpb) | npx (pilots) |
 | --- | --- | --- |
-| 1. Get it | Download `revenue-leak-scan.mcpb` from heyife.io/scan (one screen, demo report, no email asked) | `npx revenue-leak-scan` |
+| 1. Get it | Download `revenue-leak-scan.mcpb` from heyife.io/salvage (one screen, demo report, no email asked) | `npx revenue-leak-scan` |
 | 2. Install | Claude desktop app: Settings, Desktop app, Extensions, drag the file onto the page, Install, confirm (macOS, checked 14 Dec). Node ships with Claude Desktop (built-in Node 24.22 on Electron 44 in a Nov 2026 macOS test; Windows version unverified) | Needs Node on the machine; 22.13+ uses node:sqlite, older falls back to sql.js |
 | 3. Keys | Install form offers the Pipedrive token and Stripe restricted key, both optional so the demo runs with no key. Both marked `sensitive`, so Claude Desktop keeps them in the OS keychain | Paste into the dashboard. Saved to the OS keychain through @napi-rs/keyring |
 | 4. Data folder | `user_config` directory field, default Revenue Leak Scan in the home folder (not Documents, which often syncs to the cloud) | `~/Revenue Leak Scan` |
@@ -540,7 +540,7 @@ Two people walk the same path. A real number in under 15 minutes from download, 
 
 | Step | Cold founder | Warm head of sales | Broke before | Fix |
 | --- | --- | --- | --- | --- |
-| 1. Card on heyife.io | Clicks "Revenue Leak Scan" in "The method I'm paid for, free for your agents" | Gets a direct link to the same page after the call | Nothing said what it needs or what it costs them | Card line: "Your own deal history is your first signal. See which lost and quiet deals to reopen, in pounds. Runs on your machine." Click opens heyife.io/scan, not GitHub |
+| 1. Card on heyife.io | Clicks "Revenue Leak Scan" in "The method I'm paid for, free for your agents" | Gets a direct link to the same page after the call | Nothing said what it needs or what it costs them | Card line: "Your own deal history is your first signal. See which lost and quiet deals to reopen, in pounds. Runs on your machine." Click opens heyife.io/salvage, not GitHub |
 | 2. Scan page | Reads one screen: what it finds, 3 proof points, demo report | Skips to Download | No way to see value without installing | "See a demo report" button: a static page of the demo company's reveal. No install, no email |
 | 3. Download | Clicks "Download for Claude Desktop" | Same | Founder without Claude Desktop hits a wall | Page says "Needs the free Claude Desktop app" with its link, above the button. Small links: "Source on GitHub", "Prefer the terminal? npx" |
 | 4. Install | Double-clicks the file, Claude Desktop asks for keys | Same | Pipedrive token was required at install, before they had seen anything | Both keys optional at install. Demo needs no key. Keys can be added later in the extension's settings |
@@ -1052,13 +1052,13 @@ Sync saves each page and its cursor in one transaction (`sync_runs.cursor_json`,
 | Archived deals | Read from `GET /api/v2/deals/archived` | Counted like other deals | Reopen needs unarchive first: one approval, 2 writes, both undoable |
 | Folder not writable or disk full | Write error | "Can't save to this folder. Pick another in Settings." | Choose folder |
 | SQLite engine won't load | Start-up probe | "This Claude Desktop can't run the scan's database. Update Claude Desktop or use npx." | npx path |
-| Extension blocked by their org | Claude Desktop shows it Disabled | heyife.io/scan: "On Claude Team or Enterprise your admin may need to allow it. Or use npx." | Admin allowlist or npx |
+| Extension blocked by their org | Claude Desktop shows it Disabled | heyife.io/salvage: "On Claude Team or Enterprise your admin may need to allow it. Or use npx." | Admin allowlist or npx |
 
 **What heyife.io needs before launch**
 
 | Page or file | What it says |
 | --- | --- |
-| heyife.io/scan/privacy (one page, two sections) | App section: Salvage runs on your machine and sends heyife nothing; Get help is a plain link to the form. Enquiries section, the full Article 13 list: who heyife is (legal name and contact), purpose and lawful basis (legitimate interests, naming the interest), recipients (the form, email and CRM tools), transfers outside the UK and the safeguard, how long enquiries are kept, your rights with the right to object shown separately, how to complain to heyife (acknowledged within 30 days, required since 19 June 2026) and to the ICO. A template-based note is enough at launch (see Legal research). Claude sees what the tools return, under your own Claude plan. Cookies on the page, if any |
+| heyife.io/salvage/privacy (one page, two sections) | App section: Salvage runs on your machine and sends heyife nothing; Get help is a plain link to the form. Enquiries section, the full Article 13 list: who heyife is (legal name and contact), purpose and lawful basis (legitimate interests, naming the interest), recipients (the form, email and CRM tools), transfers outside the UK and the safeguard, how long enquiries are kept, your rights with the right to object shown separately, how to complain to heyife (acknowledged within 30 days, required since 19 June 2026) and to the ICO. A template-based note is enough at launch (see Legal research). Claude sees what the tools return, under your own Claude plan. Cookies on the page, if any |
 | Licence | Open source licence in the repo and on the page. Proposed Apache-2.0: plain no-warranty terms and a patent grant |
 | Disclaimer | Shown next to the £ figure and in the README: "Estimates from your own CRM and billing data, using the rules shown. They are not financial, legal or accounting advice. Check before you act. Provided as is under Apache-2.0, without warranty. Not affiliated with Pipedrive or Stripe." Plus: you decide all outreach and follow the rules that apply to you |
 | Brand names | Pipedrive and Stripe named in plain text only ("works with Pipedrive"), no logos, nothing that suggests endorsement |
@@ -1379,7 +1379,7 @@ The call:
 | Min | Founder does | Michael does |
 | --- | --- | --- |
 | 0 to 5 | Says how they handle lost deals and quiet proposals today | Asks the before questions |
-| 5 to 15 | Opens the heyife.io/scan link, installs, tries the demo, thinking aloud | Stays quiet. Times each step. Helps only after 2 minutes stuck, and logs it |
+| 5 to 15 | Opens the heyife.io/salvage link, installs, tries the demo, thinking aloud | Stays quiet. Times each step. Helps only after 2 minutes stuck, and logs it |
 | 15 to 25 | Gets the token, does Quick setup, runs the first scan | Same |
 | 25 to 30 | Reads the reveal aloud, says what it means | Notes their first words |
 | 30 to 40 | Opens 10 findings: the 3 lines, then 7 picked from the list. Says Right, Wrong or Not sure for each | Tallies. Logs each "Not right?" reason |

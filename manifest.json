@@ -2,8 +2,8 @@
   "manifest_version": "0.3",
   "name": "salvage",
   "display_name": "Salvage by heyife",
-  "version": "0.1.3",
-  "description": "Finds money in lost and quiet Pipedrive deals. Runs on your machine. Nothing is sent to heyife.",
+  "version": "0.1.5",
+  "description": "Finds money in lost and quiet deals in your CRM, in your currency. Pipedrive, with HubSpot, Attio and Close not yet checked against a real account. Runs on your machine. Nothing is sent to heyife.",
   "author": { "name": "heyife", "url": "https://heyife.io" },
   "homepage": "https://heyife.io/salvage/",
   "icon": "icon.png",
@@ -16,16 +16,19 @@
       "args": ["${__dirname}/server/index.js"],
       "env": {
         "SALVAGE_PIPEDRIVE_TOKEN": "${user_config.pipedrive_token}",
+        "SALVAGE_HUBSPOT_TOKEN": "${user_config.hubspot_token}",
+        "SALVAGE_ATTIO_TOKEN": "${user_config.attio_token}",
+        "SALVAGE_CLOSE_API_KEY": "${user_config.close_api_key}",
         "SALVAGE_DATA_DIR": "${user_config.data_dir}"
       }
     }
   },
   "tools": [
     { "name": "ping", "description": "Check Salvage is running: Node version, database engine and dashboard link." },
-    { "name": "run_scan", "description": "Read Pipedrive into the local database and run the scan. Writes only to the local file." },
+    { "name": "run_scan", "description": "Read your CRM into the local database and run the scan. Writes only to the local file." },
     { "name": "open_dashboard", "description": "A fresh link to the local dashboard." },
-    { "name": "get_scan_summary", "description": "Headline amount, counts per rule and the Sift check from the latest scan." },
-    { "name": "list_leaks", "description": "Findings from the latest scan, at most 50." },
+    { "name": "get_scan_summary", "description": "Headline amount, counts per rule, the three proof lines naming their deals, the recovery assumption, the tie-out check and a Get help link." },
+    { "name": "list_leaks", "description": "Findings from the latest scan, at most 50, each with a link to the deal in the CRM. Filter by rule, bucket or rep; totals per rep." },
     { "name": "get_deal_context", "description": "One deal with the records behind its finding." }
   ],
   "user_config": {
@@ -33,6 +36,27 @@
       "type": "string",
       "title": "Pipedrive API token",
       "description": "Optional. Your personal Pipedrive API token. Leave blank to see the demo first.",
+      "sensitive": true,
+      "required": false
+    },
+    "hubspot_token": {
+      "type": "string",
+      "title": "HubSpot access token (not yet checked against a real account)",
+      "description": "Optional. Use instead of Pipedrive: a HubSpot Service Key or existing private app token, read scopes only. Fill in one CRM.",
+      "sensitive": true,
+      "required": false
+    },
+    "attio_token": {
+      "type": "string",
+      "title": "Attio access token (not yet checked against a real account)",
+      "description": "Optional. Use instead of Pipedrive: an Attio workspace access token with read scopes only. Fill in one CRM.",
+      "sensitive": true,
+      "required": false
+    },
+    "close_api_key": {
+      "type": "string",
+      "title": "Close API key (not yet checked against a real account)",
+      "description": "Optional. Use instead of Pipedrive: a Close API key. Salvage only reads with it. Fill in one CRM.",
       "sensitive": true,
       "required": false
     },

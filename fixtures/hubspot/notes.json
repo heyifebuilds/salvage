@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "id": "801",
+      "properties": {
+        "hs_timestamp": "2026-11-05T10:00:00.000Z",
+        "hs_note_body": "<div><p>Sent the <strong>proposal</strong> pack &amp; pricing.</p><p>Call back next week.</p></div>",
+        "hs_createdate": "2026-11-05T10:00:00.000Z"
+      },
+      "createdAt": "2026-11-05T10:00:00.000Z",
+      "updatedAt": "2026-11-05T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "101",
+              "type": "note_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "note_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "201",
+              "type": "note_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "802",
+      "properties": {
+        "hs_timestamp": "2026-03-18T10:00:00.000Z",
+        "hs_note_body": "<p>Budget frozen until next year.</p>",
+        "hs_createdate": "2026-03-18T10:00:00.000Z"
+      },
+      "createdAt": "2026-03-18T10:00:00.000Z",
+      "updatedAt": "2026-03-18T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "104",
+              "type": "note_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "304",
+              "type": "note_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "204",
+              "type": "note_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -55,6 +55,15 @@ CREATE TABLE IF NOT EXISTS orgs (id INTEGER PRIMARY KEY, name TEXT, label_ids TE
 CREATE TABLE IF NOT EXISTS stages (id INTEGER PRIMARY KEY, pipeline_id INTEGER, name TEXT, order_nr INTEGER, seen_run INTEGER);
 CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, name TEXT, active INTEGER NOT NULL DEFAULT 1, seen_run INTEGER);
 
+-- HubSpot, Attio and Close ids mapped to local whole numbers (server/crm/ids.js).
+CREATE TABLE IF NOT EXISTS crm_ids (id INTEGER PRIMARY KEY, crm TEXT NOT NULL, kind TEXT NOT NULL, ext TEXT NOT NULL, UNIQUE (crm, kind, ext));
+
+-- "Not right?" answers, kept by record and rule so the next scan keeps them (findings are per scan).
+CREATE TABLE IF NOT EXISTS dismissals (
+  entity_key TEXT NOT NULL, rule_id TEXT NOT NULL, reason TEXT NOT NULL, finding_id INTEGER, scan_id INTEGER, at TEXT,
+  PRIMARY KEY (entity_key, rule_id)
+);
+
 CREATE TABLE IF NOT EXISTS changelog_items (id INTEGER PRIMARY KEY, shipped_on TEXT, title TEXT, body TEXT);
 CREATE TABLE IF NOT EXISTS features (id INTEGER PRIMARY KEY, name TEXT, aliases_json TEXT, shipped_on TEXT, approved INTEGER NOT NULL DEFAULT 0);
 

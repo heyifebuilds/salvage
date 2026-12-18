@@ -1,0 +1,16 @@
+{
+  "active": true,
+  "scope": "object_configuration:read record_permission:read note:read task:read user_management:read",
+  "client_id": "b0000000-0000-4000-8000-000000000001",
+  "token_type": "Bearer",
+  "exp": null,
+  "iat": 1765000000,
+  "sub": "0a0a0a0a-0000-4000-8000-000000000001",
+  "aud": "b0000000-0000-4000-8000-000000000001",
+  "iss": "attio.com",
+  "authorized_by_workspace_member_id": "a0000000-0000-4000-8000-000000000001",
+  "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+  "workspace_name": "Example Workspace",
+  "workspace_slug": "example-workspace",
+  "workspace_logo_url": null
+}

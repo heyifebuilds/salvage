@@ -1,6 +1,8 @@
 # Attio connector plan
 
-Status: plan only, written 14 Dec 2026 from Attio's public docs as they stood that day. Nothing here is built. Attio is a v3 item: the Build brief puts "Attio, then Close" after founders use the release, and the Spec scope table lists Attio under v3. This plan answers Audit log Round 2 gap 10 ("Attio and Close field mappings") for Attio.
+Status, 18 Dec 2026: the read side is built (`server/attio/`, read only, no writes, no email alpha, no stage history, no meetings or calls) and tested against made-up replies in Attio's documented shape. Not yet checked against a real account. Built differently from this plan: task `linked_records` are matched to deals by record id, because the docs list only people and companies as targets; a token with any read-write scope is refused.
+
+Original status: plan only, written 14 Dec 2026 from Attio's public docs as they stood that day. Nothing here is built. Attio is a v3 item: the Build brief puts "Attio, then Close" after founders use the release, and the Spec scope table lists Attio under v3. This plan answers Audit log Round 2 gap 10 ("Attio and Close field mappings") for Attio.
 
 The goal is the one PR 2 set up: rules, money and Sift read only the neutral CRM model in `server/crm/model.js`, and each CRM is a connector that maps into it. An Attio connector should add a client, a mapper and a sync, plus a few small, named changes listed under [What changes in Salvage](#what-changes-in-salvage). No rule should need Attio-specific code.
 
@@ -340,3 +342,10 @@ All read 14 Dec 2026.
 | 30 | [Filtering and sorting](https://docs.attio.com/rest-api/guides/filtering-and-sorting) | Operators per attribute type; no "updated since" |
 | 31 | [Help: Workflows block library](https://attio.com/help/reference/automations/workflows/workflows-block-library) | "Task created" trigger |
 | 32 | [List select options](https://docs.attio.com/rest-api/endpoint-reference/attributes/list-select-options) and [List attributes](https://docs.attio.com/rest-api/endpoint-reference/attributes/list-attributes) | Option and attribute routes for objects, lists and activities |
+
+
+## Changed after review, 18 Dec 2026
+
+- Won and lost are still guessed from stage titles, not from a founder-confirmed stage map (the map in this plan is not built yet). The guess uses whole words: a stage with celebration on or titled with the word "won" (not "won't") is won; "lost", "disqualified", "churned", "dead" or "rejected" is lost; anything else is open. Check this on a real workspace.
+- Records are queried oldest first (`sorts` on `created_at`) so offset pages stay stable.
+- Tasks only link to people and companies in Attio's docs, so a done task may not count as a touch on a deal: Q1 already runs in its Medium fallback on Attio.

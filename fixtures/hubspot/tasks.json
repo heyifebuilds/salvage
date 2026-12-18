@@ -1,0 +1,103 @@
+{
+  "results": [
+    {
+      "id": "811",
+      "properties": {
+        "hs_timestamp": "2026-11-08T09:00:00.000Z",
+        "hs_task_subject": "Prepare proposal",
+        "hs_task_status": "COMPLETED",
+        "hs_task_body": "<p>Draft and send.</p>",
+        "hs_task_completion_date": "2026-11-08T16:00:00.000Z",
+        "hs_createdate": "2026-11-01T09:00:00.000Z",
+        "hs_lastmodifieddate": "2026-11-08T16:00:00.000Z"
+      },
+      "createdAt": "2026-11-01T09:00:00.000Z",
+      "updatedAt": "2026-11-08T16:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "101",
+              "type": "task_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "task_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "812",
+      "properties": {
+        "hs_timestamp": "2026-12-20T09:00:00.000Z",
+        "hs_task_subject": "Chase signature",
+        "hs_task_status": "NOT_STARTED",
+        "hs_task_body": null,
+        "hs_task_completion_date": null,
+        "hs_createdate": "2026-11-20T09:00:00.000Z",
+        "hs_lastmodifieddate": "2026-11-20T09:00:00.000Z"
+      },
+      "createdAt": "2026-11-20T09:00:00.000Z",
+      "updatedAt": "2026-11-20T09:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "101",
+              "type": "task_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "task_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "813",
+      "properties": {
+        "hs_timestamp": "2026-10-20T09:00:00.000Z",
+        "hs_task_subject": "Book demo",
+        "hs_task_status": "COMPLETED",
+        "hs_task_body": null,
+        "hs_task_completion_date": null,
+        "hs_createdate": "2026-10-10T09:00:00.000Z",
+        "hs_lastmodifieddate": "2026-10-20T11:00:00.000Z"
+      },
+      "createdAt": "2026-10-10T09:00:00.000Z",
+      "updatedAt": "2026-10-20T11:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "102",
+              "type": "task_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "302",
+              "type": "task_to_contact"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

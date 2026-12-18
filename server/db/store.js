@@ -14,6 +14,8 @@ const ADDED = [
   ['actions', 'deal_basis', 'TEXT'],
   ['people', 'country', 'TEXT'],
   ['orgs', 'country', 'TEXT'],
+  // The deal's own page in CRMs whose links can't be built from the id (HubSpot, Attio, Close).
+  ['deals', 'url', 'TEXT'],
 ];
 
 /** @param {import('./engine.js').Db} db */
@@ -22,6 +24,15 @@ export function migrate(db) {
   for (const [table, col, type] of ADDED) {
     if (!db.all(`PRAGMA table_info(${table})`).some((r) => r.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
   }
+  // Dismissals made before 0.1.5 lived only on their finding: keep the latest one per record and rule.
+  db.exec(`INSERT OR IGNORE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at)
+    SELECT entity_key, CASE WHEN dismissed_reason IN ('bad_data', 'not_real') THEN '*' ELSE rule_id END, dismissed_reason, id, scan_id, NULL FROM findings
+    WHERE dismissed_reason IS NOT NULL AND id = (SELECT max(f2.id) FROM findings f2 WHERE f2.entity_key = findings.entity_key AND f2.rule_id = findings.rule_id AND f2.dismissed_reason IS NOT NULL)`);
+  // And the newest record-level answer per record, whatever rule it was under, so a later
+  // rule-level answer on the same rule doesn't hide it.
+  db.exec(`INSERT OR IGNORE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at)
+    SELECT entity_key, '*', dismissed_reason, id, scan_id, NULL FROM findings
+    WHERE dismissed_reason IN ('bad_data', 'not_real') AND id = (SELECT max(f2.id) FROM findings f2 WHERE f2.entity_key = findings.entity_key AND f2.dismissed_reason IN ('bad_data', 'not_real'))`);
 }
 
 const j = (/** @type {unknown} */ v) => JSON.stringify(v ?? []);
@@ -36,12 +47,13 @@ export function upsert(db, rows, seenRun = null) {
   for (const d of rows.deals ?? []) {
     db.run(`INSERT OR REPLACE INTO deals (id, title, org_id, person_id, owner_id, pipeline_id, stage_id, status, value, currency, lost_reason, lost_time, won_time,
       close_time, stage_change_time, expected_close_date, add_time, update_time, origin, channel, channel_id, source_lead_id, label_ids,
-      last_incoming_mail_time, last_outgoing_mail_time, email_messages_count, is_archived, is_deleted, raw_json, seen_run)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
+      last_incoming_mail_time, last_outgoing_mail_time, email_messages_count, is_archived, is_deleted, raw_json, seen_run, url)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, [
       d.id, d.title ?? null, d.org_id, d.person_id, d.owner_id, d.pipeline_id ?? null, d.stage_id, d.status, d.value, d.currency, d.lost_reason, d.lost_time, d.won_time,
       d.close_time ?? null, d.stage_change_time, d.expected_close_date ?? null, d.add_time, d.update_time ?? null, d.origin ?? null, d.channel ?? null,
       d.channel_id ?? null, d.source_lead_id ?? null, j(d.label_ids), d.last_incoming_mail_time ?? null, d.last_outgoing_mail_time ?? null,
       d.email_messages_count ?? null, b(d.is_archived), b(d.is_deleted), d.raw_json ?? (d.custom_fields ? JSON.stringify({ custom_fields: d.custom_fields }) : null), seenRun,
+      typeof d.url === 'string' && /^https:\/\//.test(d.url) ? d.url : null,
     ]);
   }
   for (const a of rows.activities ?? []) {
@@ -136,6 +148,10 @@ export function saveScan(db, scan, runAt, meta = {}) {
         b(it.finding.inferred),
       ]);
     }
+    // "Not right?" carries forward: dismissed before (for any rule, or for this rule) stays dismissed.
+    const match = "d.entity_key = findings.entity_key AND d.rule_id IN ('*', findings.rule_id)";
+    db.run(`UPDATE findings SET dismissed_reason = (SELECT d.reason FROM dismissals d WHERE ${match} ORDER BY d.rule_id = '*' DESC LIMIT 1)
+      WHERE scan_id = ? AND EXISTS (SELECT 1 FROM dismissals d WHERE ${match})`, [id]);
     return id;
   });
 }

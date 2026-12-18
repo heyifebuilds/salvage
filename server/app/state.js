@@ -12,6 +12,9 @@ import { loadDemo, scanAndSave, currentSettings, alignCurrency } from './scanner
 import { latestScanId } from '../view/report.js';
 import { log } from '../log.js';
 import { createWriteClient } from '../queue/writeclient.js';
+import { crmName } from '../crm/names.js';
+import { loadConnector } from '../crm/connectors.js';
+import { syncCrm } from '../crm/sync.js';
 
 /** What the founder sees when a sync stops (Spec: First-run failures). Fixed words. */
 export const SYNC_COPY = {
@@ -21,22 +24,46 @@ export const SYNC_COPY = {
   own_cap: 'Paused to leave room for your other tools. Resumes tomorrow, or raise the cap in Settings.',
   cloudflare_403: 'Pipedrive asked us to slow down. Trying again in 24 hours.',
   budget_floor: "Paused: today's Pipedrive API allowance is nearly used up. We'll finish after midnight. Nothing is lost.",
-  no_token: 'Add your Pipedrive token in Claude Desktop: Settings, Desktop app, Extensions, Salvage. Then ask Claude to run your scan.',
+  no_token: 'Add your CRM key (Pipedrive, HubSpot, Attio or Close) in Claude Desktop: Settings, Desktop app, Extensions, Salvage, or in your MCP client\'s settings for Salvage. Then ask Claude to run your scan.',
   api_error: 'Pipedrive gave an error. Nothing is lost. Try again in a few minutes.',
   shape_mismatch: "Pipedrive sent something we didn't expect, so we stopped to be safe. Nothing is lost.",
 };
+
+/**
+ * The same messages for HubSpot, Attio and Close, which have no daily token budget.
+ * @param {string} name e.g. 'HubSpot'
+ * @returns {Record<string, string>}
+ */
+export function syncCopyFor(name) {
+  return {
+    bad_token: `That key didn't work. Make a new one in ${name} and add it again.`,
+    forbidden: `${name} said no to this key. Check it has the read scopes the guide lists.`,
+    rate_limited: `${name} asked us to slow down. Nothing is lost. Try again in a few minutes.`,
+    no_token: `Add your ${name} key in Claude Desktop: Settings, Desktop app, Extensions, Salvage. Then ask Claude to run your scan.`,
+    api_error: `${name} gave an error. Nothing is lost. Try again in a few minutes.`,
+    network: `Couldn't reach ${name}. Check your connection, then try again.`,
+    shape_mismatch: `${name} sent something we didn't expect, so we stopped to be safe. Nothing is lost.`,
+    write_scope: `This ${name} key can change records. Salvage only reads: make a key with read scopes only and add it again.`,
+    too_many_pages: `${name} has more records than Salvage reads in one go. Nothing is lost. Tell heyife so we can raise the limit.`,
+  };
+}
 
 /** Folders that sync to the cloud (Spec: Security, data folder). */
 const CLOUD_HINTS = [/icloud|mobile documents|clouddocs/i, /onedrive/i, /dropbox/i, /google ?drive|googledrive|my drive/i];
 export const CLOUD_WARNING = 'This folder syncs to the cloud. Your CRM data would leave this computer.';
 
 /**
- * @param {{ dataDir?: string | null, pipedriveToken?: string | null, fetch?: typeof fetch, now?: () => string, appVersion?: string, writes?: boolean, writeGapMs?: number, writeTimeoutMs?: number }} o
+ * @param {{ dataDir?: string | null, pipedriveToken?: string | null, crm?: { kind: string, token: string | null }, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void>, now?: () => string, appVersion?: string, writes?: boolean, writeGapMs?: number, writeTimeoutMs?: number }} o
+ *   crm: which CRM to read and its key (HubSpot, Attio, Close). Without it, Pipedrive with pipedriveToken.
  *   writes: v2 write-back (SALVAGE_V2_WRITES=1). Off in M1: M1 never writes.
  *   dataDir null: keep everything in memory (tests).
  */
 export async function createApp(o = {}) {
   const now = o.now ?? (() => new Date().toISOString());
+  const crmKindOpt = o.crm?.kind ?? 'pipedrive';
+  const token = crmKindOpt === 'pipedrive' ? o.crm?.token ?? o.pipedriveToken ?? null : o.crm?.token ?? null;
+  /** @type {Record<string, string>} */
+  const copy = crmKindOpt === 'pipedrive' ? SYNC_COPY : syncCopyFor(crmName(crmKindOpt));
   const dataDir = o.dataDir === null ? null : resolve(o.dataDir || join(homedir(), 'Salvage'));
   if (dataDir) {
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });
@@ -71,19 +98,23 @@ export async function createApp(o = {}) {
     appVersion: o.appVersion ?? '0.0.0',
     dataDir,
     cloudWarning: dataDir && CLOUD_HINTS.some((r) => r.test(dataDir)) ? CLOUD_WARNING : null,
-    hasToken: Boolean(o.pipedriveToken),
-    writesEnabled: Boolean(o.writes),
+    hasToken: Boolean(token),
+    /** The CRM this install reads: 'pipedrive', 'hubspot', 'attio' or 'close'. */
+    crmKind: crmKindOpt,
+    // Follow-up tasks (v2) go to Pipedrive only: the other CRMs are read only.
+    // and never on a folder that holds another CRM's data: its local ids are not Pipedrive's.
+    get writesEnabled() { return Boolean(o.writes) && crmKindOpt === 'pipedrive' && [null, 'pipedrive'].includes(heldCrm(real)); },
     now,
     /** The write client: tasks only. Null when writes are off, there's no token, or the demo is on screen. */
     writeClient() {
-      if (!o.writes || !o.pipedriveToken || view !== 'real') return null;
+      if (!app.writesEnabled || !token || view !== 'real') return null;
       // One client for the session: calls stay one at a time, 250 ms apart, and it keeps the last
       // x-daily-requests-left. A new day starts from what the last sync saw today, if anything.
       if (!writer || writer.real !== real) {
         const saved = real.all("SELECT value FROM meta WHERE key = 'daily_left'")[0];
         const d = saved ? JSON.parse(String(saved.value)) : null;
         const wc = createWriteClient({
-          token: o.pipedriveToken, fetch: o.fetch, gapMs: o.writeGapMs, timeoutMs: o.writeTimeoutMs,
+          token: /** @type {string} */ (token), fetch: o.fetch, gapMs: o.writeGapMs, timeoutMs: o.writeTimeoutMs,
           dailyLeft: d && d.day === now().slice(0, 10) ? Number(d.left) : null,
           today: now,
           // Only a task the append-only ledger shows we made.
@@ -115,19 +146,43 @@ export async function createApp(o = {}) {
     /** The last Pipedrive read finished (survives a restart, unlike sync.status). */
     syncDone() {
       if (sync.running) return false;
-      return db1(real, "SELECT status FROM sync_runs WHERE source = 'pipedrive' ORDER BY id DESC LIMIT 1") === 'done';
+      const r = real.all('SELECT status FROM sync_runs WHERE source = ? ORDER BY id DESC LIMIT 1', [crmKindOpt])[0];
+      return r?.status === 'done';
     },
     async syncNow() {
-      if (!o.pipedriveToken) {
-        Object.assign(sync, { running: false, status: 'stopped', error: 'no_token', message: SYNC_COPY.no_token });
+      if (!token) {
+        Object.assign(sync, { running: false, status: 'stopped', error: 'no_token', message: copy.no_token });
         return sync;
       }
       if (syncing) {
         await syncing;
         return sync;
       }
+      // One CRM per data folder: ids from two CRMs would collide, and settings, dismissals and
+      // scans would carry across. A folder that holds another CRM's data is left as it is.
+      const held = heldCrm(real);
+      if (held && held !== crmKindOpt) {
+        Object.assign(sync, { running: false, status: 'stopped', error: 'other_crm', message: otherCrmCopy(held, crmKindOpt) });
+        log('sync.other_crm', { held, wanted: crmKindOpt });
+        return sync;
+      }
       Object.assign(sync, { running: true, status: 'running', error: null, message: null });
-      const client = createClient({ token: o.pipedriveToken, fetch: o.fetch, gapMs: o.fetch ? 0 : 100 });
+      if (crmKindOpt !== 'pipedrive') {
+        // HubSpot, Attio, Close: one full read, read only (server/crm/sync.js).
+        syncing = (async () => {
+          const connector = await loadConnector(crmKindOpt);
+          const client = connector.createClient({ token: /** @type {string} */ (token), fetch: o.fetch, sleep: o.sleep });
+          return syncCrm(connector, client, real, { now });
+        })().then((r) => {
+          Object.assign(sync, { running: false, status: r.status, error: r.error ?? null, message: r.error ? copy[r.error] ?? copy.api_error : null, records: r.records, tokens: r.tokens });
+        }, (e) => {
+          const code = String(/** @type {any} */ (e).code ?? 'api_error');
+          Object.assign(sync, { running: false, status: 'stopped', error: code, message: copy[code] ?? copy.api_error });
+        }).finally(() => { syncing = null; });
+        await syncing;
+        return sync;
+      }
+      const client = createClient({ token: /** @type {string} */ (token), fetch: o.fetch, gapMs: o.fetch ? 0 : 100 });
       syncing = (async () => {
         // The company domain makes the "Open in Pipedrive" links. One call, kept in meta.
         // me_checked 2: the currency is kept too, so installs from before ask once more.
@@ -144,7 +199,10 @@ export async function createApp(o = {}) {
           real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('me_checked', '2')");
         }
         const r = await syncPipedrive(client, real, { now });
-        if (r.status === 'done') await readLabels(client, real);
+        if (r.status === 'done') {
+          await readLabels(client, real);
+          real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('crm', 'pipedrive')");
+        }
         rememberDailyLeft(client.stats.daily_left);
         writer = null; // the next write starts from what this sync saw
         return r;
@@ -166,7 +224,7 @@ export async function createApp(o = {}) {
       if (!app.syncDone()) return { state: 'stopped', message: s.message };
       if (!currentSettings(real)) return { state: 'needs_setup' };
       alignCurrency(real, now());
-      const id = scanAndSave(real, { now: now() });
+      const id = scanAndSave(real, { now: now(), sources: [crmKindOpt] });
       view = 'real';
       return { state: 'scanned', scan_id: id };
     },
@@ -192,7 +250,7 @@ export async function createApp(o = {}) {
       temp.close();
       view = 'demo';
       Object.assign(sync, { running: false, status: null, error: null, message: null, records: 0, tokens: 0 });
-      return { left: 'Revoke the token in Pipedrive (regenerate it).' };
+      return { left: crmKindOpt === 'pipedrive' ? 'Revoke the token in Pipedrive (regenerate it).' : `Revoke the key in ${crmName(crmKindOpt)}.` };
     },
     async close() {
       real.close();
@@ -203,6 +261,21 @@ export async function createApp(o = {}) {
 }
 
 /** @typedef {Awaited<ReturnType<typeof createApp>>} App */
+
+/**
+ * The CRM whose data a folder holds: what the last read wrote, else Pipedrive if there are deals
+ * (folders from before 0.1.5), else none.
+ * @param {import('../db/engine.js').Db} db
+ * @returns {string | null}
+ */
+export function heldCrm(db) {
+  const v = db.all("SELECT value FROM meta WHERE key = 'crm'")[0]?.value;
+  if (v != null) return String(v);
+  return Number(db.all('SELECT count(*) AS n FROM deals')[0].n) > 0 ? 'pipedrive' : null;
+}
+
+/** @param {string} held @param {string} wanted */
+export const otherCrmCopy = (held, wanted) => `This data folder holds your ${crmName(held)} scan. To scan ${crmName(wanted)}, use Delete all data first, or pick another data folder.`;
 
 /** @param {import('../db/engine.js').Db} db @param {string} sql */
 const db1 = (db, sql) => {

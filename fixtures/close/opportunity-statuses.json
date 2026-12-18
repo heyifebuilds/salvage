@@ -1,0 +1,40 @@
+{
+  "data": [
+    {
+      "id": "stat_OppQualified01",
+      "label": "Qualified",
+      "type": "active",
+      "organization_id": "orga_SampleOrg0001",
+      "pipeline_id": "pipe_SalesPipe0001"
+    },
+    {
+      "id": "stat_OppProposal001",
+      "label": "Proposal sent",
+      "type": "active",
+      "organization_id": "orga_SampleOrg0001",
+      "pipeline_id": "pipe_SalesPipe0001"
+    },
+    {
+      "id": "stat_OppWon0000001",
+      "label": "Won",
+      "type": "won",
+      "organization_id": "orga_SampleOrg0001",
+      "pipeline_id": "pipe_SalesPipe0001"
+    },
+    {
+      "id": "stat_OppLost000001",
+      "label": "Lost",
+      "type": "lost",
+      "organization_id": "orga_SampleOrg0001",
+      "pipeline_id": "pipe_SalesPipe0001"
+    },
+    {
+      "id": "stat_OppLostBudget1",
+      "label": "Lost - Budget",
+      "type": "lost",
+      "organization_id": "orga_SampleOrg0001",
+      "pipeline_id": "pipe_SalesPipe0001"
+    }
+  ],
+  "has_more": false
+}

@@ -1,0 +1,64 @@
+{
+  "data": [
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002",
+        "status_id": "50000000-0000-4000-8000-000000000001"
+      },
+      "title": "Lead",
+      "is_archived": false,
+      "celebration_enabled": false,
+      "target_time_in_status": null
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002",
+        "status_id": "50000000-0000-4000-8000-000000000002"
+      },
+      "title": "In Progress",
+      "is_archived": false,
+      "celebration_enabled": false,
+      "target_time_in_status": null
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002",
+        "status_id": "50000000-0000-4000-8000-000000000003"
+      },
+      "title": "Proposal sent",
+      "is_archived": false,
+      "celebration_enabled": false,
+      "target_time_in_status": null
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002",
+        "status_id": "50000000-0000-4000-8000-000000000004"
+      },
+      "title": "Won 🎉",
+      "is_archived": false,
+      "celebration_enabled": true,
+      "target_time_in_status": null
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002",
+        "status_id": "50000000-0000-4000-8000-000000000005"
+      },
+      "title": "Lost",
+      "is_archived": false,
+      "celebration_enabled": false,
+      "target_time_in_status": null
+    }
+  ]
+}

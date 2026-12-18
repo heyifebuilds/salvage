@@ -1,0 +1,274 @@
+{
+  "data": [
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000001"
+      },
+      "title": "Deal name",
+      "description": null,
+      "api_slug": "name",
+      "type": "text",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": true,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000002"
+      },
+      "title": "Deal stage",
+      "description": null,
+      "api_slug": "stage",
+      "type": "status",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": true,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000003"
+      },
+      "title": "Deal owner",
+      "description": null,
+      "api_slug": "owner",
+      "type": "actor-reference",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000004"
+      },
+      "title": "Deal value",
+      "description": null,
+      "api_slug": "value",
+      "type": "currency",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": "GBP",
+          "display_type": "symbol"
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000005"
+      },
+      "title": "Associated people",
+      "description": null,
+      "api_slug": "associated_people",
+      "type": "record-reference",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": true,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000006"
+      },
+      "title": "Associated company",
+      "description": null,
+      "api_slug": "associated_company",
+      "type": "record-reference",
+      "is_system_attribute": true,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000007"
+      },
+      "title": "Lost reason",
+      "description": null,
+      "api_slug": "lost_reason",
+      "type": "select",
+      "is_system_attribute": false,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000008"
+      },
+      "title": "Next step",
+      "description": null,
+      "api_slug": "next_step",
+      "type": "text",
+      "is_system_attribute": false,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": false,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "attribute_id": "70000000-0000-4000-8000-000000000009"
+      },
+      "title": "Old notes",
+      "description": null,
+      "api_slug": "old_notes",
+      "type": "text",
+      "is_system_attribute": false,
+      "is_writable": true,
+      "is_required": false,
+      "is_unique": false,
+      "is_multiselect": false,
+      "is_default_value_enabled": false,
+      "is_archived": true,
+      "default_value": null,
+      "relationship": null,
+      "created_at": "2025-01-06T09:00:00.000000000Z",
+      "config": {
+        "currency": {
+          "default_currency_code": null,
+          "display_type": null
+        },
+        "record_reference": {
+          "allowed_object_ids": null
+        }
+      }
+    }
+  ]
+}

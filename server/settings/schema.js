@@ -104,6 +104,10 @@ export function checkSettings(s, crm = {}) {
     if (!f.name || !Array.isArray(f.aliases) || !f.aliases.length) errs.push(`feature "${f.name}" needs at least one alias`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.shipped_on)) errs.push(`feature "${f.name}" needs a shipped date`);
   }
+  for (const k of ['idle', 'leaking']) {
+    const r = /** @type {any} */ (s.win_back_rates)?.[k];
+    if (!(typeof r === 'number' && r >= 0 && r <= 1)) errs.push(`win_back_rates.${k} must be from 0 to 1`);
+  }
   for (const [cur, rate] of Object.entries(s.fx_rates)) {
     if (!(typeof rate === 'number' && rate > 0)) errs.push(`fx rate for ${cur} must be above 0`);
   }

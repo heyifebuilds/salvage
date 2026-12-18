@@ -1,0 +1,53 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.heyifebuilds/salvage",
+  "title": "Salvage",
+  "description": "Finds money in lost and quiet CRM deals, in your currency. Runs on your machine; sends nothing.",
+  "repository": {
+    "url": "https://github.com/heyifebuilds/salvage",
+    "source": "github"
+  },
+  "websiteUrl": "https://heyife.io/salvage/",
+  "version": "0.1.5",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@heyife/salvage",
+      "version": "0.1.5",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SALVAGE_PIPEDRIVE_TOKEN",
+          "description": "Your personal Pipedrive API token. Leave all CRM keys out to run the demo.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SALVAGE_HUBSPOT_TOKEN",
+          "description": "Optional, instead of Pipedrive: a HubSpot Service Key or private app token, read scopes. Not yet checked against a real account.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SALVAGE_ATTIO_TOKEN",
+          "description": "Optional, instead of Pipedrive: an Attio workspace token with read scopes. Not yet checked against a real account.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SALVAGE_CLOSE_API_KEY",
+          "description": "Optional, instead of Pipedrive: a Close API key. Salvage only reads. Not yet checked against a real account.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SALVAGE_DATA_DIR",
+          "description": "Folder for the local database. Defaults to ~/Salvage. Pick one that does not sync to the cloud.",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}

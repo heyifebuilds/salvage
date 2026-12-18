@@ -1,0 +1,29 @@
+{
+  "data": [
+    {
+      "id": "stat_LeadPotential1",
+      "label": "Potential",
+      "color": null,
+      "organization_id": "orga_SampleOrg0001"
+    },
+    {
+      "id": "stat_LeadQualified1",
+      "label": "Qualified",
+      "color": null,
+      "organization_id": "orga_SampleOrg0001"
+    },
+    {
+      "id": "stat_LeadCustomer01",
+      "label": "Customer",
+      "color": null,
+      "organization_id": "orga_SampleOrg0001"
+    },
+    {
+      "id": "stat_LeadBadFit0001",
+      "label": "Bad Fit",
+      "color": null,
+      "organization_id": "orga_SampleOrg0001"
+    }
+  ],
+  "has_more": false
+}

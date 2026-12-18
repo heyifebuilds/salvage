@@ -30,7 +30,8 @@ export const OPT_OUT_PHRASES = [
  * @param {Crm} crm
  * @param {import('../settings/schema.js').Settings} settings
  * @param {string} asOf YYYY-MM-DD
- * @param {{ payingOrgs?: Set<number> }} [extra] v2: orgs with an active Stripe subscription
+ * @param {{ payingOrgs?: Set<number>, crmName?: string }} [extra] payingOrgs (v2): orgs with an active
+ *   Stripe subscription. crmName: for labels, default Pipedrive.
  */
 export function buildContext(crm, settings, asOf, extra = {}) {
   const tz = settings.time_zone;
@@ -90,6 +91,18 @@ export function buildContext(crm, settings, asOf, extra = {}) {
   const openDeals = liveDeals.filter((d) => d.status === 'open');
   const openOrgs = new Set(openDeals.filter((d) => d.org_id != null).map((d) => /** @type {number} */ (d.org_id)));
   const openDomains = new Set(openDeals.flatMap((d) => [...dealDomains(d)]));
+  // Won deals, latest win per org and per domain: a company that bought since a deal was lost is
+  // a current customer, even with no customer label and no Stripe.
+  /** @type {Map<number, string>} */
+  const wonByOrg = new Map();
+  /** @type {Map<string, string>} */
+  const wonByDomain = new Map();
+  for (const d of liveDeals) {
+    if (d.status !== 'won' || !d.won_time) continue;
+    if (d.org_id != null && (wonByOrg.get(d.org_id) ?? '') < d.won_time) wonByOrg.set(d.org_id, d.won_time);
+    for (const dom of dealDomains(d)) if ((wonByDomain.get(dom) ?? '') < d.won_time) wonByDomain.set(dom, d.won_time);
+  }
+  const later = (/** @type {string | undefined} */ won, /** @type {string} */ lost) => won != null && Date.parse(won) > Date.parse(lost);
 
   const optOut = OPT_OUT_PHRASES.map((p) => tokens(p));
   const hasOptOut = (/** @type {string | null | undefined} */ text) => {
@@ -130,6 +143,7 @@ export function buildContext(crm, settings, asOf, extra = {}) {
     asOf,
     tz,
     settings,
+    crmName: extra.crmName ?? 'Pipedrive',
     deals: liveDeals,
     allDeals: crm.deals,
     people,
@@ -168,6 +182,10 @@ export function buildContext(crm, settings, asOf, extra = {}) {
         if (d.org_id != null && extra.payingOrgs?.has(d.org_id)) return 'current_customer';
         if (d.org_id != null && openOrgs.has(d.org_id)) return 'deal_open_on_org';
         if ([...dealDomains(d)].some((dom) => openDomains.has(dom))) return 'deal_open_on_domain';
+        // A deal won on the same company after this one was lost: they're a customer now.
+        // Lost deals only: C1 checks a won deal, which may still carry an old lost_time.
+        if (d.status === 'lost' && d.lost_time && d.org_id != null && later(wonByOrg.get(d.org_id), d.lost_time)) return 'won_since_on_org';
+        if (d.status === 'lost' && d.lost_time && [...dealDomains(d)].some((dom) => later(wonByDomain.get(dom), /** @type {string} */ (d.lost_time)))) return 'won_since_on_domain';
       }
       const person = d.person_id != null ? people.get(d.person_id) : undefined;
       if (person && person.label_ids.some((l) => dncLabels.has(l))) return 'do_not_contact';

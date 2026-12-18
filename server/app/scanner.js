@@ -3,10 +3,11 @@
 
 import { loadCrm, saveScan, snapshotDeals, visibility, migrate, upsert } from '../db/store.js';
 import { runScan } from '../scan.js';
-import { localDate } from '../util/dates.js';
+import { localDate, addMonths } from '../util/dates.js';
 import { defaultSettings, checkSettings } from '../settings/schema.js';
 import { buildPlan, simulate } from '../demo/northwind.js';
 import { log } from '../log.js';
+import { crmKind, crmName } from '../crm/names.js';
 
 /** @typedef {import('../db/engine.js').Db} Db */
 /** @typedef {import('../settings/schema.js').Settings} Settings */
@@ -49,14 +50,20 @@ export function scanAndSave(db, o = {}) {
   const asOf = o.asOf ?? localDate(now, settings.time_zone);
   const started = Date.now();
   const crm = loadCrm(db);
-  const scan = runScan(crm, settings, asOf);
+  const scan = runScan(crm, settings, asOf, { crmName: crmName(crmKind(db)) });
   const lost = crm.deals.filter((d) => d.status === 'lost' && !d.is_deleted);
+  // Lost within the lookback with no reason: the lost-deal rules could not check them.
+  const since = addMonths(asOf, -settings.thresholds.fixed_lookback_months);
+  const blank = (/** @type {import('../crm/model.js').Deal} */ d) => !d.lost_reason || !String(d.lost_reason).trim();
+  const listed = new Set(scan.items.map((it) => it.entity_key));
   const id = saveScan(db, scan, now, {
     demo: Boolean(o.demo),
-    sources: o.sources ?? ['pipedrive'],
+    sources: o.sources ?? [crmKind(db)],
     visibility: visibility(db, settings.sellers),
     lost_total: lost.length,
-    lost_blank: lost.filter((d) => !d.lost_reason || !String(d.lost_reason).trim()).length,
+    lost_blank: lost.filter(blank).length,
+    // Not those a rule found anyway (L3 reads notes, so a blank reason can still be a finding).
+    lost_blank_recent: lost.filter((d) => blank(d) && !listed.has(`deal:${d.id}`) && d.lost_time && localDate(d.lost_time, settings.time_zone) >= since && localDate(d.lost_time, settings.time_zone) <= asOf).length,
     features_count: settings.features.length,
     stage_map_approved: settings.stages.proposal.length > 0,
   });
@@ -91,7 +98,7 @@ export function loadDemo(db, o = {}) {
  * @returns {string} ISO 4217
  */
 export function accountCurrency(db) {
-  const fallback = String(db.all("SELECT value FROM meta WHERE key = 'pipedrive_currency'")[0]?.value ?? 'GBP');
+  const fallback = String(db.all("SELECT value FROM meta WHERE key IN ('crm_currency', 'pipedrive_currency') ORDER BY key LIMIT 1")[0]?.value ?? 'GBP');
   const rows = db.all("SELECT upper(currency) AS c, count(*) AS n FROM deals WHERE is_deleted = 0 AND currency IS NOT NULL AND currency <> '' GROUP BY upper(currency) ORDER BY n DESC, c");
   const top = rows.filter((r) => Number(r.n) === Number(rows[0]?.n)).map((r) => String(r.c)).filter((c) => /^[A-Z]{3}$/.test(c));
   if (!top.length) return fallback;
@@ -150,7 +157,15 @@ export function setupProposal(db) {
     dnc: labelList(labelMeta.person ?? [], 'people', currentSettings(db) ? settings.skips.dnc_person_label_ids : [], /do not contact|don't contact|dnc|never contact|unsubscribed|opt.?out/i),
     customer: labelList(labelMeta.org ?? [], 'orgs', currentSettings(db) ? settings.skips.customer_org_label_ids : [], /customer|client/i),
   };
-  return { counts, stages, reasons, sellers, labels, features: settings.features };
+  // CRMs with no standard lost-reason field (Attio, Close) ask which field holds it.
+  const reasonFields = /** @type {{ key: string, title: string }[]} */ (JSON.parse(String(db.all("SELECT value FROM meta WHERE key = 'crm_reason_fields'")[0]?.value ?? '[]')));
+  const picked = db.all("SELECT value FROM meta WHERE key = 'crm_reason_field'")[0]?.value;
+  const reason_field = reasonFields.length ? {
+    question: 'Which field holds the lost reason?',
+    options: reasonFields.map((f) => ({ key: String(f.key), title: { untrusted_text: String(f.title) } })),
+    chosen: picked != null ? String(picked) : null,
+  } : null;
+  return { counts, stages, reasons, sellers, labels, features: settings.features, crm: crmName(crmKind(db)), reason_field };
 }
 
 /** First guess at a lost reason's group; the founder approves. @param {string} r */

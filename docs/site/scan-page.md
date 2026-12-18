@@ -37,7 +37,7 @@ Section heading, proposed change from the current "free for your agents":
 | Bullet 1 | Lost and quiet deals worth reopening |
 | Bullet 2 | Matches why you lost to what you've shipped since |
 | Bullet 3 | Runs on your machine, never writes without your yes |
-| Note | Pipedrive now, more CRMs later |
+| Note | Pipedrive now. HubSpot, Attio and Close in testing |
 | Button | See a demo scan |
 
 *Footer: add "Salvage" beside "Try Sift" as a text link to heyife.io/salvage, no out arrow (it stays on the site).*
@@ -180,10 +180,10 @@ To read your deals. The token can do anything you can do in Pipedrive, so <!-- m
 No. The first read uses up to about 4,000 API tokens, and Salvage never uses more than a quarter of your daily allowance. If it gets there, it stops. Run the scan again the next day and it carries on where it stopped.
 
 **How big is the number, really?**
-The headline counts the full value of every deal it found. Beside it is a realistic figure: what you might win back from a normal share. Every line opens to the deals behind it, and "Not right?" on any finding takes it out of the total.
+The headline counts the full value of every deal it found. Beside it is a smaller figure, labelled as an assumption: we assume 10% of idle and 60% of leaking value is recoverable, shown next to the raw total. Every line opens to the deals behind it, and "Not right?" on any finding takes it out of the total.
 
 **Is it only Pipedrive?**
-Pipedrive now. More CRMs later.
+Pipedrive, checked against real accounts. HubSpot, Attio and Close work too, but are not yet checked against a real account, and Salvage only reads them.
 
 **We're on Claude Team or Enterprise.**
 Your admin may need to allow extensions in Claude. Or run Salvage from the terminal with npx.

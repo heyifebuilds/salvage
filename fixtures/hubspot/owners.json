@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "id": "501",
+      "email": "bram@salvage-test.example",
+      "type": "PERSON",
+      "firstName": "Bram",
+      "lastName": "Sample",
+      "userId": 7001,
+      "createdAt": "2024-01-10T09:00:00.000Z",
+      "updatedAt": "2025-01-10T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "502",
+      "email": "cleo@salvage-test.example",
+      "type": "PERSON",
+      "firstName": "Cleo",
+      "lastName": "Placeholder",
+      "userId": 7002,
+      "createdAt": "2024-01-10T09:00:00.000Z",
+      "updatedAt": "2025-01-10T09:00:00.000Z",
+      "archived": false
+    }
+  ]
+}

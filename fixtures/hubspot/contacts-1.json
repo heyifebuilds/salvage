@@ -1,0 +1,106 @@
+{
+  "results": [
+    {
+      "id": "301",
+      "properties": {
+        "email": "ada@northgate.example",
+        "firstname": "Ada",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "301"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "201",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "302",
+      "properties": {
+        "email": "bea@brightwell.example",
+        "firstname": "Bea",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "302"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "202",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "303",
+      "properties": {
+        "email": "cai@calderbank.example",
+        "firstname": "Cai",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "303"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "203",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "304",
+      "properties": {
+        "email": "dot@dunmore.example",
+        "firstname": "Dot",
+        "lastname": "Example",
+        "country": "United Kingdom",
+        "hs_email_optout": null,
+        "hs_object_id": "304"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "204",
+              "type": "contact_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "paging": {
+    "next": {
+      "after": "305",
+      "link": "https://api.hubapi.com/crm/v3/objects/contacts?after=305"
+    }
+  }
+}
