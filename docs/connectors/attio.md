@@ -1,6 +1,8 @@
 # Attio connector plan
 
-Status: plan only, written 14 Dec 2026 from Attio's public docs as they stood that day. Nothing here is built. Attio is a v3 item: the Build brief puts "Attio, then Close" after founders use the release, and the Spec scope table lists Attio under v3. This plan answers Audit log Round 2 gap 10 ("Attio and Close field mappings") for Attio.
+Status, 18 Dec 2026: the read side is built (`server/attio/`, read only, no writes, no email alpha, no stage history, no meetings or calls) and tested against made-up replies in Attio's documented shape. Not yet checked against a real account. Built differently from this plan: task `linked_records` are matched to deals by record id, because the docs list only people and companies as targets; a token with any read-write scope is refused.
+
+Original status: plan only, written 14 Dec 2026 from Attio's public docs as they stood that day. Nothing here is built. Attio is a v3 item: the Build brief puts "Attio, then Close" after founders use the release, and the Spec scope table lists Attio under v3. This plan answers Audit log Round 2 gap 10 ("Attio and Close field mappings") for Attio.
 
 The goal is the one PR 2 set up: rules, money and Sift read only the neutral CRM model in `server/crm/model.js`, and each CRM is a connector that maps into it. An Attio connector should add a client, a mapper and a sync, plus a few small, named changes listed under [What changes in Salvage](#what-changes-in-salvage). No rule should need Attio-specific code.
 

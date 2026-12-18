@@ -1,0 +1,497 @@
+{
+  "data": [
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "record_id": "d0000000-0000-4000-8000-000000000001"
+      },
+      "created_at": "2026-10-01T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/deals/record/d0000000-0000-4000-8000-000000000001/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Ledger rollout"
+          }
+        ],
+        "stage": [
+          {
+            "active_from": "2026-11-10T10:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "status",
+            "status": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000002",
+                "status_id": "50000000-0000-4000-8000-000000000003"
+              },
+              "title": "Proposal sent",
+              "is_archived": false,
+              "celebration_enabled": false,
+              "target_time_in_status": null
+            }
+          }
+        ],
+        "owner": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "actor-reference",
+            "referenced_actor_type": "workspace-member",
+            "referenced_actor_id": "a0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "value": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "currency",
+            "currency_value": 6000,
+            "currency_code": "GBP"
+          }
+        ],
+        "associated_people": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "people",
+            "target_record_id": "e0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "associated_company": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "companies",
+            "target_record_id": "c0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "lost_reason": [],
+        "next_step": [
+          {
+            "active_from": "2026-10-01T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Wait for board sign-off"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "record_id": "d0000000-0000-4000-8000-000000000002"
+      },
+      "created_at": "2026-03-02T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/deals/record/d0000000-0000-4000-8000-000000000002/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Payroll add-on"
+          }
+        ],
+        "stage": [
+          {
+            "active_from": "2026-06-15T14:30:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "status",
+            "status": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000002",
+                "status_id": "50000000-0000-4000-8000-000000000005"
+              },
+              "title": "Lost",
+              "is_archived": false,
+              "celebration_enabled": false,
+              "target_time_in_status": null
+            }
+          }
+        ],
+        "owner": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "actor-reference",
+            "referenced_actor_type": "workspace-member",
+            "referenced_actor_id": "a0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "value": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "currency",
+            "currency_value": 4000,
+            "currency_code": "GBP"
+          }
+        ],
+        "associated_people": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "people",
+            "target_record_id": "e0000000-0000-4000-8000-000000000002"
+          }
+        ],
+        "associated_company": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "companies",
+            "target_record_id": "c0000000-0000-4000-8000-000000000002"
+          }
+        ],
+        "lost_reason": [
+          {
+            "active_from": "2026-06-15T14:30:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "select",
+            "option": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000007",
+                "option_id": "60000000-0000-4000-8000-000000000001"
+              },
+              "title": "Timing",
+              "is_archived": false
+            }
+          }
+        ],
+        "next_step": [
+          {
+            "active_from": "2026-03-02T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Try again after their year end"
+          }
+        ]
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "record_id": "d0000000-0000-4000-8000-000000000003"
+      },
+      "created_at": "2026-01-12T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/deals/record/d0000000-0000-4000-8000-000000000003/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Team plan"
+          }
+        ],
+        "stage": [
+          {
+            "active_from": "2026-03-20T11:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "status",
+            "status": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000002",
+                "status_id": "50000000-0000-4000-8000-000000000005"
+              },
+              "title": "Lost",
+              "is_archived": false,
+              "celebration_enabled": false,
+              "target_time_in_status": null
+            }
+          }
+        ],
+        "owner": [
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "actor-reference",
+            "referenced_actor_type": "workspace-member",
+            "referenced_actor_id": "a0000000-0000-4000-8000-000000000001"
+          }
+        ],
+        "value": [
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "currency",
+            "currency_value": 3000,
+            "currency_code": "GBP"
+          }
+        ],
+        "associated_people": [
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "people",
+            "target_record_id": "e0000000-0000-4000-8000-000000000003"
+          },
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "people",
+            "target_record_id": "e0000000-0000-4000-8000-000000000006"
+          }
+        ],
+        "associated_company": [
+          {
+            "active_from": "2026-01-12T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "companies",
+            "target_record_id": "c0000000-0000-4000-8000-000000000003"
+          }
+        ],
+        "lost_reason": [
+          {
+            "active_from": "2026-03-20T11:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "select",
+            "option": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000007",
+                "option_id": "60000000-0000-4000-8000-000000000002"
+              },
+              "title": "Budget",
+              "is_archived": false
+            }
+          }
+        ],
+        "next_step": []
+      }
+    },
+    {
+      "id": {
+        "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+        "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+        "record_id": "d0000000-0000-4000-8000-000000000004"
+      },
+      "created_at": "2026-05-04T09:00:00.000000000Z",
+      "web_url": "https://app.attio.com/example-workspace/deals/record/d0000000-0000-4000-8000-000000000004/overview",
+      "values": {
+        "name": [
+          {
+            "active_from": "2026-05-04T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "text",
+            "value": "Reporting pack"
+          }
+        ],
+        "stage": [
+          {
+            "active_from": "2026-08-01T16:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "status",
+            "status": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000002",
+                "status_id": "50000000-0000-4000-8000-000000000005"
+              },
+              "title": "Lost",
+              "is_archived": false,
+              "celebration_enabled": false,
+              "target_time_in_status": null
+            }
+          }
+        ],
+        "owner": [
+          {
+            "active_from": "2026-05-04T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "actor-reference",
+            "referenced_actor_type": "workspace-member",
+            "referenced_actor_id": "a0000000-0000-4000-8000-000000000002"
+          }
+        ],
+        "value": [
+          {
+            "active_from": "2026-05-04T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "currency",
+            "currency_value": 5000,
+            "currency_code": "GBP"
+          }
+        ],
+        "associated_people": [
+          {
+            "active_from": "2026-05-04T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "people",
+            "target_record_id": "e0000000-0000-4000-8000-000000000004"
+          }
+        ],
+        "associated_company": [
+          {
+            "active_from": "2026-05-04T09:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "record-reference",
+            "target_object": "companies",
+            "target_record_id": "c0000000-0000-4000-8000-000000000004"
+          }
+        ],
+        "lost_reason": [
+          {
+            "active_from": "2026-08-01T16:00:00.000000000Z",
+            "active_until": null,
+            "created_by_actor": {
+              "type": "workspace-member",
+              "id": "a0000000-0000-4000-8000-000000000001"
+            },
+            "attribute_type": "select",
+            "option": {
+              "id": {
+                "workspace_id": "0a0a0a0a-0000-4000-8000-000000000001",
+                "object_id": "0b0b0b0b-0000-4000-8000-000000000001",
+                "attribute_id": "70000000-0000-4000-8000-000000000007",
+                "option_id": "60000000-0000-4000-8000-000000000003"
+              },
+              "title": "Missing feature: bulk export",
+              "is_archived": false
+            }
+          }
+        ],
+        "next_step": []
+      }
+    }
+  ]
+}
