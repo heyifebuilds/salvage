@@ -324,7 +324,7 @@ export function leakRows(db, scanId, q = {}) {
       owner_id: f.owner_id,
       value_pence: f.value_pence,
       money: money(f.value_pence, f.currency),
-      listed: f.listed_reason === 'smaller_deal_on_org' ? 'Same company as a bigger deal: not counted twice' : f.listed_reason === 'no_value' ? 'No value on the deal' : f.listed_reason === 'no_fx_rate' ? 'Add a rate to count this' : f.listed_reason === 'needs_approval' ? 'Flagged: not counted until you approve' : null,
+      listed: f.listed_reason === 'smaller_deal_on_org' ? 'Same company as another deal: not counted twice' : f.listed_reason === 'no_value' ? 'No value on the deal' : f.listed_reason === 'no_fx_rate' ? 'Add a rate to count this' : f.listed_reason === 'needs_approval' ? 'Flagged: not counted until you approve' : null,
       confidence: f.confidence,
       label: f.label,
       age: since ? ageWords(since, asOf) : '',
