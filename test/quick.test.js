@@ -207,3 +207,15 @@ test('the CRM name is cut to a short plain label', () => {
 test('an empty rules object is not "your own"', () => {
   assert.equal(quickScan({ ...one({}), rules: { lost_reason_groups: {} } }, { now: NOW }).rules_used.own, false);
 });
+
+test('waiting stages: common names still match, early ones do not', () => {
+  for (const s of ['Quotation', 'Contracting', 'Offered', 'Proposal_sent', 'Proposal Made', 'Contract Sent', 'Negotiating', 'Quoted', 'Pricing review']) {
+    assert.equal(quickScan(one({ stage: s }), { now: NOW }).rows.length, 1, s);
+  }
+  for (const s of ['Presentation scheduled', 'Consent given', 'Discovery']) assert.equal(quickScan(one({ stage: s }), { now: NOW }).rows.length, 0, s);
+});
+
+test('a deal with no usable currency is said, not assumed quietly', () => {
+  const r = quickScan(one({ currency: '|*<' }), { now: NOW });
+  assert.match(r.quick_mode_could_not_see.join(' | '), /1 deal had no currency, so GBP was assumed/);
+});

@@ -242,18 +242,21 @@ export function registerTools(server, app, dashboard) {
     }
     log('tool.quick_scan', { deals: r.read.deals, findings: r.headline.counted_findings });
     // Laid out to read cleanly as it is: headline, a table of deals, rules, gaps, small print.
-    const cell = (/** @type {string} */ t) => t.replace(/\|/g, '\\|');
+    // CRM text in a Markdown table: escape everything that could make a link, image, HTML or format.
+    const cell = (/** @type {string} */ t) => t.replace(/[\\`*_[\]()!<>#|~]/g, (c) => `\\${c}`);
     const shown = r.rows.slice(0, 10);
     const rest = r.rows.length - shown.length + r.more;
     const plural = (/** @type {number} */ k, /** @type {string} */ one, /** @type {string} */ many) => `${k} ${k === 1 ? one : many}`;
     const say = [
-      r.headline.counted_findings || shown.length
+      r.headline.counted_findings
         ? `**${r.headline.stalled_or_lost} worth a look** in ${r.crm}: ${plural(r.headline.counted_findings, 'stalled or lost deal', 'stalled or lost deals')}, from ${r.read.deals} read.`
+        : shown.length
+        ? `Nothing counted in ${r.crm}, from ${plural(r.read.deals, 'deal', 'deals')} read. ${plural(shown.length + r.more, 'deal is', 'deals are')} listed below but not counted.`
         : `Nothing stalled or lost to reopen in ${r.crm}, from ${plural(r.read.deals, 'deal', 'deals')} read.`,
       ...(shown.length ? ['', '| Deal | Why it’s on the list | Value |', '| --- | --- | --- |',
         ...shown.map((/** @type {any} */ x) => {
           const name = cell(quoted(x.deal.untrusted_text));
-          return `| ${x.crm_url ? `[${name.replace(/[[\]]/g, '')}](${x.crm_url})` : name} | ${cell(x.why)} | ${x.value}${x.counted ? '' : ', not counted'} |`;
+          return `| ${x.crm_url ? `[${name}](<${x.crm_url}>)` : name} | ${cell(x.why)} | ${x.value}${x.counted ? '' : ', not counted'} |`;
         })] : []),
       ...(rest > 0 ? ['', `And ${rest} more.`] : []),
       '',

@@ -21,7 +21,7 @@ export const QUICK_MAX_ROWS = 25;
 export { LOST_GROUPS };
 
 /** Stage names that usually mean "waiting on the buyer". The founder can name their own. */
-const WAITING_STAGE = /\b(proposals?|quotes?|quoted|contracts?|negotiat\w*|pricing|offers?|sent)\b/i;
+const WAITING_STAGE = /(?<![a-z])(proposals?|quot(?:e|es|ed|ations?)|contract(?:s|ing|ed)?|negotiat[a-z]*|pricing|offer(?:s|ed)?|sent)(?![a-z])/i;
 
 /**
  * A deal as Claude passes it in, read from any CRM. Ids are the CRM's own, kept as text.
@@ -108,6 +108,22 @@ export function whyLine(rule, x) {
   return rule;
 }
 
+/**
+ * A link to the deal, or null: https only, parsed, and with the characters that could end a
+ * Markdown link encoded, so CRM text can't add a link or image of its own.
+ * @param {unknown} v
+ */
+function safeUrl(v) {
+  if (typeof v !== 'string') return null;
+  try {
+    const u = new URL(v.trim());
+    if (u.protocol !== 'https:' || u.username || u.password) return null;
+    return u.href.replace(/[()<>\s\[\]]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+  } catch {
+    return null;
+  }
+}
+
 /** Settings errors, in the names the team used in rules. @param {string} e */
 const ruleWords = (e) => e
   .replace(/thresholds\.quiet_days/g, 'stalled_after_days')
@@ -165,7 +181,7 @@ export function quickCrm(input, o = {}) {
   const out = [];
   /** @type {Map<number, { url: string | null, crm_id: string }>} */
   const refs = new Map();
-  const gaps = { no_created: 0, no_stage_time: 0, no_dates: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0 };
+  const gaps = { no_created: 0, no_stage_time: 0, no_dates: 0, no_currency: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0 };
   /** @type {Set<string>} */
   const repeated = new Set();
 
@@ -187,7 +203,9 @@ export function quickCrm(input, o = {}) {
     if (status === 'lost' && !lostAt) gaps.lost_no_time += 1;
     const value = typeof d.value === 'number' && Number.isFinite(d.value) && d.value > 0 ? d.value : null;
     if (value == null && status !== 'won') gaps.no_value += 1;
-    const currency = /^[A-Z]{3}$/.test((d.currency ?? '').toUpperCase()) ? String(d.currency).toUpperCase() : base;
+    const currencyOk = /^[A-Z]{3}$/.test((d.currency ?? '').toUpperCase());
+    if (!currencyOk && value != null) gaps.no_currency += 1;
+    const currency = currencyOk ? String(d.currency).toUpperCase() : base;
     const inAt = at(d.last_email_in_at);
     const outAt = at(d.last_email_out_at);
     const stageKey = key(d.stage);
@@ -219,7 +237,7 @@ export function quickCrm(input, o = {}) {
       if (!n || !noteAt || typeof n.text !== 'string') continue;
       notes.push({ id: notes.length + 1, deal_id: id, person_id: null, org_id: null, content: cleanUntrusted(n.text, 2000), add_time: noteAt });
     }
-    refs.set(id, { url: typeof d.url === 'string' && /^https:\/\//.test(d.url) ? d.url : null, crm_id: String(d.id) });
+    refs.set(id, { url: safeUrl(d.url), crm_id: String(d.id) });
   }
 
   const orgs = [...orgIds.values()].map((id) => ({ id, label_ids: [] }));
@@ -332,6 +350,7 @@ export function quickScan(input, o = {}) {
   if (m.gaps.no_activity_time) blind.push(`${n(m.gaps.no_activity_time, 'open deal', 'open deals')} had no last activity date, so a recent call or email may have been missed.`);
   if (m.gaps.lost_no_time) blind.push(`${n(m.gaps.lost_no_time, 'lost deal', 'lost deals')} had no lost date and ${m.gaps.lost_no_time === 1 ? 'was' : 'were'} not checked.`);
   if (m.gaps.no_created) blind.push(`${n(m.gaps.no_created, 'deal', 'deals')} had no created date.`);
+  if (m.gaps.no_currency) blind.push(`${n(m.gaps.no_currency, 'deal', 'deals')} had no currency, so ${cur} was assumed.`);
   if (m.gaps.no_value) blind.push(`${n(m.gaps.no_value, 'deal', 'deals')} had no value, so ${m.gaps.no_value === 1 ? 'it is' : 'they are'} listed at 0 if found.`);
   if (otherCurrency) blind.push(`${n(otherCurrency, 'deal', 'deals')} in another currency ${otherCurrency === 1 ? 'is' : 'are'} listed in ${otherCurrency === 1 ? 'its' : 'their'} own currency but not counted.`);
 
