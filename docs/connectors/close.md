@@ -140,3 +140,9 @@ Close links notes, calls, emails and tasks to the lead (and maybe a contact), ne
 - https://developer.close.com/api/resources/organizations/get.md
 - https://developer.close.com/api/resources/unsubscribed-emails/list.md
 - https://help.close.com/docs/api-keys-oauth
+
+
+## Changed after review, 18 Dec 2026
+
+- Notes, calls, emails, tasks and status changes are read for the last 25 months only (`date_created__gte`), oldest first (`_order_by=date_created`). That covers the rules' 24-month lookback and keeps busy accounts under Close's `_skip` ceiling. **Unverified:** that every activity list accepts both filters.
+- An opportunity whose last status change is older than that falls back to `date_updated` for its stage time.

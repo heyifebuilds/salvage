@@ -342,3 +342,10 @@ All read 14 Dec 2026.
 | 30 | [Filtering and sorting](https://docs.attio.com/rest-api/guides/filtering-and-sorting) | Operators per attribute type; no "updated since" |
 | 31 | [Help: Workflows block library](https://attio.com/help/reference/automations/workflows/workflows-block-library) | "Task created" trigger |
 | 32 | [List select options](https://docs.attio.com/rest-api/endpoint-reference/attributes/list-select-options) and [List attributes](https://docs.attio.com/rest-api/endpoint-reference/attributes/list-attributes) | Option and attribute routes for objects, lists and activities |
+
+
+## Changed after review, 18 Dec 2026
+
+- Won and lost are still guessed from stage titles, not from a founder-confirmed stage map (the map in this plan is not built yet). The guess uses whole words: a stage with celebration on or titled with the word "won" (not "won't") is won; "lost", "disqualified", "churned", "dead" or "rejected" is lost; anything else is open. Check this on a real workspace.
+- Records are queried oldest first (`sorts` on `created_at`) so offset pages stay stable.
+- Tasks only link to people and companies in Attio's docs, so a done task may not count as a touch on a deal: Q1 already runs in its Medium fallback on Attio.

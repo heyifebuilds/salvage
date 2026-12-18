@@ -43,6 +43,8 @@ export function syncCopyFor(name) {
     api_error: `${name} gave an error. Nothing is lost. Try again in a few minutes.`,
     network: `Couldn't reach ${name}. Check your connection, then try again.`,
     shape_mismatch: `${name} sent something we didn't expect, so we stopped to be safe. Nothing is lost.`,
+    write_scope: `This ${name} key can change records. Salvage only reads: make a key with read scopes only and add it again.`,
+    too_many_pages: `${name} has more records than Salvage reads in one go. Nothing is lost. Tell heyife so we can raise the limit.`,
   };
 }
 

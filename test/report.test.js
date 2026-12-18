@@ -352,3 +352,58 @@ test('proof lines skip findings with no deal and name each deal once', async () 
   assert.deepEqual(line.deals.map((d) => d.id), [5]);
   assert.equal(line.more, 0);
 });
+
+// ---------- audit round 2 ----------
+
+test('Attio stage guesses: whole words, "Won\'t proceed" is not won, common dead-deal names are lost', async () => {
+  const { guessStatus } = await import('../server/attio/map.js');
+  const g = (/** @type {string} */ title, celebration = false) => guessStatus({ title, celebration_enabled: celebration });
+  assert.equal(g('Won 🎉'), 'won');
+  assert.equal(g('Closed won'), 'won');
+  assert.equal(g("Won't proceed"), 'open');
+  assert.equal(g('Lost'), 'lost');
+  assert.equal(g('Disqualified'), 'lost');
+  assert.equal(g('Churned'), 'lost');
+  assert.equal(g('Wonderful lead'), 'open');
+  assert.equal(g('Signed', true), 'won');
+});
+
+test('CRM client: Retry-After as an HTTP date (Attio) is waited for', async () => {
+  const { createHttpClient } = await import('../server/crm/http.js');
+  const { fakeFetch } = await import('./crm-helpers.js');
+  let n = 0;
+  const ff = fakeFetch({ 'GET /x': () => (n++ === 0 ? { status: 429, body: {}, headers: { 'retry-after': new Date(Date.now() + 5000).toUTCString() } } : { status: 200, body: { ok: 1 } }) });
+  /** @type {number[]} */
+  const waits = [];
+  const c = createHttpClient({ crm: 't', base: 'https://api.example', routes: [{ method: 'GET', path: /^\/x$/ }], headers: {}, fetch: ff.fetch, sleep: async (ms) => { waits.push(ms); } });
+  assert.deepEqual(await c.get('/x'), { ok: 1 });
+  assert.ok(waits[0] > 3000 && waits[0] <= 6000, String(waits[0]));
+});
+
+test('logs mask Close and HubSpot key shapes; key problems get their own words', async () => {
+  const { redact } = await import('../server/log.js');
+  assert.doesNotMatch(redact('key api_AbCdEfGhIjKlMnOpQrStUv.WxYzAbCdEfGhIjKlMnOpQr'), /AbCdEfGh/);
+  // Built at run time, so the made-up token is not a literal secret in the repo.
+  assert.doesNotMatch(redact(['pat', 'eu1', '12345678-aaaa-bbbb-cccc-1234567890ab'].join('-')), /12345678-aaaa/);
+  const { syncCopyFor } = await import('../server/app/state.js');
+  assert.match(syncCopyFor('Attio').write_scope, /read scopes only/);
+  assert.ok(syncCopyFor('Close').too_many_pages);
+});
+
+test('Close reads activity lists within the lookback, oldest first', async () => {
+  const { connector } = await import('../server/close/connector.js');
+  const { fakeFetch, memoryDb } = await import('./crm-helpers.js');
+  const { syncCrm } = await import('../server/crm/sync.js');
+  const empty = { data: [], has_more: false };
+  const paths = ['/api/v1/user/', '/api/v1/status/opportunity/', '/api/v1/status/lead/', '/api/v1/custom_field/opportunity/', '/api/v1/opportunity/', '/api/v1/lead/', '/api/v1/contact/',
+    '/api/v1/activity/status_change/opportunity/', '/api/v1/activity/note/', '/api/v1/activity/call/', '/api/v1/activity/email/', '/api/v1/task/'];
+  const ff = fakeFetch({ 'GET /api/v1/me/': { organizations: [{ id: 'orga_X1' }] }, 'GET /api/v1/organization/orga_X1/': { currency: 'GBP' }, ...Object.fromEntries(paths.map((p) => [`GET ${p}`, empty])) });
+  const db = await memoryDb();
+  await syncCrm(connector, connector.createClient({ token: 'k', fetch: ff.fetch, sleep: async () => {} }), db, { now: () => '2026-12-14T09:00:00Z' });
+  for (const path of ['/api/v1/activity/note/', '/api/v1/activity/call/', '/api/v1/activity/email/', '/api/v1/task/', '/api/v1/activity/status_change/opportunity/']) {
+    const call = ff.calls.find((c) => c.url.pathname === path);
+    assert.ok(call, path);
+    assert.equal(call.url.searchParams.get('date_created__gte'), '2024-11-13', path);
+    assert.equal(call.url.searchParams.get('_order_by'), 'date_created', path);
+  }
+});

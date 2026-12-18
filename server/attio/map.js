@@ -1,7 +1,7 @@
 // Attio connector, part 1: map Attio records into the neutral CRM model. Pure: no network, no db.
 // Every Attio id is a UUID; the caller's idMap turns each into a stable local integer.
-// A reply without the fields the plan relies on throws CrmError('shape_mismatch'): the caller
-// saves it under fixtures/recorded/ and stops, rather than guessing.
+// A reply without the fields the plan relies on throws CrmError('shape_mismatch'): the sync stops
+// and saves nothing, rather than guessing. (Recording the reply under fixtures/recorded/ is not built.)
 // Plan and sources: docs/connectors/attio.md.
 
 import { CrmError } from '../crm/http.js';
@@ -48,8 +48,9 @@ export function valueText(v) {
  */
 export function guessStatus(s) {
   const title = typeof s?.title === 'string' ? s.title : '';
-  if (s?.celebration_enabled === true || /won/i.test(title)) return 'won';
-  if (/lost/i.test(title)) return 'lost';
+  // Whole words only: "Won't proceed" is not won. Common names for a dead deal count as lost.
+  if (/\b(lost|disqualified|churned|dead|rejected)\b/i.test(title)) return 'lost';
+  if (s?.celebration_enabled === true || /\bwon\b(?!['’])/i.test(title)) return 'won';
   return 'open';
 }
 

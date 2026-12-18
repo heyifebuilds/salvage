@@ -95,3 +95,9 @@ Every HubSpot id goes through `server/crm/ids.js`, so local ids are stable whole
 12. Emails guide: https://developers.hubspot.com/docs/api-reference/legacy/crm/activities/emails/guide.md
 13. Usage guidelines: https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
 14. Stage calculated properties: https://knowledge.hubspot.com/properties/stage-calculated-properties
+
+
+## Changed after review, 18 Dec 2026
+
+- Lost and won times now come from the time the deal entered its closed stage first, and `closedate` only when that is missing. `closedate` is the real close time only when HubSpot's close date automation is on; with it off it can be the expected (even future) date.
+- Calls are spaced about 110 ms apart, to stay inside HubSpot's per-10-second limit.

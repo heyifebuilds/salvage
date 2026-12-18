@@ -184,7 +184,7 @@ test('hubspot client: 429 with Retry-After is retried after the wait', async () 
   const client = connector.createClient({ token: 't', fetch: ff.fetch, sleep: async (ms) => { waits.push(ms); } });
   const r = await client.get('/crm/v3/pipelines/deals');
   assert.equal(r.results.length, 1);
-  assert.deepEqual(waits, [2000]);
+  assert.deepEqual(waits.filter((ms) => ms !== 110), [2000], 'the Retry-After wait (110 ms is the gap between calls)');
   assert.equal(ff.calls.length, 2);
 });
 

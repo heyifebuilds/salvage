@@ -94,7 +94,7 @@ export function makeConnector(o = {}) {
       const members = dataOf(await client.get('/v2/workspace_members'), 'workspace members');
 
       /** @param {'deals' | 'companies' | 'people'} object */
-      const records = (object) => allPages((offset) => client.query(`/v2/objects/${object}/records/query`, { limit: limits.records, offset }), limits.records, object);
+      const records = (object) => allPages((offset) => client.query(`/v2/objects/${object}/records/query`, { limit: limits.records, offset, sorts: [{ attribute: 'created_at', direction: 'asc' }] }), limits.records, object);
       const rawDeals = await records('deals');
       const rawCompanies = await records('companies');
       const rawPeople = await records('people');

@@ -73,7 +73,11 @@ export const connector = {
     });
   },
 
-  async readAll(client, ids) {
+  async readAll(client, ids, o) {
+    // Activity lists stop at the rules' lookback (24 months, plus one): smaller reads, and well
+    // under Close's _skip ceiling on busy accounts. Oldest first, so paging is stable.
+    const since = new Date(Date.parse(o?.now ?? new Date().toISOString()) - 25 * 30.44 * 86_400_000).toISOString().slice(0, 10);
+    const recent = { date_created__gte: since, _order_by: 'date_created' };
     const me = await client.get('/api/v1/me/', { _fields: 'id,organizations' });
     const orgId = Array.isArray(me?.organizations) ? me.organizations.find((/** @type {any} */ o) => typeof o?.id === 'string')?.id : null;
     if (typeof orgId !== 'string' || !/^orga_[A-Za-z0-9]+$/.test(orgId)) throw new CrmError('shape_mismatch', 'Close /me/ reply has no organisation id');
@@ -88,12 +92,12 @@ export const connector = {
     const opps = await listAll(client, '/api/v1/opportunity/', { _order_by: 'date_created' });
     const leads = await listAll(client, '/api/v1/lead/', { _fields: 'id,display_name,name,status_id,status_label,addresses' });
     const contacts = await listAll(client, '/api/v1/contact/', { _fields: 'id,lead_id,name,display_name,emails' });
-    const changes = await listAll(client, '/api/v1/activity/status_change/opportunity/', { _fields: 'id,opportunity_id,new_status_id,new_status_type,activity_at,date_created' });
-    const notes = await listAll(client, '/api/v1/activity/note/', { _fields: 'id,lead_id,contact_id,note,date_created,activity_at' });
-    const calls = await listAll(client, '/api/v1/activity/call/', { _fields: 'id,lead_id,contact_id,note,status,activity_at,date_created' });
+    const changes = await listAll(client, '/api/v1/activity/status_change/opportunity/', { ...recent, _fields: 'id,opportunity_id,new_status_id,new_status_type,activity_at,date_created' });
+    const notes = await listAll(client, '/api/v1/activity/note/', { ...recent, _fields: 'id,lead_id,contact_id,note,date_created,activity_at' });
+    const calls = await listAll(client, '/api/v1/activity/call/', { ...recent, _fields: 'id,lead_id,contact_id,note,status,activity_at,date_created' });
     // Email metadata only: never the body.
-    const emails = await listAll(client, '/api/v1/activity/email/', { _fields: 'id,lead_id,contact_id,direction,status,date_sent,activity_at,date_created' });
-    const tasks = await listAll(client, '/api/v1/task/', { _type: 'lead' });
+    const emails = await listAll(client, '/api/v1/activity/email/', { ...recent, _fields: 'id,lead_id,contact_id,direction,status,date_sent,activity_at,date_created' });
+    const tasks = await listAll(client, '/api/v1/task/', { ...recent, _type: 'lead' });
 
     const leadDeal = dealForLead(opps);
     const reasons = reasonFields(fields);

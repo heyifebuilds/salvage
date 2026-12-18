@@ -61,7 +61,7 @@ export const connector = {
 
   createClient({ token, fetch, sleep }) {
     if (!token || typeof token !== 'string') throw new CrmError('bad_token', 'No HubSpot access token');
-    return createHttpClient({ crm: 'hubspot', base: BASE, routes: ROUTES, headers: { authorization: `Bearer ${token}` }, fetch, sleep });
+    return createHttpClient({ crm: 'hubspot', base: BASE, routes: ROUTES, headers: { authorization: `Bearer ${token}` }, fetch, sleep, gapMs: 110 });
   },
 
   async readAll(client, ids, { now }) {

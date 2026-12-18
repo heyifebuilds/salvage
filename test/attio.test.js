@@ -166,7 +166,7 @@ test('client: bearer token, paging followed with limit and offset', async () => 
   assert.equal(r.notes.length, 3);
   assert.equal(r.activities.length, 5);
   const dealCalls = ff.calls.filter((c) => c.url.pathname === '/v2/objects/deals/records/query');
-  assert.deepEqual(dealCalls.map((c) => c.body), [{ limit: 4, offset: 0 }, { limit: 4, offset: 4 }]);
+  assert.deepEqual(dealCalls.map((c) => c.body), [{ limit: 4, offset: 0 }, { limit: 4, offset: 4 }].map((b) => ({ ...b, sorts: [{ attribute: 'created_at', direction: 'asc' }] })), 'oldest first, so offset pages are stable');
   assert.equal(ff.calls.filter((c) => c.url.pathname === '/v2/objects/people/records/query').length, 2);
   assert.deepEqual(ff.calls.filter((c) => c.url.pathname === '/v2/notes').map((c) => c.url.searchParams.get('offset')), ['0', '2']);
   assert.ok(ff.calls.every((c) => c.headers.authorization === 'Bearer test-token'));

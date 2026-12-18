@@ -138,7 +138,9 @@ export function mapDeal(d, c) {
   const status = dealStatus(p, stage);
   const key = stagePropKey(stageId);
   const enteredStage = iso(p.hs_v2_date_entered_current_stage) ?? iso(p[`hs_v2_date_entered_${key}`]) ?? iso(p[`hs_date_entered_${key}`]);
-  const closed = iso(p.closedate) ?? enteredStage;
+  // The time it entered its closed stage first: closedate is only the close time when HubSpot's
+  // close date automation is on, and can be the expected (even future) date when it's off.
+  const closed = enteredStage ?? iso(p.closedate);
   const amount = text(p.amount);
   const value = amount != null && Number.isFinite(Number(amount)) ? Number(amount) : null;
   const cur = text(p.deal_currency_code)?.toUpperCase() ?? c.currency ?? null;

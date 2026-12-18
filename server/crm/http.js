@@ -67,8 +67,10 @@ export function createHttpClient(o) {
       log('crm.call', { crm: o.crm, method, route: route.path.source.slice(1, 48), status: res.status, ms: Date.now() - started });
       if (res.status === 429) {
         if (attempt >= maxRetries) throw new CrmError('rate_limited', `${o.crm} kept saying slow down`, { status: 429 });
-        const after = Number(res.headers.get('retry-after'));
-        await sleep(Number.isFinite(after) && after > 0 ? Math.min(after, 60) * 1000 : 1000 * (attempt + 1));
+        // Retry-After is seconds (HubSpot, Close) or an HTTP date (Attio).
+        const ra = res.headers.get('retry-after');
+        const secs = ra == null ? NaN : /^\d+(\.\d+)?$/.test(ra.trim()) ? Number(ra) : (Date.parse(ra) - Date.now()) / 1000;
+        await sleep(Number.isFinite(secs) && secs > 0 ? Math.min(secs, 60) * 1000 : 2000 * (attempt + 1));
         continue;
       }
       if (res.status === 401) throw new CrmError('bad_token', `${o.crm} did not accept the key`, { status: 401 });
