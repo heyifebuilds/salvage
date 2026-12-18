@@ -1,10 +1,10 @@
 # Salvage by heyife
 
-Salvage finds money in your lost and quiet deals and shows it in your currency, the one your CRM uses. It reads Pipedrive, HubSpot, Attio or Close. It runs on your own computer, inside Claude. Nothing leaves it: Salvage sends heyife nothing, not even a summary.
+Salvage shows what your stalled and lost deals are worth, in your currency, the one your CRM uses. Try it in two minutes with the CRM you already connected in Claude, or give it a key of your own for the full picture. It reads Pipedrive, HubSpot, Attio, Close or any CRM you have connected in Claude. It runs on your own computer, inside Claude. Nothing is sent to heyife, not even a summary.
 
 Free and open source under Apache-2.0.
 
-![The Salvage report on the demo company: £154,500 idle across 42 leaks, led by 7 deals lost for SSO, which has since shipped.](https://raw.githubusercontent.com/heyifebuilds/salvage/main/docs/images/demo-report.png)
+![The Salvage report on the demo company: £154,500 stalled across 42 leaks, led by 7 deals lost for SSO, which has since shipped.](https://raw.githubusercontent.com/heyifebuilds/salvage/main/docs/images/demo-report.png)
 
 *The demo report. Northwind Ledger is a made-up company that ships with Salvage, so you can try it with no key.*
 
@@ -17,9 +17,19 @@ Free and open source under Apache-2.0.
 
 Every amount comes from plain rules in the code, with the deals behind each number one click away. Claude explains the deals. It does not do the counting.
 
-The report opens with your number and three lines that name the deals behind it. A tie-out check runs on every scan: every total must add up and every finding must tie to records in your CRM, or the report says so. Lost deals with a blank lost reason are counted as "could not check", not guessed at. Beside the total is a smaller figure, labelled as an assumption: we assume 10% of idle and 60% of leaking value is recoverable, and the raw total is shown next to it.
+The report opens with your number and three lines that name the deals behind it. A tie-out check runs on every scan: every total must add up and every finding must tie to records in your CRM, or the report says so. Lost deals with a blank lost reason are counted as "could not check", not guessed at. Beside the total is a smaller figure, labelled as an assumption: we assume 10% of stalled and 60% of leaking value is recoverable, and the raw total is shown next to it.
 
 If you mark a finding "Not right?", it stays out of the total in later scans too.
+
+## Quick mode or full mode
+
+**Quick mode: no key, no setup.** If you already connected your CRM in Claude (HubSpot, Pipedrive, Attio, Close or another), ask Claude to "run a Salvage quick scan". Claude reads your deals through that connection and hands them to Salvage. Salvage runs the same rules as full mode and does all the counting. It reads nothing itself, sends nothing and saves nothing. The answer says what it couldn't see, such as deals with no stage date.
+
+**Full mode: the exact picture.** Give Salvage a key for your CRM, read only where your CRM offers it (a Pipedrive token can't be limited). It reads every deal and its whole history, so the numbers are exact. Salvage only reads; it never writes to your CRM. Scans are saved, so the next one shows which deals moved off the list. You also get the dashboard.
+
+Start with quick mode. Move to full mode when you want exact numbers, a big pipeline read in seconds, or a key that can only read.
+
+**Your own rules.** Every team defines stalled a little differently. Tell Claude yours: "for us a deal is stalled after 21 days", "anything lost to Bad timing is worth a look after 6 months". Quick mode takes them straight away; full mode asks in Quick setup. Values are checked against fixed limits (stalled after 3 to 90 days, for example), and every answer says which rules it used.
 
 ## Which CRMs
 
@@ -44,13 +54,14 @@ claude mcp add salvage -- npx -y @heyife/salvage@0.1.5
 
 That runs the demo, with no token. To scan your own CRM, set its key (see [Which CRMs](#which-crms)) in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.
 
-Then ask Claude: "Show me the Salvage demo" or "Run my Salvage scan".
+Then ask Claude: "Show me the Salvage demo", "Run a Salvage quick scan" (with your CRM already connected in Claude) or "Run my Salvage scan" (with a key).
 
 ## What Claude can do with it
 
 | Tool | What it does |
 | --- | --- |
-| `run_scan` | Reads your CRM into the local database and runs the rules |
+| `quick_scan` | Quick mode: scans the deals Claude read through the CRM you already connected, with the same rules. Reads, sends and saves nothing |
+| `run_scan` | Full mode: reads your CRM into the local database with your key and runs the rules |
 | `get_scan_summary` | The headline amount, the count for each rule, the three lines that name your deals, the assumption beside the total, the tie-out check, and a Get help link (a plain link to heyife's contact page: nothing is sent) |
 | `list_leaks` | The deals behind each number, up to 50, each with a link to the deal in your CRM. Filter by rule, bucket or rep, with totals per rep |
 | `get_deal_context` | One deal and the records behind its finding |

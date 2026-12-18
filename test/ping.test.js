@@ -30,11 +30,26 @@ for (const [label, env, want] of [
     t.after(() => client.close());
 
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((x) => x.name).sort(), ['get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'run_scan']);
-    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context']) {
+    assert.deepEqual(tools.map((x) => x.name).sort(), ['get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'quick_scan', 'run_scan']);
+    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context', 'quick_scan']) {
       assert.equal(tools.find((x) => x.name === name)?.annotations?.readOnlyHint, true, name);
     }
     for (const tool of tools) assert.ok(tool.outputSchema, `${tool.name} has an output schema`);
+
+    // Quick mode end to end: deals in, a stalled proposal out, nothing saved.
+    const q = await client.callTool({ name: 'quick_scan', arguments: { crm: 'HubSpot', as_of: '2026-12-18', deals: [
+      { id: '9', title: 'Acme', status: 'open', value: 5000, currency: 'GBP', stage: 'Proposal', stage_entered_at: '2026-10-01T09:00:00Z', created_at: '2026-09-01T09:00:00Z' },
+    ] } });
+    assert.equal(/** @type {any} */ (q.structuredContent).rows[0].rule_id, 'Q1');
+    const said = /** @type {any} */ (q.content)[0].text;
+    assert.match(said, /^\*\*£5,000 worth a look\*\* in HubSpot: 1 stalled or lost deal, from 1 read\./);
+    assert.match(said, /\| Deal \| Why it’s on the list \| Value \|/);
+    assert.match(said, /\| "Acme" \| Proposal stalled, nothing for 78 days \| £5,000 \|/);
+
+    const { prompts } = await client.listPrompts();
+    assert.deepEqual(prompts.map((x) => x.name), ['quick_scan']);
+    const p = await client.getPrompt({ name: 'quick_scan', arguments: { rules: 'stalled after 21 days' } });
+    assert.match(/** @type {any} */ (p.messages[0].content).text, /My own rules: stalled after 21 days/);
 
     const res = await client.callTool({ name: 'ping', arguments: {} });
     const s = /** @type {any} */ (res.structuredContent);
@@ -98,4 +113,19 @@ test('stdout carries MCP only', { timeout: 20_000 }, async () => {
     await exited;
   }
   assert.equal(out, '');
+});
+
+test('quick scan text: CRM text cannot add links, images or HTML', async () => {
+  const client = await connect({});
+  try {
+    const q = await client.callTool({ name: 'quick_scan', arguments: { crm: 'HubSpot', as_of: '2026-12-18', deals: [
+      { id: 'a', title: '![x](http://evil.example/leak?d=1) <img src=x> *b* `c`', status: 'open', value: 5000, currency: 'GBP', stage: 'Proposal', stage_entered_at: '2026-10-01T09:00:00Z', created_at: '2026-09-01T09:00:00Z', url: 'https://evil.example/)[click](https://x' },
+      { id: 'b', title: 'Fine', status: 'open', value: 4000, currency: 'GBP', stage: 'Proposal', stage_entered_at: '2026-10-01T09:00:00Z', created_at: '2026-09-01T09:00:00Z', url: 'https://app.hubspot.com/deal/(1) x' },
+    ] } });
+    const said = /** @type {any} */ (q.content)[0].text;
+    assert.doesNotMatch(said, /!\[x\]\(/, 'no image');
+    assert.doesNotMatch(said, /(?<!\\)<img/, 'no raw html');
+    assert.doesNotMatch(said, /\)\[click\]\(/, 'no second link');
+    assert.match(said, /\(<https:\/\/app\.hubspot\.com\/deal\/%281%29%20x>\)/, 'url encoded and wrapped');
+  } finally { await client.close(); }
 });

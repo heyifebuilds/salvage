@@ -33,8 +33,8 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Tag | Free |
 | Title | Salvage |
-| Line | Your own deal history is your first signal. See which lost and quiet deals to reopen, in your currency. |
-| Bullet 1 | Lost and quiet deals worth reopening |
+| Line | Your own deal history is your first signal. See which stalled and lost deals to reopen, in your currency. |
+| Bullet 1 | Stalled and lost deals worth reopening |
 | Bullet 2 | Matches why you lost to what you've shipped since |
 | Bullet 3 | Runs on your machine, never writes without your yes |
 | Note | Pipedrive now. HubSpot, Attio and Close in testing |
@@ -54,7 +54,7 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Label | SALVAGE · FREE |
 | Headline | Your own deal history is your first signal. |
-| Lede | Salvage reads your Pipedrive, HubSpot, Attio or Close and shows, in your currency, which lost and quiet deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
+| Lede | Salvage reads your Pipedrive, HubSpot, Attio or Close and shows, in your currency, which stalled and lost deals are worth reopening this week. It runs on your machine. Nothing is sent to heyife. |
 | Primary button | See a demo report |
 | Under it | No install, no email. |
 
@@ -66,7 +66,7 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Label | DEMO SCAN · NORTHWIND LEDGER, A MADE-UP COMPANY |
 | Number | £[demo headline] |
-| Under it | <!-- m1 -->is idle in their CRM.<!-- /m1 --><!-- v2 -->is idle or leaking in their CRM.<!-- /v2 --> |
+| Under it | <!-- m1 -->is stalled in their CRM.<!-- /m1 --><!-- v2 -->is stalled or leaking in their CRM.<!-- /v2 --> |
 | Line 1 | 7 deals were lost for SSO. You shipped SSO in June. £64,000. |
 | Line 2 | 9 proposals have had no reply for 14+ days. £41,000. |
 | Line 3 | [third line from the shipped demo scan] |
@@ -92,7 +92,7 @@ Section heading, proposed change from the current "free for your agents":
 
 | Tag | Title | Copy |
 | --- | --- | --- |
-| Q1 | Quiet proposals | Proposals with no reply logged for 14 days or more. |
+| Q1 | Stalled proposals | Proposals with no reply logged for 14 days or more. |
 | L2 | Lost, now fixed | Deals lost for a feature you've shipped since. |
 | L1 | Lost on timing or budget | Deals lost 3 to 12 months ago because the timing or the budget was wrong. |
 | L3 | "Come back later" | Deals where someone said "try us in March", and March has been and gone. |
@@ -241,7 +241,7 @@ Last updated [date].
 *For anyone editing this copy.*
 
 - The product is **Salvage**, or **Salvage by heyife** where the brand needs saying.
-- "Lost and quiet deals", "idle", "leaking", "in your currency": the words the app uses.
+- "Stalled and lost deals", "stalled", "leaking", "in your currency": the words the app uses. Never "idle" in user-facing text.
 - Say "follow-up task", never "note" or "message", for what Salvage adds to Pipedrive.
 - No em dashes. British spelling. £ before the number.
 - Numbers never appear in this copy unless they come from the Spec or the shipped demo scan.

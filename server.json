@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.heyifebuilds/salvage",
   "title": "Salvage",
-  "description": "Finds money in lost and quiet CRM deals, in your currency. Runs on your machine; sends nothing.",
+  "description": "Shows what your stalled and lost CRM deals are worth. Runs on your machine. Sends heyife nothing.",
   "repository": {
     "url": "https://github.com/heyifebuilds/salvage",
     "source": "github"

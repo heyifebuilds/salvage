@@ -320,14 +320,14 @@ svg{display:block;overflow:visible}
       <div class="c big"><span class="lab">The big £ number · Reveal</span>
         <span class="ml">First scan · 14 Dec 2026</span>
         <div class="bn" aria-label="£212,400">£212,400</div>
-        <p class="bs">is idle or leaking in your CRM.</p>
+        <p class="bs">is stalled or leaking in your CRM.</p>
         <div class="split" aria-hidden="true"><i class="leakfill cutL" style="width:18.3%"></i><i class="idlefill cutR" style="flex:1"></i></div>
         <div class="legend">
           <span><svg class="mk" viewBox="0 0 100 100" data-mark="leak"></svg><span class="num">£38,900</span> <em>leaking now</em></span>
-          <span><svg class="mk" viewBox="0 0 100 100" data-mark="idle"></svg><span class="num">£173,500</span> <em>idle</em></span>
+          <span><svg class="mk" viewBox="0 0 100 100" data-mark="idle"></svg><span class="num">£173,500</span> <em>stalled</em></span>
           <span><em>from</em> <span class="num">61</span> <em>leaks</em></span>
         </div>
-        <div class="real"><span>If you win back a normal share: <b class="num">about £41k</b></span><span class="ml">10% idle · 60% leaking</span></div>
+        <div class="real"><span>If you win back a normal share: <b class="num">about £41k</b></span><span class="ml">10% stalled · 60% leaking</span></div>
       </div>
       <div class="side">
         <div class="c"><span class="lab">Beside it, not in it</span>
@@ -335,7 +335,7 @@ svg{display:block;overflow:visible}
           <div class="mini-n"><svg class="mk" viewBox="0 0 100 100" data-mark="flag"></svg><span class="num">9</span><small>flagged for a human look</small></div>
         </div>
         <div class="c"><span class="lab">Compact · Leak list header</span>
-          <div class="compact"><div><div class="num">£212,400</div><div class="ml">idle + leaking · about £41k realistic</div></div></div>
+          <div class="compact"><div><div class="num">£212,400</div><div class="ml">stalled + leaking · about £41k realistic</div></div></div>
           <div class="split" style="height:8px;margin:0" aria-hidden="true"><i class="leakfill cutL" style="width:18.3%"></i><i class="idlefill cutR" style="flex:1"></i></div>
         </div>
         <div class="c"><span class="lab">Rules</span>
@@ -352,7 +352,7 @@ svg{display:block;overflow:visible}
     <div class="g marks">
       <div class="c"><span class="lab">Bucket</span><div class="show">
         <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="leak"></svg>Leaking<span class="ml">B1 B3</span></div>
-        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="idle"></svg>Idle<span class="ml">L Q C F</span></div>
+        <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="idle"></svg>Stalled<span class="ml">L Q C F</span></div>
         <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="untracked"></svg>Untracked<span class="ml">B2</span></div>
         <div class="mrow"><svg class="mk lg" viewBox="0 0 100 100" data-mark="flag"></svg>Flagged<span class="ml">look</span></div>
       </div><b class="t">Offcut by fill</b></div>
@@ -365,7 +365,7 @@ svg{display:block;overflow:visible}
         <div class="btns"><span class="rc">Q1</span><span class="rc">L1</span><span class="rc">L2</span><span class="rc">L3</span><span class="rc">C1</span><span class="rc">B1</span><span class="rc">B2</span><span class="rc">B3</span><span class="rc">F1</span></div>
       </div><b class="t">Mono ID in a hairline box</b></div>
       <div class="c"><span class="lab">Chips</span><div class="show">
-        <div class="btns"><span class="chip solid"><svg viewBox="0 0 100 100" data-mark="leak"></svg>Leaking</span><span class="chip"><svg viewBox="0 0 100 100" data-mark="idle"></svg>Idle</span><span class="chip dash">Demo</span><span class="chip dim">Too few to judge</span></div>
+        <div class="btns"><span class="chip solid"><svg viewBox="0 0 100 100" data-mark="leak"></svg>Leaking</span><span class="chip"><svg viewBox="0 0 100 100" data-mark="idle"></svg>Stalled</span><span class="chip dash">Demo</span><span class="chip dim">Too few to judge</span></div>
       </div><b class="t">Filled is loud, dashed is not real</b></div>
     </div>
   </section>
@@ -466,7 +466,7 @@ svg{display:block;overflow:visible}
   <!-- 6. BARS -->
   <section>
     <h2>Leak type bars</h2>
-    <p class="sub">Leaking in solid steel, idle in hatched stock.</p>
+    <p class="sub">Leaking in solid steel, stalled in hatched stock.</p>
     <div class="g barsg">
       <div class="c" style="padding-top:52px"><span class="lab">By rule · £ and count</span><div class="bars" id="bars"></div></div>
       <div class="beside">
@@ -536,7 +536,7 @@ svg{display:block;overflow:visible}
         <div class="bars" id="thin"></div>
         <p style="margin:0;font-size:14px">No £ and no bar, just a dashed hairline and the count, so a reader can see why.</p></div>
       <div class="c" style="min-height:0"><span class="lab">Email fallback · under the headline</span>
-        <div class="fbline"><svg viewBox="0 0 100 100" data-mark="flag"></svg>Quiet proposals are based on logged activity only. <button class="txt" type="button" id="why" aria-expanded="false">Why?</button></div>
+        <div class="fbline"><svg viewBox="0 0 100 100" data-mark="flag"></svg>Stalled proposals are based on logged activity only. <button class="txt" type="button" id="why" aria-expanded="false">Why?</button></div>
         <p id="whyA" style="margin:0;font-size:14px;color:var(--head)" hidden>Pipedrive keeps each rep's email private unless they share it, so this app can't see replies.</p>
         <p style="margin:0;font-size:14px">The Spec's amber line, as a silver-edged line with the split offcut. No pop-up. Each Q1 row also says "no reply logged in Pipedrive".</p></div>
     </div>
@@ -618,7 +618,7 @@ const list=document.getElementById('list');
 list.addEventListener('click',e=>{const r=e.target.closest('.row');if(!r||r.classList.contains('off'))return;list.querySelectorAll('.row.on').forEach(x=>x.classList.remove('on'));r.classList.add('on')});
 
 /* bars */
-const B=[['L2','Lost, now shipped','idle',86500,10],['Q1','Quiet proposals','idle',41000,9],['B1','Won, never paid','leak',26600,4],['L1','Lost on timing or budget','idle',15000,15],['B3','Failed payments','leak',12300,5],['L3','Come back later','idle',12000,8],['C1','Ex-customers','idle',12000,4],['F1','Slow first touch','idle',7000,6]];
+const B=[['L2','Lost, now shipped','idle',86500,10],['Q1','Stalled proposals','idle',41000,9],['B1','Won, never paid','leak',26600,4],['L1','Lost on timing or budget','idle',15000,15],['B3','Failed payments','leak',12300,5],['L3','Come back later','idle',12000,8],['C1','Ex-customers','idle',12000,4],['F1','Slow first touch','idle',7000,6]];
 const max=B[0][3],gbp=n=>'£'+n.toLocaleString('en-GB');
 const bar=(id,lab,k,v,n)=>`<div class="br"><span class="rc">${id}</span><span class="lb">${lab}</span><span class="tk"><i class="${k==='leak'?'leakfill':'idlefill'}" style="width:${(v/max*100).toFixed(1)}%"></i></span><span class="v">${gbp(v)}</span><span class="n">${n}</span></div>`;
 document.getElementById('bars').innerHTML=B.map(b=>bar(...b)).join('');

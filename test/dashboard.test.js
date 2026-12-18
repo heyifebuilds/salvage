@@ -48,8 +48,8 @@ test('demo first: no key, the demo reveal shows the golden £ with the demo bann
   await s.post('/api/view', { view: 'demo' });
   const r = await s.get('/api/reveal');
   assert.equal(r.demo, true);
-  assert.equal(r.headline, '£154,500 is idle or leaking in your CRM.');
-  assert.equal(r.under, '£0 leaking now · £154,500 idle · from 42 leaks');
+  assert.equal(r.headline, '£154,500 is stalled or leaking in your CRM.');
+  assert.equal(r.under, '£0 leaking now · £154,500 stalled · from 42 leaks');
   assert.deepEqual(r.lines.map((/** @type {any} */ l) => [l.rule_id, l.money]), [['L2', '£64,000'], ['Q1', '£41,000'], ['L1', '£15,000']]);
   assert.match(r.lines[0].text, /^7 deals were lost for SSO\. You shipped SSO in [A-Z][a-z]+\.$/);
   assert.equal(r.lines[2].text, '15 deals were lost to timing or budget 3 to 12 months ago.');
@@ -134,7 +134,7 @@ test('thin and empty: small and zero scans say so and end on what to connect', a
   const small = await tinyScan([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
   const r = /** @type {any} */ (revealModel(small.db, small.id));
   assert.equal(r.kind, 'small');
-  assert.equal(r.headline, '£5,000 found. Your CRM is in decent shape.');
+  assert.equal(r.headline, '£5,000 stalled or leaking. Your CRM is in decent shape.');
   assert.equal(r.small_lead, "Small numbers can be noise. Here's what we couldn't check yet:");
   assert.ok(r.coverage.length >= 1, 'ends on the next thing to connect');
 
@@ -152,7 +152,7 @@ test('partial pipeline: 2 of 6 sellers shows in the headline and the prompts; £
   const deals = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, value: 5000, owner_id: (i % 2) + 1, ...lost }));
   const { db, id } = await tinyScan(deals, { users });
   const r = /** @type {any} */ (revealModel(db, id));
-  assert.equal(r.headline, '£60,000 is idle or leaking in your CRM. (2 of 6 sellers)');
+  assert.equal(r.headline, '£60,000 is stalled or leaking in your CRM. (2 of 6 sellers)');
   assert.ok(r.coverage.some((/** @type {any} */ c) => c.text === "Seeing deals from 2 of 6 reps. Use an admin's token to scan the whole team."));
 });
 

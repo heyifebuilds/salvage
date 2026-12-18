@@ -16,8 +16,8 @@ The mock-ups load Google Fonts from a CDN. The real dashboard must not (CSP `def
 | --- | --- | --- |
 | Welcome | M1 | Two plates: try the demo (peek £212,400 with split bar) / scan yours (Pipedrive key steps, "Stuck?" details). Optional Stripe and changelog row. "Runs on your machine. Nothing leaves it." |
 | Quick setup | M1 | Backfill progress (records, token meter of 20 offcuts), 1 Stages toggles, 2 Lost reasons selects, 3 Who sells, 4 Labels, 5 What you've shipped (up to 10). "Approve and scan" saves version 1 |
-| Reveal | M1 | Label, chrome headline number (IBM Plex Mono, chrome gradient), "is idle or leaking in your CRM.", split bar (leaking solid / idle hatched), legend, realistic line, untracked, 3 proof lines with rule tag, CTA, What's holding this back (3 cause plates), close, footer. M1 button: "See the 10 to reopen this week" |
-| Leak list + Deal detail | M1 | Header £, filters (All, Leaking, Idle, by rule, rep), rows grouped by bucket: mark, deal, org · rep · age, £, confidence bars, rule tag, reason, "Open in Pipedrive" + one state slot (Send as task / In queue / Check first / progress). Detail: why, evidence quote, timeline, task preview, draft, Not right? |
+| Reveal | M1 | Label, chrome headline number (IBM Plex Mono, chrome gradient), "is stalled or leaking in your CRM.", split bar (leaking solid / stalled hatched), legend, realistic line, untracked, 3 proof lines with rule tag, CTA, What's holding this back (3 cause plates), close, footer. M1 button: "See the 10 to reopen this week" |
+| Leak list + Deal detail | M1 | Header £, filters (All, Leaking, Stalled, by rule, rep), rows grouped by bucket: mark, deal, org · rep · age, £, confidence bars, rule tag, reason, "Open in Pipedrive" + one state slot (Send as task / In queue / Check first / progress). Detail: why, evidence quote, timeline, task preview, draft, Not right? |
 | Get help | M1 | Heading, one line that Salvage sends nothing, "Talk to Michael" button to the heyife.io form, "Your scan stays on this machine." Replaced the Share screen on 14 Dec (see Spec, Get help). The mock-up shows it |
 | Approval queue | v2 | "N waiting. Nothing goes to Pipedrive until you say yes." Rep batches, flagged item, Check before it counts, How we count (settings diff), Done this week with Undo, toast |
 | Weekly diff | v2 | Headline change, what came back, in hand with reps, new this week, sharpen prompt. Marks must follow the Build brief "Weekly diff marks" table (the mock uses the solid offcut for "wrote back", which that table forbids) |
@@ -44,7 +44,7 @@ Pipedrive · Stripe ·
 Demo company. Made-up data.
 Northwind Ledger
 Now try yours
-See which lost and quiet deals to reopen, in your currency.
+See which stalled and lost deals to reopen, in your currency.
 Try the demo · 2 minutes
 Northwind Ledger · made up
 £212,400
@@ -142,11 +142,11 @@ Approve and scan
 Saves version 1.
 First scan · 14 Dec 2026
 £212,400
-is idle or leaking in your CRM.
+is stalled or leaking in your CRM.
 £38,900
 leaking now
 £173,500
-idle
+stalled
 from
 61
 leaks
@@ -182,7 +182,7 @@ Counted by code from your Pipedrive and Stripe. Nothing was sent to heyife.
 61 leaks · about £41k realistic
 All
 Leaking
-Idle
+Stalled
 L2
 Lost for SSO
 Q1
@@ -205,14 +205,14 @@ Preview
 Revenue Leak Scan: £212k
 Scan 14 Dec 2026 · app 2.0.0 · Sift check passed
 Pipedrive · 4 of 4 sellers seen · Stripe connected
-£212,400 idle or leaking
+£212,400 stalled or leaking
 Leaking  £38,900
-Idle     £173,500
+Stalled  £173,500
 Untracked £10,800 (not in the total)
 Flagged  9, not counted yet
 By rule
 L2 Lost, now shipped   10   £86,500
-Q1 Quiet proposals      9   £41,000
+Q1 Stalled proposals      9   £41,000
 B1 Won, never paid      4   £26,600
 L1 Timing or budget   15   £15,000
 B3 Failed payments      5   £12,300
@@ -292,16 +292,16 @@ Sam
 4 tasks · £18,400
 due Wed to Thu
 Acme renewal
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £6,000
 Pilot to paid · Tamsin
 They said come back September
 £1,500
 Seat top-up · Wren
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £5,400
 Audit pack · Lindqvist
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £5,500
 Tell Sam before you add these. Nothing is emailed.
 Add Sam's 4
@@ -330,7 +330,7 @@ SSO rollout · Brandt
 SSO shipped: back to Brandt
 £9,000
 Renewal · Pell
-Follow up: proposal quiet 16 days
+Follow up: proposal stalled 16 days
 £4,000
 Add Leo's 2
 Review one by one

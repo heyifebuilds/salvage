@@ -1,4 +1,4 @@
-// Q1 · Quiet proposal (M1). An open deal in a proposal stage for quiet_days+ with no reply,
+// Q1 · Stalled proposal (M1). An open deal in a proposal stage for quiet_days+ with no reply,
 // note or done activity since it got there. The rep's own email marks it Chased; it doesn't stop it.
 
 import { daysBetween } from '../util/dates.js';
