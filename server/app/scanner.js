@@ -58,7 +58,7 @@ export function scanAndSave(db, o = {}) {
   const listed = new Set(scan.items.map((it) => it.entity_key));
   const id = saveScan(db, scan, now, {
     demo: Boolean(o.demo),
-    sources: o.sources ?? ['pipedrive'],
+    sources: o.sources ?? [crmKind(db)],
     visibility: visibility(db, settings.sellers),
     lost_total: lost.length,
     lost_blank: lost.filter(blank).length,

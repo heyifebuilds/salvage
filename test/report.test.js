@@ -257,16 +257,11 @@ test('release metadata in step: package, manifest, server.json, the server and t
 
 // ---------- audit round 1 ----------
 
-test('a record dismissed as bad data stays out when another rule tops it next time', async () => {
+test('dismissal keys: record-level answers apply to any rule, "handled outside the CRM" stays with its rule', async () => {
   const s = await small([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
   const f = leakRows(s.db, s.id, {}).rows.find((r) => r.deal_id === 1);
   dismissFinding(s.db, /** @type {any} */ (f).finding_id, 'not_real');
-  // Next scan the same deal is found by another rule (simulated: L3 tops it).
-  s.db.run("UPDATE findings SET rule_id = 'L3' WHERE entity_key = 'deal:1'");
-  const next = s.scan('2026-12-21');
-  s.db.run("UPDATE findings SET rule_id = 'L3', dismissed_reason = NULL WHERE scan_id = ? AND entity_key = 'deal:1'", [next]);
-  const again = s.scan('2026-12-22');
-  void again;
+  // (The next scan under another rule is in the saveScan test below.)
   assert.equal(String(s.db.all("SELECT rule_id FROM dismissals WHERE entity_key = 'deal:1'")[0].rule_id), '*');
   // "Handled outside the CRM" stays with its rule.
   const g = leakRows(s.db, s.id, {}).rows.find((r) => r.deal_id === 2);
@@ -328,7 +323,7 @@ test('one CRM per data folder: a folder with Pipedrive data refuses a HubSpot re
   await app.close();
 });
 
-test('since last scan leaves dismissals out; could-not-check leaves out deals a rule found', async () => {
+test('since last scan leaves dismissals out; win_back_rates are checked', async () => {
   const s = await small([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
   const second = s.scan('2026-12-21');
   const f = leakRows(s.db, second, {}).rows.find((r) => r.deal_id === 1);
@@ -434,4 +429,48 @@ test('tools: an unknown scan id says so; rows at 0 say why they are listed', asy
 test('HubSpot key wording agrees everywhere: a Service Key or an existing private app token', () => {
   for (const f of ['README.md', 'manifest.json', 'server.json', 'dashboard/static/app.js']) assert.match(read(f), /Service Key/, f);
   assert.doesNotMatch(read('docs/site/scan-page.md'), /More CRMs later/);
+});
+
+// ---------- audit round 4 ----------
+
+test('could not check leaves out a blank-reason lost deal that L3 found from its notes', async () => {
+  const s = await small([
+    { id: 1, status: 'lost', lost_reason: null, lost_time: '2026-05-01T10:00:00Z' },
+    { id: 2, status: 'lost', lost_reason: null, lost_time: '2026-05-01T10:00:00Z' },
+  ]);
+  upsert(s.db, { notes: [{ id: 1, deal_id: 1, person_id: null, org_id: null, content: 'Good call. They asked us to come back in October.', add_time: '2026-05-20T10:00:00Z' }] });
+  const next = s.scan('2026-12-21');
+  assert.deepEqual(leakRows(s.db, next, {}).rows.map((r) => [r.deal_id, r.rule_id]), [[1, 'L3']]);
+  assert.equal(/** @type {any} */ (scanSummary(s.db, next)).could_not_check.blank_lost_reason, 1, 'only deal 2');
+});
+
+test('no Pipedrive write on a folder that holds another CRM\'s data, even with writes on', async () => {
+  const app = await createApp({ dataDir: null, pipedriveToken: 't', writes: true, fetch: /** @type {any} */ (async () => { throw new Error('no network'); }) });
+  app.setView('real');
+  assert.equal(app.writesEnabled, true, 'an empty folder may write');
+  app.real.run("INSERT INTO meta (key, value) VALUES ('crm', 'hubspot')");
+  assert.equal(app.writesEnabled, false);
+  assert.equal(app.writeClient(), null);
+  await app.close();
+});
+
+test('migration keeps a record-level dismissal even when a later rule-level one is on the same rule', async () => {
+  const s = await small([{ id: 1, value: 3000, ...lost }]);
+  const second = s.scan('2026-12-21');
+  s.db.run("UPDATE findings SET dismissed_reason = 'bad_data' WHERE scan_id = ? AND entity_key = 'deal:1'", [s.id]);
+  s.db.run("UPDATE findings SET dismissed_reason = 'outside_crm' WHERE scan_id = ? AND entity_key = 'deal:1'", [second]);
+  s.db.run('DELETE FROM dismissals');
+  migrate(s.db);
+  migrate(s.db);
+  assert.deepEqual(s.db.all("SELECT rule_id, reason FROM dismissals WHERE entity_key = 'deal:1' ORDER BY rule_id").map((r) => [r.rule_id, r.reason]), [['*', 'bad_data'], ['L1', 'outside_crm']]);
+});
+
+test('a scan records the CRM it read as its source; HubSpot closed at probability 1 is won', async () => {
+  const s = await small([{ id: 1, value: 3000, ...lost }]);
+  s.db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('crm', 'close')");
+  const next = s.scan('2026-12-21');
+  assert.deepEqual(/** @type {any} */ (scanSummary(s.db, next)).sources, ['close']);
+  const { dealStatus } = await import('../server/hubspot/map.js');
+  assert.equal(dealStatus({ hs_is_closed: 'true' }, /** @type {any} */ ({ closed: false, probability: 1 })), 'won');
+  assert.equal(dealStatus({ hs_is_closed: 'true' }, /** @type {any} */ ({ closed: false, probability: 0 })), 'lost');
 });

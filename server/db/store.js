@@ -28,6 +28,11 @@ export function migrate(db) {
   db.exec(`INSERT OR IGNORE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at)
     SELECT entity_key, CASE WHEN dismissed_reason IN ('bad_data', 'not_real') THEN '*' ELSE rule_id END, dismissed_reason, id, scan_id, NULL FROM findings
     WHERE dismissed_reason IS NOT NULL AND id = (SELECT max(f2.id) FROM findings f2 WHERE f2.entity_key = findings.entity_key AND f2.rule_id = findings.rule_id AND f2.dismissed_reason IS NOT NULL)`);
+  // And the newest record-level answer per record, whatever rule it was under, so a later
+  // rule-level answer on the same rule doesn't hide it.
+  db.exec(`INSERT OR IGNORE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at)
+    SELECT entity_key, '*', dismissed_reason, id, scan_id, NULL FROM findings
+    WHERE dismissed_reason IN ('bad_data', 'not_real') AND id = (SELECT max(f2.id) FROM findings f2 WHERE f2.entity_key = findings.entity_key AND f2.dismissed_reason IN ('bad_data', 'not_real'))`);
 }
 
 const j = (/** @type {unknown} */ v) => JSON.stringify(v ?? []);

@@ -265,8 +265,8 @@ async function leaks(q) {
         conf(r.confidence),
         h('div', { class: 'r' }, h('span', { class: 'rc' }, r.rule_id), h('span', {}, r.listed ?? r.reason),
           h('span', { class: 'act' }, r.crm_url
-            ? h('a', { class: 'out', href: r.crm_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, `Open in ${state.demo ? 'Pipedrive' : state.crm} ↗`)
-            : h('span', { class: 'out', title: state.demo ? 'The demo company is not in Pipedrive' : 'No link for this deal' }, `Open in ${state.demo ? 'Pipedrive' : state.crm}`))));
+            ? h('a', { class: 'out', href: r.crm_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, `Open in ${s.crm} ↗`)
+            : h('span', { class: 'out', title: state.demo ? 'The demo company is not in Pipedrive' : 'No link for this deal' }, `Open in ${s.crm}`))));
       const open = async () => {
         onRow?.classList.remove('on');
         row.classList.add('on');

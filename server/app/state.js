@@ -102,11 +102,12 @@ export async function createApp(o = {}) {
     /** The CRM this install reads: 'pipedrive', 'hubspot', 'attio' or 'close'. */
     crmKind: crmKindOpt,
     // Follow-up tasks (v2) go to Pipedrive only: the other CRMs are read only.
-    writesEnabled: Boolean(o.writes) && crmKindOpt === 'pipedrive',
+    // and never on a folder that holds another CRM's data: its local ids are not Pipedrive's.
+    get writesEnabled() { return Boolean(o.writes) && crmKindOpt === 'pipedrive' && [null, 'pipedrive'].includes(heldCrm(real)); },
     now,
     /** The write client: tasks only. Null when writes are off, there's no token, or the demo is on screen. */
     writeClient() {
-      if (!o.writes || crmKindOpt !== 'pipedrive' || !token || view !== 'real') return null;
+      if (!app.writesEnabled || !token || view !== 'real') return null;
       // One client for the session: calls stay one at a time, 250 ms apart, and it keeps the last
       // x-daily-requests-left. A new day starts from what the last sync saw today, if anything.
       if (!writer || writer.real !== real) {
@@ -223,7 +224,7 @@ export async function createApp(o = {}) {
       if (!app.syncDone()) return { state: 'stopped', message: s.message };
       if (!currentSettings(real)) return { state: 'needs_setup' };
       alignCurrency(real, now());
-      const id = scanAndSave(real, { now: now() });
+      const id = scanAndSave(real, { now: now(), sources: [crmKindOpt] });
       view = 'real';
       return { state: 'scanned', scan_id: id };
     },

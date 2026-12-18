@@ -100,6 +100,8 @@ export function dealStatus(p, stage) {
   const closedFlag = p.hs_is_closed == null ? null : isTrue(p.hs_is_closed);
   if (isTrue(p.hs_is_closed_won)) return 'won';
   if (stage && stage.closed && stage.probability === 1) return 'won';
+  // HubSpot's own examples disagree on isClosed; a closed deal in a stage at probability 1 is won.
+  if (closedFlag === true && stage?.probability === 1) return 'won';
   if (closedFlag === true) return 'lost';
   if (stage && stage.closed && stage.probability === 0) return 'lost';
   // A stage with probability 0 that isn't flagged closed: only lost if the deal says it is closed.
