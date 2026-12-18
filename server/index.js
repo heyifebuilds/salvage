@@ -32,6 +32,8 @@ const app = await createApp({
   appVersion: VERSION,
   // v2 write-back stays off in M1. On only when this is set (sandbox testing).
   writes: env('SALVAGE_V2_WRITES') === '1',
+  // Fractional leaders: the folder that holds one data folder per client, for the clients overview.
+  clientsDir: env('SALVAGE_CLIENTS_DIR'),
 });
 log('app.start', { engine: app.real.engine, token: app.hasToken, crm: app.crmKind });
 

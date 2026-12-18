@@ -21,6 +21,7 @@ import * as actions from '../server/queue/actions.js';
 import { PipedriveError } from '../server/pipedrive/client.js';
 import { reviewFromDb } from '../server/review/load.js';
 import { runReview, reviewAskErrors, REVIEW_VIEWS } from '../server/review/run.js';
+import { clientsOverview } from '../server/review/clients.js';
 
 const STATIC_DIR = fileURLToPath(new URL('./static/', import.meta.url));
 
@@ -176,6 +177,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         cloud_warning: app.cloudWarning,
         version: app.appVersion,
         writes: app.writesEnabled,
+        clients: Boolean(app.clientsDir),
         crm: crmName(app.crmKind),
         crm_kind: app.crmKind,
         ...(status ? { status: status() } : {}),
@@ -203,6 +205,11 @@ export async function startDashboard({ app, status, clock = Date.now }) {
     if (dm) {
       const ctx = dealContext(db, Number(dm[1]), scanId);
       return ctx ? json(res, 200, ctx) : json(res, 404, { error: 'not_found' });
+    }
+    if (path === '/api/clients') {
+      // Every client's last scan, read only, one row each. Folder names are the leader's own.
+      if (!app.clientsDir) return json(res, 404, { error: 'not_set_up' });
+      return json(res, 200, await clientsOverview(app.clientsDir, { today: app.now().slice(0, 10) }));
     }
     if (path === '/api/review' || path === '/api/review.csv') {
       // The pipeline review, from the local database: the same counting as the pipeline_review tool.

@@ -174,3 +174,30 @@ export function boardText(b, c) {
   if (b.other_currency) out.push(`${plural(b.other_currency, 'deal is', 'deals are')} in another currency: counted in the deal numbers, not in the money.`);
   return out;
 }
+
+/** @param {Awaited<ReturnType<typeof import('./clients.js').clientsOverview>>} o */
+export function clientsText(o) {
+  if (!o.clients.length) return [`No client folders with Salvage data in ${o.dir}. Each client needs its own folder in there, used as that client's Salvage data folder.`];
+  const ok = o.clients.filter((c) => c.state === 'ok');
+  const out = [
+    `**${plural(o.clients.length, 'client', 'clients')}**, biggest share of stalled pipeline first. Each in its own currency; nothing is added across clients.`,
+    '',
+    '| Client | CRM | Stalled | Open | Last 7 days | No close date | No next step | Last scan |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    ...o.clients.map((c) => {
+      const name = cell(c.client);
+      if (c.state !== 'ok') return `| ${name} | | ${c.state === 'no_scan' ? 'No scan yet' : c.state === 'needs_update' ? 'Open Salvage on this folder once to update it' : 'Couldn’t read this folder'} | | | | | |`;
+      const cur = /** @type {string} */ (c.currency);
+      const s = /** @type {NonNullable<typeof c.stalled>} */ (c.stalled);
+      const op = /** @type {NonNullable<typeof c.open>} */ (c.open);
+      const w = /** @type {NonNullable<typeof c.week>} */ (c.week);
+      const k = /** @type {NonNullable<typeof c.check>} */ (c.check);
+      const week = [`${w.new_deals} new`, `${w.won} won`, `${w.lost} lost`, w.slipped == null ? null : `${w.slipped} slipped`].filter(Boolean).join(', ');
+      return `| ${name} | ${c.crm} | ${moneyUnits(s.value, cur)} (${pct(s.share)}), ${plural(s.count, 'deal', 'deals')} | ${moneyUnits(op.value, cur)}, ${op.count} | ${week} | ${pct(k.no_close_date)} | ${k.no_next_step == null ? 'not known' : pct(k.no_next_step)} | ${niceDay(c.as_of)}${c.days_since_scan != null && c.days_since_scan > 7 ? ` (${c.days_since_scan} days ago)` : ''} |`;
+    }),
+  ];
+  if (o.more) out.push('', `And ${o.more} more folders, not read: Salvage reads the first 50.`);
+  if (ok.some((c) => (c.days_since_scan ?? 0) > 7)) out.push('', 'Some scans are over a week old: run Salvage for those clients to bring them up to date.');
+  out.push('', 'Each row counts that client’s last scan, read only. For one client’s detail, open Salvage on that client’s folder.');
+  return out;
+}

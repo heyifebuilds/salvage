@@ -53,7 +53,7 @@ const CLOUD_HINTS = [/icloud|mobile documents|clouddocs/i, /onedrive/i, /dropbox
 export const CLOUD_WARNING = 'This folder syncs to the cloud. Your CRM data would leave this computer.';
 
 /**
- * @param {{ dataDir?: string | null, pipedriveToken?: string | null, crm?: { kind: string, token: string | null }, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void>, now?: () => string, appVersion?: string, writes?: boolean, writeGapMs?: number, writeTimeoutMs?: number }} o
+ * @param {{ dataDir?: string | null, pipedriveToken?: string | null, crm?: { kind: string, token: string | null }, fetch?: typeof fetch, sleep?: (ms: number) => Promise<void>, now?: () => string, appVersion?: string, writes?: boolean, writeGapMs?: number, writeTimeoutMs?: number, clientsDir?: string | null }} o
  *   crm: which CRM to read and its key (HubSpot, Attio, Close). Without it, Pipedrive with pipedriveToken.
  *   writes: v2 write-back (SALVAGE_V2_WRITES=1). Off in M1: M1 never writes.
  *   dataDir null: keep everything in memory (tests).
@@ -97,6 +97,8 @@ export async function createApp(o = {}) {
   const app = {
     appVersion: o.appVersion ?? '0.0.0',
     dataDir,
+    /** The parent folder of every client's data folder, read only (clients overview). */
+    clientsDir: o.clientsDir ? resolve(o.clientsDir) : null,
     cloudWarning: dataDir && CLOUD_HINTS.some((r) => r.test(dataDir)) ? CLOUD_WARNING : null,
     hasToken: Boolean(token),
     /** The CRM this install reads: 'pipedrive', 'hubspot', 'attio' or 'close'. */

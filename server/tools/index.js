@@ -13,6 +13,8 @@ import { sanitiseUntrusted, cleanUntrusted, jsonBytes, CAPS } from '../util/untr
 import { quickScan, quickCrm, QUICK_MAX_DEALS, LOST_GROUPS } from '../quick/scan.js';
 import { reviewFromDb } from '../review/load.js';
 import { runReview, reviewAskErrors, REVIEW_VIEWS } from '../review/run.js';
+import { clientsOverview } from '../review/clients.js';
+import { clientsText } from '../review/text.js';
 import { localDate, isValidDate } from '../util/dates.js';
 
 /** CRM text inside a text answer: one line, in quotes, so it can't pass for Salvage's own lines. @param {unknown} t */
@@ -75,7 +77,7 @@ export function registerTools(server, app, dashboard) {
   server.registerTool('open_dashboard', {
     title: 'Open the Salvage dashboard',
     description: 'A fresh localhost link to the dashboard, with a one-time token. Opens on focus when given (setup, reveal, leaks, review, help). No sync.',
-    inputSchema: z.object({ focus: z.enum(['welcome', 'setup', 'reveal', 'leaks', 'review', 'help', 'queue']).optional() }).strict(),
+    inputSchema: z.object({ focus: z.enum(['welcome', 'setup', 'reveal', 'leaks', 'review', 'clients', 'help', 'queue']).optional() }).strict(),
     outputSchema: z.object({ dashboard_url: z.string() }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ focus }) => {
@@ -372,6 +374,24 @@ export function registerTools(server, app, dashboard) {
     const out = reviewResult(r);
     if (m.truncated) out.content[0].text = `Read the first ${QUICK_MAX_DEALS} deals only; ${m.truncated} more were left out.\n\n${out.content[0].text}`;
     return out;
+  });
+
+  server.registerTool('clients_overview', {
+    title: 'All clients in one view',
+    description: `For a fractional sales leader with several clients. Reads each client's last Salvage scan, read only, from the client folders in SALVAGE_CLIENTS_DIR, and gives one row per client: stalled pipeline, open pipeline, the last 7 days, missing close dates and next steps, and when it was last scanned. Each client stays in its own currency; nothing is added across clients. ${REVIEW_SHOW}`,
+    inputSchema: z.object({}).strict(),
+    outputSchema: z.object({ set_up: z.boolean(), clients: z.array(z.any()), more: z.number() }),
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, async () => {
+    if (!app.clientsDir) {
+      return {
+        content: text('The clients overview isn’t set up. Keep one folder per client inside one parent folder, use each as that client’s Salvage data folder, and set SALVAGE_CLIENTS_DIR to the parent folder in Claude Desktop’s Salvage settings.'),
+        structuredContent: { set_up: false, clients: [], more: 0 },
+      };
+    }
+    const o = await clientsOverview(app.clientsDir, { today: app.now().slice(0, 10) });
+    log('tool.clients_overview', { clients: o.clients.length });
+    return { content: text(clientsText(o).join('\n')), structuredContent: { set_up: true, clients: o.clients, more: o.more } };
   });
 
   // The weekly review as a prompt: one click from Claude's prompt menu.

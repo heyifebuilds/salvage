@@ -30,8 +30,8 @@ for (const [label, env, want] of [
     t.after(() => client.close());
 
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((x) => x.name).sort(), ['get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'pipeline_review', 'quick_review', 'quick_scan', 'run_scan']);
-    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context', 'quick_scan', 'pipeline_review', 'quick_review']) {
+    assert.deepEqual(tools.map((x) => x.name).sort(), ['clients_overview', 'get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'pipeline_review', 'quick_review', 'quick_scan', 'run_scan']);
+    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context', 'quick_scan', 'pipeline_review', 'quick_review', 'clients_overview']) {
       assert.equal(tools.find((x) => x.name === name)?.annotations?.readOnlyHint, true, name);
     }
     for (const tool of tools) assert.ok(tool.outputSchema, `${tool.name} has an output schema`);

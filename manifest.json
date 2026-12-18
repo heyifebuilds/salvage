@@ -19,7 +19,8 @@
         "SALVAGE_HUBSPOT_TOKEN": "${user_config.hubspot_token}",
         "SALVAGE_ATTIO_TOKEN": "${user_config.attio_token}",
         "SALVAGE_CLOSE_API_KEY": "${user_config.close_api_key}",
-        "SALVAGE_DATA_DIR": "${user_config.data_dir}"
+        "SALVAGE_DATA_DIR": "${user_config.data_dir}",
+        "SALVAGE_CLIENTS_DIR": "${user_config.clients_dir}"
       }
     }
   },
@@ -30,7 +31,10 @@
     { "name": "open_dashboard", "description": "A fresh link to the local dashboard." },
     { "name": "get_scan_summary", "description": "Headline amount, counts per rule, the three proof lines naming their deals, the recovery assumption, the tie-out check and a Get help link." },
     { "name": "list_leaks", "description": "Findings from the latest scan, at most 50, each with a link to the deal in the CRM. Filter by rule, bucket or rep; totals per rep." },
-    { "name": "get_deal_context", "description": "One deal with the records behind its finding." }
+    { "name": "get_deal_context", "description": "One deal with the records behind its finding." },
+    { "name": "pipeline_review", "description": "The weekly pipeline review from the last scan: stalled deals and why, by owner; what changed, slipped close dates included; a CRM check; lost reasons; or board numbers with a CSV." },
+    { "name": "quick_review", "description": "The same pipeline review in quick mode, from deals Claude read through the CRM connector you already use. Reads, sends and saves nothing." },
+    { "name": "clients_overview", "description": "For fractional leaders: every client's last scan, read only, one row each." }
   ],
   "prompts": [
     {
@@ -38,6 +42,12 @@
       "description": "Find stalled and lost deals worth a look, using the CRM you already connected in Claude. No key, no setup.",
       "arguments": ["rules"],
       "text": "Run a Salvage quick scan on my CRM. Use the CRM connector I already have in Claude to read every open deal and every deal lost in the last 24 months, then call quick_scan. My own rules, if any: ${arguments.rules}"
+    },
+    {
+      "name": "pipeline_review",
+      "description": "The weekly pipeline review: what looks stalled and why, what changed, what the CRM is missing, and lost deals by reason.",
+      "arguments": ["focus"],
+      "text": "Run a Salvage pipeline review. If Salvage has a scan of my CRM, call pipeline_review. If not, read my deals through the CRM connector I already have in Claude and call quick_review. Focus, if any: ${arguments.focus}"
     }
   ],
   "user_config": {
@@ -74,6 +84,12 @@
       "title": "Data folder",
       "description": "Where Salvage keeps its local database. Pick a folder that doesn't sync to the cloud.",
       "default": "${HOME}/Salvage",
+      "required": false
+    },
+    "clients_dir": {
+      "type": "directory",
+      "title": "Clients folder (fractional leaders)",
+      "description": "Optional. A folder holding one Salvage data folder per client. Salvage reads each client's last scan, read only, for one view of every client.",
       "required": false
     }
   },

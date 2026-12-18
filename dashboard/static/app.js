@@ -42,6 +42,7 @@ async function loadState() {
   const ct = document.getElementById('cloudtext');
   if (ct) ct.textContent = state.cloud_warning ?? '';
   document.getElementById('navq')?.classList.toggle('hidden', !state.writes || state.demo);
+  document.getElementById('navc')?.classList.toggle('hidden', !state.clients);
   const sync = /** @type {HTMLElement} */ (document.getElementById('sync'));
   sync.textContent = state.demo ? 'Demo' : state.sync.running ? `Reading ${state.crm}…` : state.has_real_scan ? state.crm : '';
 }
@@ -604,6 +605,29 @@ function boardPane(r, q, go) {
     h('div', { class: 'cta' }, h('a', { class: 'fbtn sheen', href: `/api/review.csv?${csv}`, download: '' }, 'Download the deals as CSV')));
 }
 
+async function clientsScreen() {
+  if (!state.clients) return h('div', { class: 'empty' }, h('h2', { class: 'h' }, 'One view of every client.'), h('p', { class: 'lead' }, 'Keep one folder per client inside one parent folder, use each as that client’s Salvage data folder, and set SALVAGE_CLIENTS_DIR to the parent folder in Claude Desktop’s Salvage settings.'));
+  const o = await api('/api/clients');
+  const STATE = /** @type {Record<string, string>} */ ({ no_scan: 'No scan yet', needs_update: 'Open Salvage on this folder once to update it', unreadable: 'Couldn’t read this folder' });
+  return h('div', { class: 'rvw' },
+    h('div', { class: 'rvh' }, h('span', { class: 'ml' }, `Clients · ${o.clients.length}`), h('h2', { class: 'h' }, 'Every client, one row each.'),
+      h('p', { class: 'small' }, 'Biggest share of stalled pipeline first. Each in its own currency: nothing is added across clients.')),
+    o.clients.length ? h('div', { class: 'list' }, o.clients.map((/** @type {any} */ c) => c.state !== 'ok'
+      ? h('div', { class: 'crow' }, h('div', { class: 'd' }, h('b', {}, c.client), h('span', { class: 'small' }, STATE[c.state] ?? c.state)))
+      : h('div', { class: 'crow' },
+        h('div', { class: 'd' }, h('b', {}, c.client), h('span', { class: 'small' }, `${c.crm} · ${pl(c.stalled.count, 'deal', 'deals')} stalled of ${c.open.count} open · scanned ${niceDay(c.as_of)}${c.days_since_scan > 7 ? `, ${c.days_since_scan} days ago` : ''}`)),
+        h('span', { class: 'v num' }, units(c.stalled.value, c.currency)),
+        (() => { const bar = h('i'); bar.style.width = `${Math.round(c.stalled.share * 100)}%`; return h('div', { class: 'bar2' }, bar); })(),
+        h('ul', { class: 'why' },
+          h('li', {}, `${pct(c.stalled.share)} of ${units(c.open.value, c.currency)} stalled`),
+          h('li', {}, `Last 7 days: ${[`${c.week.new_deals} new`, `${c.week.won} won`, `${c.week.lost} lost`, c.week.slipped == null ? null : `${c.week.slipped} slipped`].filter(Boolean).join(', ')}`),
+          h('li', {}, `No close date ${pct(c.check.no_close_date)}`),
+          c.check.no_next_step != null && h('li', {}, `No next step ${pct(c.check.no_next_step)}`)))))
+      : h('p', { class: 'small' }, 'No client folders with Salvage data yet.'),
+    o.more > 0 && h('p', { class: 'small' }, `And ${o.more} more folders: Salvage reads the first 50.`),
+    h('p', { class: 'small disc' }, 'Each row is that client’s last scan, read only. For one client’s detail, open Salvage on that client’s folder.'));
+}
+
 // ---------- router ----------
 
 async function route() {
@@ -612,8 +636,8 @@ async function route() {
   try {
     await loadState();
     const screen = name || (state.has_real_scan ? 'reveal' : 'welcome');
-    document.getElementById('back')?.classList.toggle('hidden', !['leaks', 'help', 'queue', 'review'].includes(screen));
-    const view = screen === 'setup' ? await setup() : screen === 'reveal' ? await reveal() : screen === 'leaks' ? await leaks(q) : screen === 'review' ? await reviewScreen(q)
+    document.getElementById('back')?.classList.toggle('hidden', !['leaks', 'help', 'queue', 'review', 'clients'].includes(screen));
+    const view = screen === 'setup' ? await setup() : screen === 'reveal' ? await reveal() : screen === 'leaks' ? await leaks(q) : screen === 'review' ? await reviewScreen(q) : screen === 'clients' ? await clientsScreen()
       : screen === 'help' ? await getHelp() : screen === 'delete' ? await del() : screen === 'queue' && state.writes ? await queueScreen() : await welcome();
     main.replaceChildren(view);
   } catch (e) {
