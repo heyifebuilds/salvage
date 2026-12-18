@@ -284,7 +284,10 @@ export function quickCrm(input, o = {}) {
     const oid = ownerIds.get(key(d.owner));
     if (oid != null && !ownerNames.has(oid)) ownerNames.set(oid, cleanUntrusted(String(d.owner), 120));
   }
-  return { crm, settings, refs, gaps, repeated: repeated.size, nextKnown, ownerNames, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
+  /** Stage names by local id (untrusted text), for the review. */
+  const stages = stageNames.map((n) => ({ id: /** @type {number} */ (stageIds.get(key(n))), name: cleanUntrusted(n, 120), order_nr: null, pipeline_id: null }))
+    .filter((s, i, all) => all.findIndex((x) => x.id === s.id) === i);
+  return { crm, settings, refs, gaps, repeated: repeated.size, nextKnown, ownerNames, stages, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
 }
 
 /** A plain YYYY-MM-DD date that exists, else null. Times are cut to their date. @param {unknown} v */

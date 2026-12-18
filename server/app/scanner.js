@@ -1,6 +1,7 @@
 // One scan, end to end on a database: read the CRM tables, run the rules, save the scan with its
 // counts-only meta. Also the settings versions and the demo company.
 
+import { addReviewHistory } from '../demo/review-history.js';
 import { loadCrm, saveScan, snapshotDeals, visibility, migrate, upsert } from '../db/store.js';
 import { runScan } from '../scan.js';
 import { localDate, addMonths } from '../util/dates.js';
@@ -88,7 +89,9 @@ export function loadDemo(db, o = {}) {
     db.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('demo', '1')");
   });
   saveSettings(db, sim.settings, `${scanDay}T08:00:00Z`);
-  return scanAndSave(db, { now: `${scanDay}T09:00:00Z`, asOf: scanDay, demo: true, sources: ['pipedrive'] });
+  const id = scanAndSave(db, { now: `${scanDay}T09:00:00Z`, asOf: scanDay, demo: true, sources: ['pipedrive'] });
+  addReviewHistory(db, scanDay, id);
+  return id;
 }
 
 /**

@@ -195,7 +195,7 @@ export function stalledDeals(inp, dials = REVIEW_DEFAULTS) {
   const all = total(rows.map((r) => /** @type {Deal} */ (dealsById.get(r.deal_id))), p.counted);
   const openTotal = total(p.open, p.counted);
   return {
-    rules: { no_activity_days: dials.no_activity_days, stage_limit_days: stageLimit, stage_limit_from: cycle ? `${dials.stage_multiple}x the usual ${cycle.days} days to win, from ${cycle.from} won deals` : `fixed ${dials.stage_days} days (fewer than 5 won deals in the last year)`, next_step_known: p.nextKnown },
+    rules: { no_activity_days: dials.no_activity_days, stage_limit_days: stageLimit, stage_limit_from: cycle ? `${dials.stage_multiple}x the usual ${cycle.days} days to win, from ${cycle.from} won deals` : `a fixed limit: fewer than 5 deals won in the last year`, next_step_known: p.nextKnown },
     open: { count: p.open.length, value: openTotal.value },
     count: rows.length,
     value: all.value,
