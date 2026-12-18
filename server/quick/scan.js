@@ -288,7 +288,7 @@ export function quickCrm(input, o = {}) {
   const waitingNames = stageNames.filter((s) => waiting.includes(key(s)));
   for (const d of deals) {
     const oid = ownerIds.get(key(d.owner));
-    if (oid != null && !ownerNames.has(oid)) ownerNames.set(oid, cleanUntrusted(String(d.owner), 120));
+    if (oid != null && !ownerNames.has(oid) && cleanUntrusted(String(d.owner), 120).trim()) ownerNames.set(oid, cleanUntrusted(String(d.owner), 120).trim());
   }
   /** Stage names by local id (untrusted text), for the review. */
   const stages = stageNames.map((n) => ({ id: /** @type {number} */ (stageIds.get(key(n))), name: cleanUntrusted(n, 120), order_nr: null, pipeline_id: null }))

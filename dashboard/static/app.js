@@ -595,7 +595,7 @@ function changesPane(r, q, go) {
     k.value_down.deals.length && `${pl(all(k.value_down, 'deals'), 'value', 'values')} went down, ${units(-k.value_down.change, r.currency)} in all`,
     k.owner_changed.length && `${pl(all(k, 'owner_changed'), 'deal', 'deals')} changed owner`,
   ].filter(Boolean) : [];
-  const note = k ? (k.has_close_dates === false ? h('p', { class: 'small' }, `Salvage’s copy from ${niceDay(k.baseline)} was taken before it kept close dates, so slipped close dates show from the next scan on.`) : null) : h('p', { class: 'small' }, c.first_copy ? `Slipped close dates show from ${niceDay(c.first_copy)}: Salvage’s first copy of your deals. Pick a shorter period, or check again after the next scan.` : 'Slipped close dates show from the next scan: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
+  const note = k ? (k.has_close_dates === false ? h('p', { class: 'small' }, `Salvage’s copy from ${niceDay(k.baseline)} was taken before it kept close dates, so slipped close dates show from the next scan on.`) : null) : h('p', { class: 'small' }, c.first_copy && c.copies_from <= r.as_of ? `Slipped close dates show for a start day from ${niceDay(c.copies_from)} on: Salvage’s first copy of your deals is from ${niceDay(c.first_copy)}. Pick a shorter period, or check again after the next scan.` : 'Slipped close dates show from the next scan: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
   return h('div', { class: 'rvb' }, pick, tiles, slipped, more.length ? h('ul', { class: 'cov' }, more.map((t) => h('li', {}, t))) : null, note);
 }
 

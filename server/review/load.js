@@ -17,7 +17,8 @@ export function reviewFromDb(db) {
   const scan = db.all('SELECT as_of, meta_json FROM scans WHERE id = ?', [scanId])[0];
   const meta = scan?.meta_json ? JSON.parse(String(scan.meta_json)) : {};
   const stages = db.all('SELECT id, name, order_nr, pipeline_id FROM stages').map((r) => ({ id: Number(r.id), name: r.name == null ? null : String(r.name), order_nr: r.order_nr == null ? null : Number(r.order_nr), pipeline_id: r.pipeline_id == null ? null : Number(r.pipeline_id) }));
-  const owners = new Map(db.all('SELECT id, name FROM users WHERE name IS NOT NULL').map((r) => [Number(r.id), String(r.name)]));
+  // A blank name is no name: the review says User N for it.
+  const owners = new Map(db.all('SELECT id, name FROM users WHERE name IS NOT NULL').map((r) => /** @type {[number, string]} */ ([Number(r.id), String(r.name).trim()])).filter(([, n]) => n));
   const urls = new Map(db.all('SELECT id, url FROM deals WHERE url IS NOT NULL').map((r) => [Number(r.id), String(r.url)]));
   const snapshots = db.all('SELECT snapshot_date, deal_id, status, stage_id, value, expected_close_date, owner_id FROM deal_snapshots').map((r) => ({
     snapshot_date: String(r.snapshot_date), deal_id: Number(r.deal_id), status: r.status == null ? null : String(r.status),

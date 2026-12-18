@@ -321,3 +321,17 @@ test('changes: a copy taken on the since day is not the baseline, so that day\'s
   assert.equal(r.from_copy?.baseline, '2026-12-07');
   assert.deepEqual(r.from_copy?.slipped.map((x) => x.deal_id), [1]);
 });
+
+test('changes: with the first copy on the since day, it names the next day as the first that can compare', () => {
+  const crm = { deals: [deal({ id: 1, expected_close_date: '2026-12-20' })] };
+  const snapshots = [{ snapshot_date: '2026-12-10', deal_id: 1, status: 'open', stage_id: 1, value: 1000, expected_close_date: '2026-12-15', owner_id: 1 }];
+  const r = changesSince(inp(crm, { snapshots }), '2026-12-10');
+  assert.equal(r.from_copy, null);
+  assert.equal(r.copies_from, '2026-12-11');
+});
+
+test('a blank owner name reads User N on deal rows and in the CSV, never blank or No owner', () => {
+  const crm = { deals: [deal({ id: 1, owner_id: 4, status: 'won', add_time: '2026-11-01T10:00:00Z', won_time: '2026-12-01T10:00:00Z' })] };
+  const csv = boardCsv(boardNumbers(inp(crm), { from: '2026-09-16', to: AS_OF }), { owners: new Map([[4, '  ']]), stages: new Map() });
+  assert.match(csv, /,User 4,/);
+});

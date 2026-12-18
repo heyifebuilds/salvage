@@ -136,7 +136,9 @@ export function changesText(ch, c) {
     out.push('Slipped close dates need full mode: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
   } else {
     out.push(ch.first_copy
-      ? `Slipped close dates show from ${niceDay(ch.first_copy)} on: that is Salvage’s first copy, so try a later start day.`
+      ? (ch.copies_from && ch.copies_from <= ch.as_of
+        ? `Slipped close dates show for a start day from ${niceDay(ch.copies_from)} on: Salvage’s first copy is from ${niceDay(ch.first_copy)}, and it needs a copy from before the start day.`
+        : 'Slipped close dates show from the next scan: Salvage needs a copy from before the start day.')
       : 'Slipped close dates show from the next scan: this is Salvage’s first copy of your deals.');
   }
   return out;

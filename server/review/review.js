@@ -326,6 +326,8 @@ export function changesSince(inp, since) {
     new_deals: t(created), won: t(won), lost: t(lost), stage_changed: t(moved), close_date_passed: t(closePassed),
     from_copy: fromCopy,
     first_copy: snaps.length ? [...new Set(snaps.map((s) => s.snapshot_date))].sort()[0] : null,
+    // The earliest since day that has a copy before it to compare with.
+    copies_from: snaps.length ? addDays([...new Set(snaps.map((s) => s.snapshot_date))].sort()[0], 1) : null,
   };
 }
 
@@ -482,7 +484,7 @@ export function boardCsv(b, o = {}) {
   const lines = [head.join(',')];
   for (const m of b.metrics) {
     for (const d of m.deals) {
-      lines.push([m.key, d.deal_id, d.title, d.owner_id != null ? o.owners?.get(d.owner_id) ?? `User ${d.owner_id}` : '', d.stage_id != null ? o.stages?.get(d.stage_id) ?? '' : '', d.value ?? '', d.currency ?? '', d.counted ? 'yes' : 'no', o.url?.(d.deal_id) ?? ''].map(cell).join(','));
+      lines.push([m.key, d.deal_id, d.title, d.owner_id != null ? o.owners?.get(d.owner_id)?.trim() || `User ${d.owner_id}` : '', d.stage_id != null ? o.stages?.get(d.stage_id) ?? '' : '', d.value ?? '', d.currency ?? '', d.counted ? 'yes' : 'no', o.url?.(d.deal_id) ?? ''].map(cell).join(','));
     }
   }
   return `${lines.join('\r\n')}\r\n`;

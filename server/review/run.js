@@ -122,7 +122,7 @@ function shape(v, ctx, owners, stages, cap) {
     }
     if (typeof x.deal_id === 'number' && 'counted' in x) {
       o.crm_url = ctx.url(x.deal_id);
-      if (!('owner' in x)) o.owner = x.owner_id != null ? { untrusted_text: owners.get(x.owner_id) ?? `User ${x.owner_id}` } : null;
+      if (!('owner' in x)) o.owner = x.owner_id != null ? { untrusted_text: owners.get(x.owner_id)?.trim() || `User ${x.owner_id}` } : null;
       if (!('stage' in x)) o.stage = x.stage_id != null && stages.has(x.stage_id) ? { untrusted_text: stages.get(x.stage_id) } : null;
     }
     return o;
