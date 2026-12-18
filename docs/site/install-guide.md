@@ -1,5 +1,5 @@
 <!--
-  Salvage install guide, end-user copy. Draft for heyife.io/scan/install.
+  Salvage install guide, end-user copy. Draft for heyife.io/salvage/install.
   Text inside v2 markers is for the release (v2) only; text inside m1 markers is for
   the founder-test build (M1) only. See docs/site/README.md.
 -->
@@ -22,7 +22,7 @@ On Claude Team or Enterprise, your admin may need to allow extensions before Sal
 
 ## 1. Download
 
-Download `salvage.mcpb` from heyife.io/scan. No email needed.
+Download `salvage.mcpb` from heyife.io/salvage. No email needed.
 
 The download box lists the version, the date and a SHA-256 checksum, so you can check the file is the one we published.
 

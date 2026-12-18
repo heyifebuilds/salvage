@@ -37,7 +37,7 @@ These are true of any tool that runs as you on your own computer. Salvage says s
 
 - The data folder holds a copy of your CRM. Keep it out of folders that sync to the cloud (Salvage warns if it is in iCloud, OneDrive, Dropbox or Google Drive), and use Delete all data when you are done.
 - Pin the version, and read the changelog before you change it.
-- Check the `.mcpb` checksum on heyife.io/scan before installing.
+- Check the `.mcpb` checksum on heyife.io/salvage before installing.
 
 ## Supported versions
 

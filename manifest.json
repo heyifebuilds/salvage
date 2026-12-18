@@ -5,7 +5,7 @@
   "version": "0.1.5",
   "description": "Finds money in lost and quiet deals in your CRM, in your currency. Pipedrive, with HubSpot, Attio and Close not yet checked against a real account. Runs on your machine. Nothing is sent to heyife.",
   "author": { "name": "heyife", "url": "https://heyife.io" },
-  "homepage": "https://heyife.io/scan/",
+  "homepage": "https://heyife.io/salvage/",
   "icon": "icon.png",
   "license": "Apache-2.0",
   "server": {
@@ -73,7 +73,7 @@
     "runtimes": { "node": ">=22.13.0" }
   },
   "privacy_policies": [
-    "https://heyife.io/scan/privacy",
+    "https://heyife.io/salvage/privacy/",
     "https://www.pipedrive.com/en/privacy"
   ]
 }

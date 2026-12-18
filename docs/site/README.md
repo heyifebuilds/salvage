@@ -4,8 +4,8 @@ Copy only. Nothing here is published, and nothing in this folder is the live sit
 
 | File | What it is |
 | --- | --- |
-| `install-guide.md` | The end-user install guide, for heyife.io/scan/install and the "How to install" link |
-| `scan-page.md` | The kit card for the heyife.io home page, the heyife.io/scan page, the demo report banner and a draft privacy note |
+| `install-guide.md` | The end-user install guide, for heyife.io/salvage/install and the "How to install" link |
+| `scan-page.md` | The kit card for the heyife.io home page, the heyife.io/salvage page, the demo report banner and a draft privacy note |
 
 Build step 9 (Build brief) turns these into the real pages. No lawyer review is needed for launch (see the legal research in the private salvage-internal repo).
 
@@ -56,7 +56,7 @@ These are true in the copy but not yet in the world:
 - [ ] Terms page, the £ disclaimer next to the figure and in the README, "Not affiliated with Pipedrive or Stripe", plain-text brand names, no logos.
 - [ ] Stripe key setup copy matches Stripe's current flow ("Create secret key", then choose permissions).
 - [ ] Legal name, privacy address and security contact filled. `/.well-known/security.txt` live.
-- [ ] `manifest.json` `privacy_policies` adds Stripe's policy when the Stripe key field arrives (v2). PR 1 already lists heyife's (heyife.io/scan/privacy) and Pipedrive's, so that page must be live before the .mcpb ships.
+- [ ] `manifest.json` `privacy_policies` adds Stripe's policy when the Stripe key field arrives (v2). PR 1 already lists heyife's (heyife.io/salvage/privacy, which /scan/privacy redirects to) and Pipedrive's, so that page must be live before the .mcpb ships.
 - [ ] ICO fee self-assessment run and the result kept (probably exempt).
 - [ ] PR 2 merged: it holds the sync until the next day after a spent daily budget, which the copy relies on ("run the scan again tomorrow").
 
@@ -66,7 +66,7 @@ Each needs Michael's yes before the Spec changes. The copy already follows the p
 
 1. **"This app only reads with it" stops being true in v2.** Key setup says it word for word, but from v2 the same token adds tasks. Proposed v2 line: "Salvage reads with it, and adds a follow-up task only after you say yes. The code is open to check." M1 keeps the old line.
 2. **Install steps have moved.** Resolved 14 Dec: desktop app, Settings, Desktop app, Extensions, drag the file in, Install. Spec and guide updated.
-3. **Old names in words users see.** Spec still says "run my leak scan", a "Leak scan" activity type and "[Leak scan]" prefix, `leak-scan-weekly.ics`, and naming the Stripe key "Revenue Leak Scan". The copy uses "Run my Salvage scan", "Salvage" and "[Salvage]". The page URL stays heyife.io/scan, as the Spec has it; say if you'd rather have heyife.io/salvage.
+3. **Old names in words users see.** Spec still says "run my leak scan", a "Leak scan" activity type and "[Leak scan]" prefix, `leak-scan-weekly.ics`, and naming the Stripe key "Revenue Leak Scan". The copy uses "Run my Salvage scan", "Salvage" and "[Salvage]". The page moved to heyife.io/salvage on 18 Dec; heyife.io/scan and everything under it redirect there. The Spec still says /scan and needs updating.
 4. **Delete all data has no M1 home.** The M1 gate needs the Delete row to pass, but Delete all data sits on the Settings screen, which is v2. Proposed: a "Delete all data" link in the M1 dashboard footer. The guide only says "In the Salvage dashboard".
 5. **Notes: settled 14 Dec, tasks only, never notes.** No separate deal note, not even as an off-by-default setting. Parts of the Spec still say deal notes are on or off by default, and that Delete offers "the notes and tasks it wrote"; those lines need updating. The copy says tasks only.
 6. **Which CRMs next.** The Plan says "Pipedrive now, Attio and Close next". Since then you've also named HubSpot. The copy says "Pipedrive now, more CRMs later" until that is settled.
