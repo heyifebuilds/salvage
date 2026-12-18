@@ -1,0 +1,121 @@
+{
+  "results": [
+    {
+      "id": "201",
+      "properties": {
+        "name": "Northgate Example Ltd",
+        "domain": "northgate.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "opportunity",
+        "hs_object_id": "201"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "202",
+      "properties": {
+        "name": "Brightwell Example Ltd",
+        "domain": "brightwell.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "opportunity",
+        "hs_object_id": "202"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "203",
+      "properties": {
+        "name": "Calderbank Example Ltd",
+        "domain": "calderbank.example",
+        "country": "Ireland",
+        "lifecyclestage": "opportunity",
+        "hs_object_id": "203"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "204",
+      "properties": {
+        "name": "Dunmore Example Ltd",
+        "domain": "dunmore.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "opportunity",
+        "hs_object_id": "204"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "205",
+      "properties": {
+        "name": "Eastfield Example Ltd",
+        "domain": "eastfield.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "lead",
+        "hs_object_id": "205"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "206",
+      "properties": {
+        "name": "Fernhill Example Ltd",
+        "domain": "fernhill.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "customer",
+        "hs_object_id": "206"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "207",
+      "properties": {
+        "name": "Glenrock Example Ltd",
+        "domain": "glenrock.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "lead",
+        "hs_object_id": "207"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "208",
+      "properties": {
+        "name": "Hollowmere Example Ltd",
+        "domain": "hollowmere.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "customer",
+        "hs_object_id": "208"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "209",
+      "properties": {
+        "name": "Ivybridge Example Ltd",
+        "domain": "ivybridge.example",
+        "country": "United Kingdom",
+        "lifecyclestage": "lead",
+        "hs_object_id": "209"
+      },
+      "createdAt": "2025-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T10:00:00.000Z",
+      "archived": false
+    }
+  ]
+}

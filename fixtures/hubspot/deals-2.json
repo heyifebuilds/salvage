@@ -1,0 +1,157 @@
+{
+  "results": [
+    {
+      "id": "106",
+      "properties": {
+        "closed_lost_reason": null,
+        "hs_is_closed_won": "true",
+        "hs_is_closed": "true",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-09-01T12:00:00.000Z",
+        "hs_object_id": "106",
+        "pipeline": "default",
+        "dealname": "Fernhill renewal",
+        "amount": "9000.00",
+        "dealstage": "closedwon",
+        "hubspot_owner_id": "501",
+        "closedate": "2026-09-01T12:00:00.000Z",
+        "createdate": "2026-06-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-09-01T12:00:00.000Z"
+      },
+      "createdAt": "2026-06-01T10:00:00.000Z",
+      "updatedAt": "2026-09-01T12:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "206",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "306",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "107",
+      "properties": {
+        "closed_lost_reason": null,
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "false",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": null,
+        "hs_object_id": "107",
+        "pipeline": "default",
+        "dealname": "Glenrock first call",
+        "amount": null,
+        "dealstage": "appointmentscheduled",
+        "hubspot_owner_id": "502",
+        "closedate": null,
+        "createdate": "2026-12-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-12-01T10:00:00.000Z",
+        "hs_date_entered_appointmentscheduled": "2026-12-02T08:30:00.000Z"
+      },
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-01T10:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "207",
+              "type": "deal_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "108",
+      "properties": {
+        "closed_lost_reason": "Timing",
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "true",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-07-10T12:00:00.000Z",
+        "hs_object_id": "108",
+        "pipeline": "default",
+        "dealstage": "closedlost",
+        "dealname": "Hollowmere upgrade",
+        "amount": "7000.00",
+        "hubspot_owner_id": "501",
+        "closedate": "2026-07-10T12:00:00.000Z",
+        "createdate": "2026-04-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-07-10T12:00:00.000Z"
+      },
+      "createdAt": "2026-04-01T10:00:00.000Z",
+      "updatedAt": "2026-07-10T12:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "208",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "308",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "109",
+      "properties": {
+        "closed_lost_reason": "Budget",
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "true",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-08-01T12:00:00.000Z",
+        "hs_object_id": "109",
+        "pipeline": "default",
+        "dealstage": "closedlost",
+        "dealname": "Ivybridge add-on",
+        "amount": "3000.00",
+        "hubspot_owner_id": "502",
+        "closedate": "2026-08-01T12:00:00.000Z",
+        "createdate": "2026-05-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-08-01T12:00:00.000Z"
+      },
+      "createdAt": "2026-05-01T10:00:00.000Z",
+      "updatedAt": "2026-08-01T12:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "209",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "309",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

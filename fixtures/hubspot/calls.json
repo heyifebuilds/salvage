@@ -1,0 +1,82 @@
+{
+  "results": [
+    {
+      "id": "821",
+      "properties": {
+        "hs_timestamp": "2026-06-10T13:00:00.000Z",
+        "hs_call_title": "Pilot review",
+        "hs_call_status": "COMPLETED",
+        "hs_call_body": "<p>Not this quarter.</p>",
+        "hs_createdate": "2026-06-10T13:30:00.000Z"
+      },
+      "createdAt": "2026-06-10T13:30:00.000Z",
+      "updatedAt": "2026-06-10T13:30:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "103",
+              "type": "call_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "303",
+              "type": "call_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "203",
+              "type": "call_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "822",
+      "properties": {
+        "hs_timestamp": "2026-11-12T13:00:00.000Z",
+        "hs_call_title": "Follow-up call",
+        "hs_call_status": "NO_ANSWER",
+        "hs_call_body": null,
+        "hs_createdate": "2026-11-12T13:01:00.000Z"
+      },
+      "createdAt": "2026-11-12T13:01:00.000Z",
+      "updatedAt": "2026-11-12T13:01:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "101",
+              "type": "call_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "call_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "201",
+              "type": "call_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

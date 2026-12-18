@@ -1,0 +1,210 @@
+{
+  "results": [
+    {
+      "id": "101",
+      "properties": {
+        "closed_lost_reason": null,
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "false",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-11-10T09:00:00.000Z",
+        "hs_object_id": "101",
+        "pipeline": "default",
+        "dealname": "Northgate annual plan",
+        "amount": "12000.00",
+        "dealstage": "contractsent",
+        "hubspot_owner_id": "501",
+        "closedate": "2027-01-31T00:00:00Z",
+        "createdate": "2026-09-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-11-20T11:00:00.000Z"
+      },
+      "createdAt": "2026-09-01T10:00:00.000Z",
+      "updatedAt": "2026-11-20T11:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "201",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "102",
+      "properties": {
+        "closed_lost_reason": null,
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "false",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-11-01T09:00:00.000Z",
+        "hs_object_id": "102",
+        "pipeline": "default",
+        "dealname": "Brightwell rollout",
+        "amount": "8000.00",
+        "dealstage": "contractsent",
+        "hubspot_owner_id": "502",
+        "closedate": null,
+        "createdate": "2026-08-15T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-11-25T15:00:00.000Z"
+      },
+      "createdAt": "2026-08-15T10:00:00.000Z",
+      "updatedAt": "2026-11-25T15:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "202",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "302",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "103",
+      "properties": {
+        "closed_lost_reason": "Timing",
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "true",
+        "deal_currency_code": "EUR",
+        "hs_v2_date_entered_current_stage": "2026-06-15T14:00:00.000Z",
+        "hs_object_id": "103",
+        "pipeline": "default",
+        "dealstage": "closedlost",
+        "dealname": "Calderbank pilot",
+        "amount": "6000.00",
+        "hubspot_owner_id": "501",
+        "closedate": "2026-06-15T14:00:00.000Z",
+        "createdate": "2026-02-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-06-15T14:00:00.000Z"
+      },
+      "createdAt": "2026-02-01T10:00:00.000Z",
+      "updatedAt": "2026-06-15T14:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "203",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "303",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "104",
+      "properties": {
+        "closed_lost_reason": "Budget",
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "true",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-03-20T12:00:00.000Z",
+        "hs_object_id": "104",
+        "pipeline": "default",
+        "dealstage": "closedlost",
+        "dealname": "Dunmore licence",
+        "amount": "4000.00",
+        "hubspot_owner_id": "502",
+        "closedate": "2026-03-20T12:00:00.000Z",
+        "createdate": "2025-12-01T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-03-20T12:00:00.000Z"
+      },
+      "createdAt": "2025-12-01T10:00:00.000Z",
+      "updatedAt": "2026-03-20T12:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "204",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "304",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "105",
+      "properties": {
+        "closed_lost_reason": "Missing SSO integration",
+        "hs_is_closed_won": "false",
+        "hs_is_closed": "true",
+        "deal_currency_code": null,
+        "hs_v2_date_entered_current_stage": "2026-05-01T12:00:00.000Z",
+        "hs_object_id": "105",
+        "pipeline": "default",
+        "dealstage": "closedlost",
+        "dealname": "Eastfield seats",
+        "amount": "5000.00",
+        "hubspot_owner_id": "503",
+        "closedate": "2026-05-01T12:00:00.000Z",
+        "createdate": "2026-01-10T10:00:00.000Z",
+        "hs_lastmodifieddate": "2026-05-01T12:00:00.000Z"
+      },
+      "createdAt": "2026-01-10T10:00:00.000Z",
+      "updatedAt": "2026-05-01T12:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "companies": {
+          "results": [
+            {
+              "id": "205",
+              "type": "deal_to_company"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "305",
+              "type": "deal_to_contact"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "paging": {
+    "next": {
+      "after": "106",
+      "link": "https://api.hubapi.com/crm/v3/objects/deals?after=106"
+    }
+  }
+}

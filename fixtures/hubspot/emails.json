@@ -1,0 +1,115 @@
+{
+  "results": [
+    {
+      "id": "841",
+      "properties": {
+        "hs_timestamp": "2026-11-20T11:00:00.000Z",
+        "hs_email_direction": "EMAIL",
+        "hs_createdate": "2026-11-20T11:00:00.000Z"
+      },
+      "createdAt": "2026-11-20T11:00:00.000Z",
+      "updatedAt": "2026-11-20T11:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "101",
+              "type": "email_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "301",
+              "type": "email_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "201",
+              "type": "email_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "842",
+      "properties": {
+        "hs_timestamp": "2026-11-02T11:00:00.000Z",
+        "hs_email_direction": "EMAIL",
+        "hs_createdate": "2026-11-02T11:00:00.000Z"
+      },
+      "createdAt": "2026-11-02T11:00:00.000Z",
+      "updatedAt": "2026-11-02T11:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "102",
+              "type": "email_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "302",
+              "type": "email_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "202",
+              "type": "email_to_company"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "843",
+      "properties": {
+        "hs_timestamp": "2026-11-25T15:00:00.000Z",
+        "hs_email_direction": "INCOMING_EMAIL",
+        "hs_createdate": "2026-11-25T15:00:00.000Z"
+      },
+      "createdAt": "2026-11-25T15:00:00.000Z",
+      "updatedAt": "2026-11-25T15:00:00.000Z",
+      "archived": false,
+      "associations": {
+        "deals": {
+          "results": [
+            {
+              "id": "102",
+              "type": "email_to_deal"
+            }
+          ]
+        },
+        "contacts": {
+          "results": [
+            {
+              "id": "302",
+              "type": "email_to_contact"
+            }
+          ]
+        },
+        "companies": {
+          "results": [
+            {
+              "id": "202",
+              "type": "email_to_company"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

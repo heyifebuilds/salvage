@@ -1,0 +1,13 @@
+{
+  "portalId": 9990001,
+  "accountType": "STANDARD",
+  "timeZone": "Europe/London",
+  "companyCurrency": "GBP",
+  "additionalCurrencies": [
+    "EUR"
+  ],
+  "utcOffset": "+00:00",
+  "utcOffsetMilliseconds": 0,
+  "uiDomain": "app-eu1.hubspot.com",
+  "dataHostingLocation": "eu1"
+}

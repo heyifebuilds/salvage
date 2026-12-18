@@ -102,7 +102,7 @@ async function welcome() {
 /** How to get a read key, per CRM. HubSpot, Attio and Close are not yet checked against a real account. */
 const KEY_STEPS = {
   pipedrive: ['In Pipedrive, click your name at the top right, then Company settings.', 'Click Personal preferences, then API. Or open app.pipedrive.com/settings/api.', 'Copy your token.', 'Paste it into Claude Desktop when it asks, or in Settings, Desktop app, Extensions, Salvage.'],
-  hubspot: ['In HubSpot, go to Settings, Integrations, Private apps (or Development, Legacy apps).', 'Create an app with read scopes only: deals, companies, contacts, owners.', 'Copy its access token.', 'Paste it into Claude Desktop as the HubSpot token, in Settings, Desktop app, Extensions, Salvage.'],
+  hubspot: ['In HubSpot, open Development and make a Service Key, or use an existing private app (new private apps stopped on 26 Oct 2026).', 'Give it read scopes only: deals, companies, contacts, owners.', 'Copy its token.', 'Paste it into Claude Desktop as the HubSpot token, in Settings, Desktop app, Extensions, Salvage.'],
   attio: ['In Attio, an admin opens Workspace settings, Developers.', 'Create an access token with read scopes only: records, object configuration, notes, tasks, user management.', 'Copy the token.', 'Paste it into Claude Desktop as the Attio token, in Settings, Desktop app, Extensions, Salvage.'],
   close: ['In Close, go to Settings, Developer, API keys.', 'Create a new API key.', 'Copy the key.', 'Paste it into Claude Desktop as the Close API key, in Settings, Desktop app, Extensions, Salvage.'],
 };
