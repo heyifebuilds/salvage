@@ -187,6 +187,8 @@ With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRI
 
 ---
 
-Salvage is free and open source under the Apache-2.0 licence. Its numbers are estimates from your own data. It is not legal, financial or marketing-compliance advice: you decide every follow-up and follow the rules that apply to you. Provided as is.
+Estimates from your own CRM and billing data, using the rules shown. They are not financial, legal or accounting advice. Check before you act. Provided as is under Apache-2.0, without warranty. Not affiliated with Pipedrive or Stripe.
+
+You decide all outreach and follow the rules that apply to you.
 
 Questions: hello@heyife.io. A security problem: [security contact]. Source: github.com/heyifebuilds/salvage.
