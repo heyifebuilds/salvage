@@ -2,7 +2,7 @@
   "name": "@heyife/salvage",
   "mcpName": "io.github.heyifebuilds/salvage",
   "version": "0.1.5",
-  "description": "Shows what your stalled and lost CRM deals are worth, in your currency. Quick mode uses the CRM you already connected in Claude; full mode reads Pipedrive, HubSpot, Attio or Close with a read-only key (HubSpot, Attio and Close not yet checked against a real account). A local MCP server for Claude. Nothing is sent to heyife.",
+  "description": "Shows what your stalled and lost CRM deals are worth, in your currency. Quick mode uses the CRM you already connected in Claude; full mode reads Pipedrive, HubSpot, Attio or Close with a key of your own; Salvage only reads (HubSpot, Attio and Close not yet checked against a real account). A local MCP server for Claude. Nothing is sent to heyife.",
   "keywords": [
     "mcp",
     "mcp-server",

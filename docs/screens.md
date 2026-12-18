@@ -17,7 +17,7 @@ The mock-ups load Google Fonts from a CDN. The real dashboard must not (CSP `def
 | Welcome | M1 | Two plates: try the demo (peek £212,400 with split bar) / scan yours (Pipedrive key steps, "Stuck?" details). Optional Stripe and changelog row. "Runs on your machine. Nothing leaves it." |
 | Quick setup | M1 | Backfill progress (records, token meter of 20 offcuts), 1 Stages toggles, 2 Lost reasons selects, 3 Who sells, 4 Labels, 5 What you've shipped (up to 10). "Approve and scan" saves version 1 |
 | Reveal | M1 | Label, chrome headline number (IBM Plex Mono, chrome gradient), "is stalled or leaking in your CRM.", split bar (leaking solid / stalled hatched), legend, realistic line, untracked, 3 proof lines with rule tag, CTA, What's holding this back (3 cause plates), close, footer. M1 button: "See the 10 to reopen this week" |
-| Leak list + Deal detail | M1 | Header £, filters (All, Leaking, Idle, by rule, rep), rows grouped by bucket: mark, deal, org · rep · age, £, confidence bars, rule tag, reason, "Open in Pipedrive" + one state slot (Send as task / In queue / Check first / progress). Detail: why, evidence quote, timeline, task preview, draft, Not right? |
+| Leak list + Deal detail | M1 | Header £, filters (All, Leaking, Stalled, by rule, rep), rows grouped by bucket: mark, deal, org · rep · age, £, confidence bars, rule tag, reason, "Open in Pipedrive" + one state slot (Send as task / In queue / Check first / progress). Detail: why, evidence quote, timeline, task preview, draft, Not right? |
 | Get help | M1 | Heading, one line that Salvage sends nothing, "Talk to Michael" button to the heyife.io form, "Your scan stays on this machine." Replaced the Share screen on 14 Dec (see Spec, Get help). The mock-up shows it |
 | Approval queue | v2 | "N waiting. Nothing goes to Pipedrive until you say yes." Rep batches, flagged item, Check before it counts, How we count (settings diff), Done this week with Undo, toast |
 | Weekly diff | v2 | Headline change, what came back, in hand with reps, new this week, sharpen prompt. Marks must follow the Build brief "Weekly diff marks" table (the mock uses the solid offcut for "wrote back", which that table forbids) |
@@ -146,7 +146,7 @@ is stalled or leaking in your CRM.
 £38,900
 leaking now
 £173,500
-idle
+stalled
 from
 61
 leaks
@@ -182,7 +182,7 @@ Counted by code from your Pipedrive and Stripe. Nothing was sent to heyife.
 61 leaks · about £41k realistic
 All
 Leaking
-Idle
+Stalled
 L2
 Lost for SSO
 Q1
@@ -205,9 +205,9 @@ Preview
 Revenue Leak Scan: £212k
 Scan 14 Dec 2026 · app 2.0.0 · Sift check passed
 Pipedrive · 4 of 4 sellers seen · Stripe connected
-£212,400 idle or leaking
+£212,400 stalled or leaking
 Leaking  £38,900
-Idle     £173,500
+Stalled  £173,500
 Untracked £10,800 (not in the total)
 Flagged  9, not counted yet
 By rule

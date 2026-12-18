@@ -1,6 +1,6 @@
 # Salvage by heyife
 
-Salvage shows what your stalled and lost deals are worth, in your currency, the one your CRM uses. Try it in two minutes with the CRM you already connected in Claude, or give it a read-only key for the full picture. It reads Pipedrive, HubSpot, Attio, Close or any CRM you have connected in Claude. It runs on your own computer, inside Claude. Nothing is sent to heyife, not even a summary.
+Salvage shows what your stalled and lost deals are worth, in your currency, the one your CRM uses. Try it in two minutes with the CRM you already connected in Claude, or give it a key of your own for the full picture. It reads Pipedrive, HubSpot, Attio, Close or any CRM you have connected in Claude. It runs on your own computer, inside Claude. Nothing is sent to heyife, not even a summary.
 
 Free and open source under Apache-2.0.
 
@@ -25,7 +25,7 @@ If you mark a finding "Not right?", it stays out of the total in later scans too
 
 **Quick mode: no key, no setup.** If you already connected your CRM in Claude (HubSpot, Pipedrive, Attio, Close or another), ask Claude to "run a Salvage quick scan". Claude reads your deals through that connection and hands them to Salvage. Salvage runs the same rules as full mode and does all the counting. It reads nothing itself, sends nothing and saves nothing. The answer says what it couldn't see, such as deals with no stage date.
 
-**Full mode: the exact picture.** Give Salvage a read-only key for your CRM. It reads every deal and its whole history, so the numbers are exact, and it can't change anything in your CRM. Scans are saved, so the next one shows which deals moved off the list. You also get the dashboard.
+**Full mode: the exact picture.** Give Salvage a key for your CRM, read only where your CRM offers it (a Pipedrive token can't be limited). It reads every deal and its whole history, so the numbers are exact. Salvage only reads; it never writes to your CRM. Scans are saved, so the next one shows which deals moved off the list. You also get the dashboard.
 
 Start with quick mode. Move to full mode when you want exact numbers, a big pipeline read in seconds, or a key that can only read.
 

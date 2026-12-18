@@ -21,7 +21,7 @@ export const QUICK_MAX_ROWS = 25;
 export { LOST_GROUPS };
 
 /** Stage names that usually mean "waiting on the buyer". The founder can name their own. */
-const WAITING_STAGE = /proposal|quote|contract|negotiat|pricing|offer|sent/i;
+const WAITING_STAGE = /\b(proposals?|quotes?|quoted|contracts?|negotiat\w*|pricing|offers?|sent)\b/i;
 
 /**
  * A deal as Claude passes it in, read from any CRM. Ids are the CRM's own, kept as text.
@@ -90,6 +90,24 @@ export function quickTime(v, tz) {
   return new Date(ms).toISOString();
 }
 
+/** 'Jun 2026' from 'YYYY-MM-DD'. @param {unknown} d */
+const month = (d) => (typeof d === 'string' && isValidDate(d.slice(0, 10))
+  ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
+  : null);
+
+/**
+ * Why a deal is on the list, in plain words, built from the finding's numbers. Code writes it,
+ * so it says the same thing every time.
+ * @param {string} rule @param {Record<string, any>} x
+ */
+export function whyLine(rule, x) {
+  if (rule === 'Q1') return `Proposal stalled, nothing for ${x.days_quiet} days`;
+  if (rule === 'L1') return `Lost on ${x.reason_group === 'budget' ? 'budget' : 'timing'}${month(x.lost_on) ? `, ${month(x.lost_on)}` : ''}`;
+  if (rule === 'L2') return `Lost for a feature that shipped${month(x.shipped_on) ? ` ${month(x.shipped_on)}` : ''}`;
+  if (rule === 'L3') return `Asked to come back${month(x.revisit_on) ? ` ${month(x.revisit_on)}` : ' later'}`;
+  return rule;
+}
+
 /** Settings errors, in the names the team used in rules. @param {string} e */
 const ruleWords = (e) => e
   .replace(/thresholds\.quiet_days/g, 'stalled_after_days')
@@ -147,18 +165,24 @@ export function quickCrm(input, o = {}) {
   const out = [];
   /** @type {Map<number, { url: string | null, crm_id: string }>} */
   const refs = new Map();
-  const gaps = { no_created: 0, no_stage_time: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0, duplicates: 0 };
+  const gaps = { no_created: 0, no_stage_time: 0, no_dates: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0 };
+  /** @type {Set<string>} */
+  const repeated = new Set();
 
   for (const d of deals) {
     const id = /** @type {number} */ (dealIds.get(String(d.id)));
-    if (refs.has(id)) { gaps.duplicates += 1; continue; } // the same deal twice: keep the first
+    if (refs.has(id)) { repeated.add(String(d.id)); continue; } // the same deal again: keep the first
     const created = at(d.created_at);
-    if (!created) gaps.no_created += 1;
     const status = d.status === 'won' || d.status === 'lost' ? d.status : 'open';
     const stageAt = at(d.stage_entered_at);
     const activityAt = at(d.last_activity_at);
     const lostAt = status === 'lost' ? at(d.lost_at) : null;
-    if (status === 'open' && !stageAt) gaps.no_stage_time += 1;
+    // Neither date: its age can't be known, so it is never stalled. Say so, once.
+    if (status === 'open' && !stageAt && !created) gaps.no_dates += 1;
+    else {
+      if (status === 'open' && !stageAt) gaps.no_stage_time += 1;
+      if (!created && !(status === 'open' && !stageAt)) gaps.no_created += 1;
+    }
     if (status === 'open' && !activityAt) gaps.no_activity_time += 1;
     if (status === 'lost' && !lostAt) gaps.lost_no_time += 1;
     const value = typeof d.value === 'number' && Number.isFinite(d.value) && d.value > 0 ? d.value : null;
@@ -224,7 +248,7 @@ export function quickCrm(input, o = {}) {
   /** @type {import('../crm/model.js').Crm} */
   const crm = { deals: out, activities, notes, people: [], orgs };
   const waitingNames = stageNames.filter((s) => waiting.includes(key(s)));
-  return { crm, settings, refs, gaps, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
+  return { crm, settings, refs, gaps, repeated: repeated.size, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
 }
 
 /** @param {unknown} tz */
@@ -247,8 +271,10 @@ function validZone(tz) {
 export function quickScan(input, o = {}) {
   const now = o.now ?? new Date().toISOString();
   const m = quickCrm(input, { now });
-  const asOf = typeof input.as_of === 'string' && isValidDate(input.as_of) ? input.as_of : localDate(now, m.settings.time_zone);
-  const crmName = cleanUntrusted(input.crm || 'your CRM', 40);
+  const asOfOk = typeof input.as_of === 'string' && isValidDate(input.as_of);
+  const asOf = asOfOk ? /** @type {string} */ (input.as_of) : localDate(now, m.settings.time_zone);
+  // A short plain label, not a sentence: it is CRM-side text that ends up in Claude's answer.
+  const crmName = cleanUntrusted(input.crm || '', 40).replace(/[^\p{L}\p{N} .&'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim() || 'your CRM';
   const scan = runScan(m.crm, m.settings, asOf, { crmName, v2: false });
   const cur = m.settings.base_currency;
   const byId = new Map(m.crm.deals.map((d) => [d.id, d]));
@@ -264,6 +290,7 @@ export function quickScan(input, o = {}) {
         deal: { untrusted_text: d.title ?? '' },
         rule_id: it.rule_id,
         rule: RULE_NAMES[/** @type {keyof typeof RULE_NAMES} */ (it.rule_id)] ?? it.rule_id,
+        why: whyLine(it.rule_id, it.finding.numbers ?? {}),
         // No exchange rate: show the deal's own amount in its own currency, not 0.
         value: it.listed_reason === 'no_fx_rate' && d.value != null ? moneyUnits(d.value, d.currency ?? undefined) : money(it.full_value_pence, cur),
         counted: it.value_pence > 0,
@@ -296,12 +323,15 @@ export function quickScan(input, o = {}) {
   const its = (/** @type {number} */ k) => (k === 1 ? 'its' : 'their');
   const otherCurrency = scan.items.filter((it) => it.listed_reason === 'no_fx_rate').length;
   if (m.truncated) blind.push(`${n(m.truncated, 'deal', 'deals')} over the ${QUICK_MAX_DEALS} limit ${was(m.truncated)} left out.`);
-  if (m.gaps.duplicates) blind.push(`${n(m.gaps.duplicates, 'deal was', 'deals were')} passed twice, so the copy was left out.`);
+  if (!m.zoneOk) blind.push(`Time zone not recognised, so ${m.settings.time_zone} was used.`);
+  if (typeof input.as_of === 'string' && !asOfOk) blind.push(`${cleanUntrusted(input.as_of, 10)} is not a real date, so today (${asOf}) was used.`);
+  if (m.repeated) blind.push(`${n(m.repeated, 'deal was', 'deals were')} passed more than once; the extra copies were left out.`);
+  if (m.gaps.no_dates) blind.push(`${n(m.gaps.no_dates, 'open deal', 'open deals')} had no created or stage date, so ${m.gaps.no_dates === 1 ? 'it was' : 'they were'} not checked.`);
   if (!m.waitingNames.length) blind.push('No stage looked like "waiting on the buyer" (proposal, quote, contract), so stalled proposals were not checked. Name the stages to check them.');
   if (m.gaps.no_stage_time) blind.push(`${n(m.gaps.no_stage_time, 'open deal', 'open deals')} had no stage date, so ${its(m.gaps.no_stage_time)} age was counted from when ${m.gaps.no_stage_time === 1 ? 'it was' : 'they were'} created.`);
   if (m.gaps.no_activity_time) blind.push(`${n(m.gaps.no_activity_time, 'open deal', 'open deals')} had no last activity date, so a recent call or email may have been missed.`);
   if (m.gaps.lost_no_time) blind.push(`${n(m.gaps.lost_no_time, 'lost deal', 'lost deals')} had no lost date and ${m.gaps.lost_no_time === 1 ? 'was' : 'were'} not checked.`);
-  if (m.gaps.no_created) blind.push(`${n(m.gaps.no_created, 'deal', 'deals')} had no created date, so ${m.gaps.no_created === 1 ? 'it' : 'they'} could only be checked from ${its(m.gaps.no_created)} stage date.`);
+  if (m.gaps.no_created) blind.push(`${n(m.gaps.no_created, 'deal', 'deals')} had no created date.`);
   if (m.gaps.no_value) blind.push(`${n(m.gaps.no_value, 'deal', 'deals')} had no value, so ${m.gaps.no_value === 1 ? 'it is' : 'they are'} listed at 0 if found.`);
   if (otherCurrency) blind.push(`${n(otherCurrency, 'deal', 'deals')} in another currency ${otherCurrency === 1 ? 'is' : 'are'} listed in ${otherCurrency === 1 ? 'its' : 'their'} own currency but not counted.`);
 
@@ -316,7 +346,7 @@ export function quickScan(input, o = {}) {
       stalled_after_days: m.settings.thresholds.quiet_days,
       lost_revisit_months: [m.settings.thresholds.lost_min_months, m.settings.thresholds.lost_max_months],
       lost_reason_groups: Object.entries(m.settings.lost_reasons.map).map(([reason, group]) => ({ reason: { untrusted_text: reason }, group })),
-      own: Boolean(input.rules && Object.keys(input.rules).length),
+      own: Boolean(input.rules && (input.rules.stalled_after_days != null || input.rules.lost_revisit_from_months != null || input.rules.lost_revisit_to_months != null || Object.keys(input.rules.lost_reason_groups ?? {}).length)),
     },
     headline: {
       stalled_or_lost: money(scan.headline.idle_pence, cur),
@@ -329,6 +359,6 @@ export function quickScan(input, o = {}) {
     rows,
     more: Math.max(0, scan.items.length - rows.length),
     quick_mode_could_not_see: blind,
-    full_mode: `Quick mode read ${n(m.crm.deals.length, 'deal', 'deals')} through ${crmName}'s own connection, with only the latest activity on each. Full mode reads every deal and its whole history with a key of your own, so the numbers are exact. Salvage only reads, in both modes.`,
+    full_mode: `Quick mode read ${n(m.crm.deals.length, 'deal', 'deals')} through ${crmName}'s own connection, and saw only the latest activity on each. Full mode reads every deal's whole history with a key of your own, so the numbers are exact. Salvage only reads, in both modes.`,
   };
 }

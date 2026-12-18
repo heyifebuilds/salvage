@@ -14,7 +14,7 @@ Full HTML: `design/brand/index.html`, `design/components/index.html`, shared sha
 - Palette, monochrome only: off-white `#f4f4f6` (marks, headlines), silver `#c9d1db` (hairlines, details, sheen light), graphite `#4a4f57` (sheen dark band, quiet borders), near-black `#0a0a0b` (ground). App plates `#101012` / `#151518`, body `#cfcfd4`, mute `#8e8e96`. No other colours. Spec's red and amber become an inverted plate (red) and a silver edge (amber).
 - Type: Funnel Display 500 headings (tight tracking), Funnel Sans body and buttons (600 for buttons), IBM Plex Mono 500 for every £, count and date (tabular figures) and small uppercase labels (11 to 12.5px, tracking .08em).
 - Chrome only on the headline £ number. Every other £ is flat.
-- Status marks are cut from the offcut: leaking = solid, idle = outline, untracked = dashed, flagged = split. Confidence = 3 signal bars. Rule tag = mono id in a hairline box.
+- Status marks are cut from the offcut: leaking = solid, stalled = outline, untracked = dashed, flagged = split. Confidence = 3 signal bars. Rule tag = mono id in a hairline box.
 - State without colour: solid, outline, dashed, split, dimmed.
 - Melts only: logo on load, a write landing (arrow to check), toggles opening. Rows, bars, filters move rigidly or not at all. Reduced motion: instant swaps, no sheen.
 - Hover is light on steel: border sharpens, one sheen. No shadows, no lifting. Focus: 2px silver outline, 3px offset.
@@ -32,13 +32,13 @@ is stalled or leaking in your CRM.
 £38,900
 leaking now
 £173,500
-idle
+stalled
 from
 61
 leaks
 If you win back a normal share:
 about £41k
-10% idle · 60% leaking
+10% stalled · 60% leaking
 Beside it, not in it
 £10,800
 untracked: paying, not in Pipedrive
@@ -46,7 +46,7 @@ untracked: paying, not in Pipedrive
 flagged for a human look
 Compact · Leak list header
 £212,400
-idle + leaking · about £41k realistic
+stalled + leaking · about £41k realistic
 Rules
 Chrome only here. Every other £ is flat.
 Status marks
@@ -54,7 +54,7 @@ All cut from the offcut. Solid is moving, outline is still, split needs a look.
 Bucket
 Leaking
 B1 B3
-Idle
+Stalled
 L Q C F
 Untracked
 B2
@@ -79,7 +79,7 @@ F1
 Mono ID in a hairline box
 Chips
 Leaking
-Idle
+Stalled
 Demo
 Too few to judge
 Filled is loud, dashed is not real
@@ -190,7 +190,7 @@ Tamsin & Co
 Replied
 Cut markers from the site timeline. Approving a task never moves the £; only a reply, reopen, win or payment does.
 Leak type bars
-Leaking in solid steel, idle in hatched stock.
+Leaking in solid steel, stalled in hatched stock.
 By rule · £ and count
 Untracked, not in total
 £10,800
@@ -215,7 +215,7 @@ Leo
 Ana
 All
 Leaking
-Idle
+Stalled
 Q1
 No reply
 L2

@@ -41,7 +41,10 @@ for (const [label, env, want] of [
       { id: '9', title: 'Acme', status: 'open', value: 5000, currency: 'GBP', stage: 'Proposal', stage_entered_at: '2026-10-01T09:00:00Z', created_at: '2026-09-01T09:00:00Z' },
     ] } });
     assert.equal(/** @type {any} */ (q.structuredContent).rows[0].rule_id, 'Q1');
-    assert.match(/** @type {any} */ (q.content)[0].text, /Quick scan of 1 deal from HubSpot/);
+    const said = /** @type {any} */ (q.content)[0].text;
+    assert.match(said, /^\*\*£5,000 worth a look\*\* in HubSpot: 1 stalled or lost deal, from 1 read\./);
+    assert.match(said, /\| Deal \| Why it’s on the list \| Value \|/);
+    assert.match(said, /\| "Acme" \| Proposal stalled, nothing for 78 days \| £5,000 \|/);
 
     const { prompts } = await client.listPrompts();
     assert.deepEqual(prompts.map((x) => x.name), ['quick_scan']);

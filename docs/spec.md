@@ -195,12 +195,12 @@ Test CRM: 3,000 deals, 20,000 activities, 6,000 notes, 4,000 persons, 1,500 orgs
 
 **Currency rule · decided 14 Dec (overrides any GBP-only line in this spec).** Money shows in the CRM's own currency, not always £. The base currency is the one most deals are in, so they count without a rate. A tie, or no deals, goes to the Pipedrive user's `default_currency` from `GET /api/v1/users/me`. Other currencies are handled as before: fixed rates in settings, else left out with "Add a rate". Setups saved in GBP before 0.1.3 move to the CRM's currency on the next scan, unless rates were set. "£" in this spec's copy is the example for a GBP account; a USD account reads "$212,400". Fields named `_pence` hold hundredths of the base currency.
 
-One headline: idle + leaking. Each deal, invoice or org is counted once, in the bucket that ranks highest.
+One headline: stalled (bucket key idle) + leaking. Each deal, invoice or org is counted once, in the bucket that ranks highest.
 
 | Bucket | Rules | Meaning | In headline |
 | --- | --- | --- | --- |
 | Leaking | B3, B1 | Money owed or slipping away now | Yes |
-| Idle | L2, L3, L1, C1, Q1, F1 | Money that could be won back with a nudge | Yes |
+| Stalled (key idle) | L2, L3, L1, C1, Q1, F1 | Money that could be won back with a nudge | Yes |
 | Untracked | B2 | Paying customers the CRM cannot see | No, shown beside it |
 | Flagged | Unmatched billing, inferred-only reasons not yet approved | Needs a human look | No |
 
@@ -393,7 +393,7 @@ Nine screens on `localhost` in v2 (Leak list and Deal detail count as one), in t
 | Welcome · M1 | What is this? | No data yet | Two paths: try the demo or connect Pipedrive. Pipedrive key steps inline. Stripe and changelog marked optional | Try the demo / Connect |
 | Quick setup · M1 | Is it reading my CRM right? | After a key | Backfill progress with records and tokens used. Then stage map, lost-reason groups, sellers, labels and up to 10 features, about 3 minutes | Approve and scan |
 | Reveal · M1 | How much is stalled or leaking? | First scan only | Headline, 3 proof lines, What's holding this back | M1: See the 10 to reopen this week (Leak list, top 10). v2: Plan follow-ups for these 10 (10 tasks to the queue, no drafts). Get help |
-| Leak list · M1 | Which deals? | Any time | Big £ idle + leaking, expected value under it. One row per finding: rule, deal, £, confidence dot, age. v2 adds progress: in hand, chased, replied. Filter by rule, bucket and rep | Open a deal |
+| Leak list · M1 | Which deals? | Any time | Big £ stalled + leaking, expected value under it. One row per finding: rule, deal, £, confidence dot, age. v2 adds progress: in hand, chased, replied. Filter by rule, bucket and rep | Open a deal |
 | Deal detail · M1 (why-now, draft and actions: v2) | Is this one real? What do I say? | From a row | Timeline of stage changes, activities, notes. Evidence with the exact quote. Billing match. v2: why-now, draft with Copy, task preview | Not right? · v2: Add task, Edit, Skip (no deal notes, 14 Dec) |
 | Approval queue · v2 | What am I agreeing to? | Items waiting, or focus=queue | Settings rounds, Check these, Follow-ups by rep with dry-run previews, Done this week (see Approval experience) | Approve a round, a rep batch or one item. Reject. Undo. Copy a note for reps |
 | Sharpen your number · v2 | How do I make it truer? | Gaps exist | Coverage: each source, reps seen, email coverage, what each gap unlocks with counts. Interview rounds A, B, C with done or not | Add source / Copy "sharpen my number" to say to Claude |
@@ -438,7 +438,7 @@ Numbers come only from the `scans` and `findings` tables. Thin samples (under 20
 
 | Write | Call | Tokens | What we send | Undo call | Tokens |
 | --- | --- | --- | --- | --- | --- |
-| Task | `POST /api/v2/activities` | 5 | `subject` ("Follow up: quiet proposal"), `type` (the task key from activity types, else call), `owner_id` = deal owner, `deal_id`, participants \[{person\_id, primary: true}\] for the deal's person, `due_date` = next working day, at most 3 per rep a day (see Approval experience), `done` false, `note` = why-now plus the draft headed "Draft, not sent", filled into a fixed HTML template with every value escaped (Text written into Pipedrive) | GET /api/v2/activities/{id} (1) to compare update\_time, then `DELETE /api/v2/activities/{id}` (soft delete; gone for good after 30 days) | 3 |
+| Task | `POST /api/v2/activities` | 5 | `subject` ("Follow up: proposal stalled {n} days"), `type` (the task key from activity types, else call), `owner_id` = deal owner, `deal_id`, participants \[{person\_id, primary: true}\] for the deal's person, `due_date` = next working day, at most 3 per rep a day (see Approval experience), `done` false, `note` = why-now plus the draft headed "Draft, not sent", filled into a fixed HTML template with every value escaped (Text written into Pipedrive) | GET /api/v2/activities/{id} (1) to compare update\_time, then `DELETE /api/v2/activities/{id}` (soft delete; gone for good after 30 days) | 3 |
 
 **Retry safety.** Every task note ends "Added by Revenue Leak Scan \[rls:{action\_id}\]". Pipedrive documents no idempotency key for these calls (unverified). After a timeout code never re-sends blind: it lists the deal's activities changed since the send (`GET /api/v2/activities?deal_id=&updated_since=`) and looks for the tag first. API-token writes also count against a daily POST/PUT allowance shown in `x-daily-requests-left`; its size is unverified, so writes stop when it reads under 50.
 
@@ -593,7 +593,7 @@ All words are built by code from the scan. Claude may reword the why-now on a de
 | --- | --- |
 | Label | FIRST SCAN · 14 DEC 2026 |
 | Headline | **£212,400 is stalled or leaking in your CRM.** |
-| Under it | £38,900 leaking now · £173,500 idle · from 61 leaks |
+| Under it | £38,900 leaking now · £173,500 stalled · from 61 leaks |
 | Realistic | If you win back a normal share: about £41k |
 | Line 1 | 7 deals were lost for SSO. You shipped SSO in June. £64,000. |
 | Line 2 | 9 proposals have had no reply for 14+ days. £41,000. |
