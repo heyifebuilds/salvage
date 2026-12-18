@@ -42,7 +42,7 @@
     "hubspot_token": {
       "type": "string",
       "title": "HubSpot access token (not yet checked against a real account)",
-      "description": "Optional. Use instead of Pipedrive: a HubSpot private app token with read scopes only. Fill in one CRM.",
+      "description": "Optional. Use instead of Pipedrive: a HubSpot Service Key or existing private app token, read scopes only. Fill in one CRM.",
       "sensitive": true,
       "required": false
     },

@@ -90,7 +90,7 @@ Click **Approve and scan**.
 
 - **The reveal.** One number: how much is <!-- m1 -->idle in your lost and quiet deals<!-- /m1 --><!-- v2 -->idle or leaking in your CRM<!-- /v2 -->. Under it, three lines that name your deals and say why, such as "9 proposals have had no reply for 14+ days. £41,000." Every number opens to the deals behind it.
 - **An assumption, labelled as one**, beside the headline: we assume 10% of idle and 60% of leaking value is recoverable, shown with the raw total.
-- **The leak list.** One row per deal, with its £, how sure Salvage is, and why it was flagged. Every row has **Open in Pipedrive**.
+- **The leak list.** One row per deal, with its value in your currency, how sure Salvage is, and why it was flagged. Every row has **Open in Pipedrive**.
 - **Not right?** on every finding. Say why (handled outside the CRM, bad data, or not a real deal) and it leaves your total at once.
 - **What's holding this back.** Up to 3 causes, such as "Proposals have no follow-up rule", each with a fix.
 
@@ -183,7 +183,7 @@ If you use Claude Code or another MCP client, you can run Salvage from npm with 
 claude mcp add salvage -- npx -y @heyife/salvage@0.1.5
 ```
 
-With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that in its own config file rather than your keychain, so use the Claude Desktop install if that matters to you. Your data lives in a folder called Salvage in your home folder, or wherever `SALVAGE_DATA_DIR` points.
+With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. For HubSpot, Attio or Close (not yet checked against a real account), set `SALVAGE_HUBSPOT_TOKEN`, `SALVAGE_ATTIO_TOKEN` or `SALVAGE_CLOSE_API_KEY` instead: one CRM per install. Your client keeps that in its own config file rather than your keychain, so use the Claude Desktop install if that matters to you. Your data lives in a folder called Salvage in your home folder, or wherever `SALVAGE_DATA_DIR` points.
 
 ---
 

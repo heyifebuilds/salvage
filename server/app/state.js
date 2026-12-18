@@ -24,7 +24,7 @@ export const SYNC_COPY = {
   own_cap: 'Paused to leave room for your other tools. Resumes tomorrow, or raise the cap in Settings.',
   cloudflare_403: 'Pipedrive asked us to slow down. Trying again in 24 hours.',
   budget_floor: "Paused: today's Pipedrive API allowance is nearly used up. We'll finish after midnight. Nothing is lost.",
-  no_token: 'Add your Pipedrive token in Claude Desktop: Settings, Desktop app, Extensions, Salvage. Then ask Claude to run your scan.',
+  no_token: 'Add your CRM key (Pipedrive, HubSpot, Attio or Close) in Claude Desktop: Settings, Desktop app, Extensions, Salvage, or in your MCP client\'s settings for Salvage. Then ask Claude to run your scan.',
   api_error: 'Pipedrive gave an error. Nothing is lost. Try again in a few minutes.',
   shape_mismatch: "Pipedrive sent something we didn't expect, so we stopped to be safe. Nothing is lost.",
 };

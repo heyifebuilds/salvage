@@ -26,7 +26,7 @@ If you mark a finding "Not right?", it stays out of the total in later scans too
 | CRM | Status | Key |
 | --- | --- | --- |
 | Pipedrive | Checked against real accounts | `SALVAGE_PIPEDRIVE_TOKEN`: your personal API token |
-| HubSpot | Not yet checked against a real account | `SALVAGE_HUBSPOT_TOKEN`: a private app access token with read scopes |
+| HubSpot | Not yet checked against a real account | `SALVAGE_HUBSPOT_TOKEN`: a Service Key (Settings, Integrations, Service Keys) or an existing private app token, with read scopes for deals, companies, contacts, owners, notes, tasks, calls and meetings (email optional) |
 | Attio | Not yet checked against a real account | `SALVAGE_ATTIO_TOKEN`: a workspace access token with read scopes |
 | Close | Not yet checked against a real account | `SALVAGE_CLOSE_API_KEY`: an API key |
 

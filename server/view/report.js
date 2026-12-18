@@ -7,6 +7,7 @@ import { daysBetween } from '../util/dates.js';
 import { stripHtml } from '../util/text.js';
 import { money, roughK } from '../money/format.js';
 import { crmKind, crmName } from '../crm/names.js';
+import { cleanUntrusted } from '../util/untrusted.js';
 
 /** @typedef {import('../db/engine.js').Db} Db */
 
@@ -236,7 +237,7 @@ export function tieOut(s) {
 export function sinceLastLine(s) {
   const d = s.since_last;
   if (!d || !d.listed_before) return '';
-  return `Since your last scan: ${d.off_list} of ${d.listed_before} ${d.listed_before === 1 ? 'deal is' : 'deals are'} off the list, ${d.still_listed} still on it.`;
+  return `Since your last scan: ${d.off_list} of ${d.listed_before} ${d.listed_before === 1 ? 'deal' : 'deals'} ${d.off_list === 1 ? 'is' : 'are'} off the list, ${d.still_listed} still on it.`;
 }
 
 /**
@@ -289,7 +290,9 @@ function lineFor(rule, list, pence, s) {
     /** @type {Map<string, Row[]>} */
     const byFeature = new Map();
     for (const f of list) byFeature.set(String(f.numbers.feature), [...(byFeature.get(String(f.numbers.feature)) ?? []), f]);
-    const [feature, rows] = [...byFeature.entries()].sort((a, b) => sumOf(b[1]) - sumOf(a[1]) || a[0].localeCompare(b[0]))[0];
+    const [rawFeature, rows] = [...byFeature.entries()].sort((a, b) => sumOf(b[1]) - sumOf(a[1]) || a[0].localeCompare(b[0]))[0];
+    // Feature names can come from changelog text: cleaned, one line, capped before they go in a line.
+    const feature = cleanUntrusted(rawFeature, 60).replace(/\s+/g, ' ').trim();
     const shipped = String(rows[0].numbers.shipped_on);
     const k = rows.length;
     return {
