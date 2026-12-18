@@ -4,7 +4,7 @@
 // counting, Claude writes the words. Pure: reads nothing, sends nothing, saves nothing.
 
 import { runScan } from '../scan.js';
-import { defaultSettings } from '../settings/schema.js';
+import { defaultSettings, checkSettings, LOST_GROUPS } from '../settings/schema.js';
 import { guessGroup } from '../app/scanner.js';
 import { localDate } from '../util/dates.js';
 import { money } from '../money/format.js';
@@ -17,6 +17,8 @@ export const QUICK_MAX_DEALS = 2000;
 export const QUICK_MAX_NOTES = 5;
 /** Findings returned to Claude, biggest first. */
 export const QUICK_MAX_ROWS = 25;
+
+export { LOST_GROUPS };
 
 /** Stage names that usually mean "waiting on the buyer". The founder can name their own. */
 const WAITING_STAGE = /proposal|quote|contract|negotiat|pricing|offer|sent/i;
@@ -50,6 +52,13 @@ const WAITING_STAGE = /proposal|quote|contract|negotiat|pricing|offer|sent/i;
  * @property {string} [time_zone] IANA; default Europe/London
  * @property {string} [as_of] YYYY-MM-DD; default today in the time zone
  * @property {string[]} [waiting_stages] stage names that mean "waiting on the buyer"
+ * @property {QuickRules} [rules] the team's own dials, checked against the same limits as full mode
+ *
+ * @typedef {object} QuickRules
+ * @property {number} [stalled_after_days] days in a waiting stage with nothing since (default 14, 3 to 90)
+ * @property {number} [lost_revisit_from_months] a lost deal is worth a look from this many months (default 3)
+ * @property {number} [lost_revisit_to_months] ...until this many months (default 12)
+ * @property {Record<string, string>} [lost_reason_groups] lost reason text to group (timing, budget, feature, competitor, no_decision, do_not_contact, other)
  */
 
 /** @param {unknown} iso */
@@ -160,6 +169,20 @@ export function quickCrm(input, o = {}) {
     stages: { proposal: waiting.map((s) => /** @type {number} */ (stageIds.get(s))) },
     lost_reasons: { map: Object.fromEntries(reasons.map((r) => [r, guessGroup(/** @type {string} */ (r))])) },
   };
+  // The team's own dials. Same limits as full mode's Quick setup: a bad value is refused, not bent.
+  const r = input.rules ?? {};
+  const t = settings.thresholds;
+  if (r.stalled_after_days != null) t.quiet_days = r.stalled_after_days;
+  if (r.lost_revisit_from_months != null) t.lost_min_months = r.lost_revisit_from_months;
+  if (r.lost_revisit_to_months != null) t.lost_max_months = r.lost_revisit_to_months;
+  const ownGroups = Object.entries(r.lost_reason_groups ?? {});
+  for (const [text, group] of ownGroups) {
+    // Match the CRM's reason text the way the rules do: trimmed, any case.
+    const hit = reasons.find((x) => String(x).trim().toLowerCase() === text.trim().toLowerCase());
+    settings.lost_reasons.map[hit ?? text] = group;
+  }
+  const errs = checkSettings(settings);
+  if (errs.length) throw Object.assign(new Error(errs.join('; ')), { code: 'rules_refused', reasons: errs });
   /** @type {import('../crm/model.js').Crm} */
   const crm = { deals: out, activities, notes, people: [], orgs };
   const waitingNames = stageNames.filter((s) => waiting.includes(key(s)));
@@ -244,6 +267,12 @@ export function quickScan(input, o = {}) {
     currency: cur,
     read: { deals: m.crm.deals.length, open, lost, won: m.crm.deals.length - open - lost },
     waiting_stages: m.waitingNames.map((s) => ({ untrusted_text: s })),
+    rules_used: {
+      stalled_after_days: m.settings.thresholds.quiet_days,
+      lost_revisit_months: [m.settings.thresholds.lost_min_months, m.settings.thresholds.lost_max_months],
+      lost_reason_groups: Object.entries(m.settings.lost_reasons.map).map(([reason, group]) => ({ reason: { untrusted_text: reason }, group })),
+      own: Boolean(input.rules && Object.keys(input.rules).length),
+    },
     headline: {
       stalled_or_lost: money(scan.headline.idle_pence, cur),
       stalled_or_lost_pence: scan.headline.idle_pence,

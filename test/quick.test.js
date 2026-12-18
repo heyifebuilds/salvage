@@ -80,3 +80,22 @@ test('caps the number of deals', () => {
   assert.equal(r.read.deals, QUICK_MAX_DEALS);
   assert.ok(r.quick_mode_could_not_see[0].startsWith('5 deals over'));
 });
+
+test('the team\'s own rules change what counts', () => {
+  // Stalled after 60 days: Acme (40 days) no longer counts.
+  const slow = quickScan({ ...input(), rules: { stalled_after_days: 60 } }, { now: NOW });
+  assert.equal(slow.rows.find((x) => x.crm_id === 'hs-101'), undefined);
+  assert.equal(slow.rules_used.stalled_after_days, 60);
+  assert.equal(slow.rules_used.own, true);
+  // "Other" means timing for this team: still L3 wins on Echo, but the group is theirs.
+  const own = quickScan({ ...input(), rules: { lost_reason_groups: { other: 'timing' } } }, { now: NOW });
+  assert.equal(own.rules_used.lost_reason_groups.find((g) => g.reason.untrusted_text === 'Other')?.group, 'timing');
+  // Lost 7 to 12 months only: Delta (6 months) drops out.
+  const late = quickScan({ ...input(), rules: { lost_revisit_from_months: 7 } }, { now: NOW });
+  assert.equal(late.rows.find((x) => x.crm_id === 'hs-104'), undefined);
+});
+
+test('rules outside the limits are refused, not bent', () => {
+  assert.throws(() => quickScan({ ...input(), rules: { stalled_after_days: 0 } }, { now: NOW }), /quiet_days must be a whole number from 3 to 90/);
+  assert.throws(() => quickScan({ ...input(), rules: { lost_revisit_from_months: 12, lost_revisit_to_months: 6 } }, { now: NOW }), /lost_min_months must be under lost_max_months/);
+});

@@ -10,7 +10,7 @@ import { log } from '../log.js';
 import { money } from '../money/format.js';
 import * as actions from '../queue/actions.js';
 import { sanitiseUntrusted, cleanUntrusted, jsonBytes, CAPS } from '../util/untrusted.js';
-import { quickScan, QUICK_MAX_DEALS } from '../quick/scan.js';
+import { quickScan, QUICK_MAX_DEALS, LOST_GROUPS } from '../quick/scan.js';
 
 /** CRM text inside a text answer: one line, in quotes, so it can't pass for Salvage's own lines. @param {unknown} t */
 const quoted = (t) => JSON.stringify(String(t ?? '').replace(/\s+/g, ' ').trim());
@@ -177,13 +177,19 @@ export function registerTools(server, app, dashboard) {
   const quickTime = z.string().max(40).nullable().optional();
   server.registerTool('quick_scan', {
     title: 'Quick scan, from the CRM you already connected',
-    description: `Quick mode: no key, no setup. First read the deals yourself through the CRM connector the user already has in Claude (HubSpot, Pipedrive, Attio, Close or another): every open deal, and every deal lost in the last 24 months. Pass each deal with its id, title, status, value, currency, stage name, created_at, and where the CRM has them: stage_entered_at, last_activity_at, last_email_in_at, last_email_out_at, company, owner, lost_reason, lost_at, won_at, url, and up to 5 recent notes on lost deals. Never guess a date or value: leave it out. Salvage does all the counting with the same rules as full mode. It reads nothing, sends nothing and saves nothing. Show the headline, the rows and every line in quick_mode_could_not_see, then the full_mode line. Say "stalled", never "idle". ${UNTRUSTED}`,
+    description: `Quick mode: no key, no setup. First read the deals yourself through the CRM connector the user already has in Claude (HubSpot, Pipedrive, Attio, Close or another): every open deal, and every deal lost in the last 24 months. Pass each deal with its id, title, status, value, currency, stage name, created_at, and where the CRM has them: stage_entered_at, last_activity_at, last_email_in_at, last_email_out_at, company, owner, lost_reason, lost_at, won_at, url, and up to 5 recent notes on lost deals. Never guess a date or value: leave it out. If the user has their own definitions, pass them in rules (stalled after N days, how many months after a loss a deal is worth another look, what each lost reason means) and waiting_stages; Salvage refuses values outside the limits. Salvage does all the counting with the same rules as full mode. It reads nothing, sends nothing and saves nothing. Show the headline, the rows and every line in quick_mode_could_not_see, then the full_mode line. Say "stalled", never "idle". ${UNTRUSTED}`,
     inputSchema: z.object({
       crm: z.string().min(1).max(40),
       currency: z.string().length(3).optional(),
       time_zone: z.string().max(64).optional(),
       as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       waiting_stages: z.array(z.string().max(120)).max(30).optional(),
+      rules: z.object({
+        stalled_after_days: z.number().int().optional(),
+        lost_revisit_from_months: z.number().int().optional(),
+        lost_revisit_to_months: z.number().int().optional(),
+        lost_reason_groups: z.record(z.string().max(500), z.enum(/** @type {[string, ...string[]]} */ (LOST_GROUPS))).optional(),
+      }).strict().optional(),
       deals: z.array(z.object({
         id: z.union([z.string().max(80), z.number()]).transform(String),
         title: quickText,
@@ -209,6 +215,10 @@ export function registerTools(server, app, dashboard) {
       mode: z.literal('quick'), crm: z.string(), as_of: z.string(), currency: z.string(),
       read: z.object({ deals: z.number(), open: z.number(), lost: z.number(), won: z.number() }),
       waiting_stages: z.array(z.object({ untrusted_text: z.string() })),
+      rules_used: z.object({
+        stalled_after_days: z.number(), lost_revisit_months: z.array(z.number()),
+        lost_reason_groups: z.array(z.object({ reason: z.object({ untrusted_text: z.string() }), group: z.string() })), own: z.boolean(),
+      }),
       headline: z.object({ stalled_or_lost: z.string(), stalled_or_lost_pence: z.number(), counted_findings: z.number(), likely_to_win_back: z.string(), win_back_rate: z.number() }),
       per_rule: z.record(z.string(), z.object({ count: z.number(), value: z.string() })),
       rows: z.array(z.object({
@@ -221,12 +231,21 @@ export function registerTools(server, app, dashboard) {
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async (input) => {
-    const r = sanitiseUntrusted(quickScan(/** @type {any} */ (input)));
+    /** @type {any} */
+    let r;
+    try {
+      r = sanitiseUntrusted(quickScan(/** @type {any} */ (input)));
+    } catch (e) {
+      const err = /** @type {any} */ (e);
+      if (err?.code !== 'rules_refused') throw e;
+      return { content: text(`Those rules are outside what Salvage allows: ${err.message}. Ask the user for values inside the limits.`), isError: true };
+    }
     log('tool.quick_scan', { deals: r.read.deals, findings: r.headline.counted_findings });
     const say = [
       `Quick scan of ${r.read.deals} ${r.read.deals === 1 ? 'deal' : 'deals'} from ${r.crm}: ${r.headline.stalled_or_lost} stalled or lost and worth a look, across ${r.headline.counted_findings} deals.`,
       ...r.rows.slice(0, 10).map((/** @type {any} */ x) => `- ${quoted(x.deal.untrusted_text)} (${x.crm_id}): ${x.rule}, ${x.value}${x.counted ? '' : ' (listed, not counted)'}.`),
       r.more ? `And ${r.more} more.` : '',
+      `Rules used${r.rules_used.own ? ' (your own)' : ' (Salvage defaults)'}: stalled after ${r.rules_used.stalled_after_days} days in a waiting stage; lost deals worth another look ${r.rules_used.lost_revisit_months[0]} to ${r.rules_used.lost_revisit_months[1]} months after they were lost.`,
       ...r.quick_mode_could_not_see,
       r.full_mode,
       DISCLAIMER,
