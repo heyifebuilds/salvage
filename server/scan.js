@@ -24,7 +24,8 @@ export const stripeFlag = () => process.env.SALVAGE_V2_STRIPE === '1';
  * @param {import('./rules/context.js').Crm} crm
  * @param {import('./settings/schema.js').Settings} settings
  * @param {string} asOf YYYY-MM-DD, the day rules count from
- * @param {{ billing?: import('./stripe/model.js').Billing | null, v2?: boolean, livemode?: boolean }} [o]
+ * @param {{ billing?: import('./stripe/model.js').Billing | null, v2?: boolean, livemode?: boolean, crmName?: string }} [o]
+ *   crmName: the CRM's name for labels such as "no reply logged in HubSpot" (default Pipedrive).
  *   billing: the local Stripe copy (v2). Used only when v2 is true (default: the SALVAGE_V2_STRIPE flag).
  */
 export function runScan(crm, settings, asOf, o = {}) {
@@ -35,7 +36,7 @@ export function runScan(crm, settings, asOf, o = {}) {
   const kept = new Set(customers.map((c) => c.id));
   const billing = all && { customers, subscriptions: all.subscriptions.filter(live), invoices: all.invoices.filter(live), disputes: all.disputes.filter((d) => d.customer_id != null && kept.has(d.customer_id)) };
   const bc = billing ? buildBillingContext(crm, billing, settings) : null;
-  const ctx = buildContext(crm, settings, asOf, bc ? { payingOrgs: bc.payingOrgs } : {});
+  const ctx = buildContext(crm, settings, asOf, { ...(bc ? { payingOrgs: bc.payingOrgs } : {}), crmName: o.crmName });
   const findings = [];
   const skipped = [];
   const results = Object.values(M1_RULES).map((rule) => rule(ctx));

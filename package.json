@@ -1,13 +1,16 @@
 {
   "name": "@heyife/salvage",
   "mcpName": "io.github.heyifebuilds/salvage",
-  "version": "0.1.4",
-  "description": "Finds money in lost and quiet Pipedrive deals and shows it in your currency. A local MCP server for Claude. Runs on your machine; nothing leaves it.",
+  "version": "0.1.5",
+  "description": "Finds money in lost and quiet CRM deals (Pipedrive; HubSpot, Attio and Close not yet checked against a real account) and shows it in your currency. A local MCP server for Claude. Runs on your machine; nothing leaves it.",
   "keywords": [
     "mcp",
     "mcp-server",
     "claude",
     "pipedrive",
+    "hubspot",
+    "attio",
+    "close-crm",
     "crm",
     "sales",
     "revenue",

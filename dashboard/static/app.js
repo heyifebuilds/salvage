@@ -43,7 +43,7 @@ async function loadState() {
   if (ct) ct.textContent = state.cloud_warning ?? '';
   document.getElementById('navq')?.classList.toggle('hidden', !state.writes || state.demo);
   const sync = /** @type {HTMLElement} */ (document.getElementById('sync'));
-  sync.textContent = state.demo ? 'Demo' : state.sync.running ? 'Reading Pipedrive…' : state.has_real_scan ? 'Pipedrive' : '';
+  sync.textContent = state.demo ? 'Demo' : state.sync.running ? `Reading ${state.crm}…` : state.has_real_scan ? state.crm : '';
 }
 
 const mark = (/** @type {string} */ bucket) => h('i', { class: `mk ${bucket === 'leaking' ? 'leak' : bucket === 'idle' ? 'idle' : 'flag'}`, 'aria-hidden': 'true' });
@@ -68,7 +68,7 @@ async function welcome() {
   const demoReveal = await api('/api/demo-peek');
   const connectMsg = h('p', { class: 'errl' });
   return h('div', { class: 'wl' },
-    h('div', { class: 'intro' }, h('h2', { class: 'h' }, 'See which lost and quiet deals to reopen, in pounds.')),
+    h('div', { class: 'intro' }, h('h2', { class: 'h' }, 'See which lost and quiet deals to reopen, in your currency.')),
     state.cloud_warning && h('p', { class: 'warn' }, state.cloud_warning),
     h('div', { class: 'paths' },
       h('div', { class: 'plate' },
@@ -77,12 +77,8 @@ async function welcome() {
         h('div', { class: 'btns' }, h('button', { class: 'fbtn sheen', type: 'button', onclick: async () => { await api('/api/view', { view: 'demo' }); location.hash = '#reveal'; } }, 'See the demo scan'), h('span', { class: 'small' }, 'No key needed'))),
       h('div', { class: 'plate' },
         h('span', { class: 'ml' }, 'Scan yours · 2 minutes'),
-        h('ol', { class: 'steps' },
-          h('li', {}, 'In Pipedrive, click your name at the top right, then Company settings.'),
-          h('li', {}, 'Click Personal preferences, then API. Or open app.pipedrive.com/settings/api.'),
-          h('li', {}, 'Copy your token.'),
-          h('li', {}, 'Paste it into Claude Desktop when it asks, or in Settings, Desktop app, Extensions, Salvage.')),
-        h('p', { class: 'say' }, state.writes ? 'This token can do anything you can do in Pipedrive. Salvage reads with it, and adds a follow-up task only after you say yes. The code is open to check.' : 'This token can do anything you can do in Pipedrive. This app only reads with it, and the code is open to check.'),
+        h('ol', { class: 'steps' }, (KEY_STEPS[state.crm_kind] ?? KEY_STEPS.pipedrive).map((/** @type {string} */ t) => h('li', {}, t))),
+        h('p', { class: 'say' }, state.writes && state.crm_kind === 'pipedrive' ? 'This token can do anything you can do in Pipedrive. Salvage reads with it, and adds a follow-up task only after you say yes. The code is open to check.' : `This key can see what its owner can see in ${state.crm}. This app only reads with it, and the code is open to check.`),
         h('div', { class: 'btns' },
           h('button', { class: 'fbtn sheen', type: 'button', onclick: async () => {
             if (state.has_real_scan) { await api('/api/view', { view: 'real' }); location.hash = '#reveal'; return; }
@@ -103,6 +99,14 @@ async function welcome() {
       h('span', { class: 'foot', style: { marginLeft: 'auto' } }, 'Runs on your machine. Nothing leaves it.')));
 }
 
+/** How to get a read key, per CRM. HubSpot, Attio and Close are not yet checked against a real account. */
+const KEY_STEPS = {
+  pipedrive: ['In Pipedrive, click your name at the top right, then Company settings.', 'Click Personal preferences, then API. Or open app.pipedrive.com/settings/api.', 'Copy your token.', 'Paste it into Claude Desktop when it asks, or in Settings, Desktop app, Extensions, Salvage.'],
+  hubspot: ['In HubSpot, go to Settings, Integrations, Private apps (or Development, Legacy apps).', 'Create an app with read scopes only: deals, companies, contacts, owners.', 'Copy its access token.', 'Paste it into Claude Desktop as the HubSpot token, in Settings, Desktop app, Extensions, Salvage.'],
+  attio: ['In Attio, an admin opens Workspace settings, Developers.', 'Create an access token with read scopes only: records, object configuration, notes, tasks, user management.', 'Copy the token.', 'Paste it into Claude Desktop as the Attio token, in Settings, Desktop app, Extensions, Salvage.'],
+  close: ['In Close, go to Settings, Developer, API keys.', 'Create a new API key.', 'Copy the key.', 'Paste it into Claude Desktop as the Close API key, in Settings, Desktop app, Extensions, Salvage.'],
+};
+
 /** Quick setup: shown while the backfill runs, then the answers. */
 async function setup() {
   await api('/api/view', { view: 'real' });
@@ -112,12 +116,12 @@ async function setup() {
   const wrap = h('div', { class: 'qs' });
   const read = h('div', { class: 'bf' },
     h('div', { class: 'bfl' }, h('span', {}, 'Read ', h('b', { class: 'num' }, s.counts.deals.toLocaleString('en-GB')), ' deals, ', h('b', { class: 'num' }, s.counts.activities.toLocaleString('en-GB')), ' activities, ', h('b', { class: 'num' }, s.counts.notes.toLocaleString('en-GB')), ' notes')),
-    h('span', { class: 'ml' }, sync.running ? 'Reading Pipedrive…' : s.sync_done ? 'Read in full' : sync.message ?? ''));
+    h('span', { class: 'ml' }, sync.running ? `Reading ${s.crm}…` : s.sync_done ? 'Read in full' : sync.message ?? ''));
   wrap.append(h('div', { class: 'qshd' }, h('div', {}, h('span', { class: 'ml' }, 'Quick setup · about 3 minutes'), h('h2', { class: 'h', style: { marginTop: '10px' } }, 'Check how we read your CRM.')), read));
   if (!s.sync_done) {
     if (sync.message) wrap.append(h('p', { class: 'warn' }, sync.message));
     if (sync.running) setTimeout(() => { if (location.hash === '#setup') route(); }, 2000);
-    if (!sync.running && !sync.message) wrap.append(h('button', { class: 'fbtn sheen', type: 'button', onclick: async () => { await api('/api/sync', {}); route(); } }, 'Read Pipedrive'));
+    if (!sync.running && !sync.message) wrap.append(h('button', { class: 'fbtn sheen', type: 'button', onclick: async () => { await api('/api/sync', {}); route(); } }, `Read ${s.crm}`));
     // No setup on a part-read CRM: the scan would miss activities and opt-outs.
     return wrap;
   }
@@ -150,12 +154,18 @@ async function setup() {
     sel.value = String(opts.find((o) => o.chosen)?.id ?? '');
     return sel;
   };
+  // Attio and Close: which field holds the lost reason. A new pick reloads the reasons below.
+  const rf = s.reason_field;
+  const rfSel = rf && /** @type {HTMLSelectElement} */ (h('select', { class: 'sel', 'aria-label': rf.question, onchange: async (/** @type {any} */ e) => { await api('/api/setup/reason-field', { field: e.target.value }); route(); } },
+    h('option', { value: '' }, s.crm === 'Close' ? 'The lost status name' : 'None of these'), rf.options.map((/** @type {any} */ o) => h('option', { value: o.key }, ut(o.title)))));
+  if (rfSel) rfSel.value = rf.chosen ?? '';
   const dncSel = labelSel(s.labels.dnc, 'person', 'people');
   const custSel = labelSel(s.labels.customer, 'company', 'companies');
   wrap.append(h('div', { class: 'qg' },
     h('div', { class: 'plate qc' }, h('div', { class: 'qct' }, h('span', { class: 'ml' }, '1 · Stages'), h('span', { class: 'small' }, 'Which mean "waiting on the buyer"?')),
       h('ul', { class: 'stg' }, stageInputs.map((/** @type {any} */ x) => h('li', {}, h('span', {}, x.name), x.el)))),
     h('div', { class: 'plate qc' }, h('div', { class: 'qct' }, h('span', { class: 'ml' }, '2 · Lost reasons')),
+      rfSel && h('label', { class: 'lbl' }, h('span', {}, rf.question), rfSel),
       h('ul', { class: 'rsn' }, reasonInputs.length ? reasonInputs.map((/** @type {any} */ x) => h('li', {}, h('span', {}, x.reason, h('em', {}, ` ${x.deals}`)), x.sel)) : h('li', {}, 'No lost reasons recorded yet.'))),
     h('div', { class: 'plate qc' }, h('div', { class: 'qct' }, h('span', { class: 'ml' }, '3 · Who sells')),
       h('ul', { class: 'stg' }, sellerInputs.map((/** @type {any} */ x) => h('li', {}, h('span', {}, x.name, h('em', {}, `${x.deals} deals`)), x.el)))),
@@ -200,22 +210,24 @@ async function reveal() {
       h('span', {}, mark('leaking'), h('span', { class: 'num' }, money(r.split.leaking_pence, r.currency)), h('em', {}, 'leaking now')),
       h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence, r.currency)), h('em', {}, 'idle')),
       h('span', {}, h('em', {}, 'from'), h('span', { class: 'num' }, r.under.split('from ')[1]?.split(' ')[0] ?? ''), h('em', {}, 'leaks'))),
-    h('p', { class: 'real' }, r.realistic && h('span', {}, 'If you win back a normal share: ', h('b', { class: 'num' }, r.realistic.split(': ')[1])), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
+    h('p', { class: 'real' }, r.assumption && h('span', {}, h('em', {}, `${r.assumption.label}: `), `${r.assumption.text} `, h('b', { class: 'num' }, r.assumption.amount), ` of the ${r.assumption.raw_total} found.`), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
     r.fallback_notice && h('details', { class: 'stuck' }, h('summary', {}, `${r.fallback_notice} Why?`), h('p', { class: 'small' }, r.fallback_why)),
     r.kind !== 'zero' && h('p', { class: 'small disc' }, r.disclaimer)));
   if (r.small_lead) rv.append(h('p', { class: 'lead' }, r.small_lead));
   if (r.lines.length) {
-    rv.append(h('div', { class: 'proof' }, r.lines.map((/** @type {any} */ l) => h('a', { class: 'pl sheen', href: `#leaks?rule=${l.rule_id}` }, mark(['B1', 'B3'].includes(l.rule_id) ? 'leaking' : 'idle'), h('span', { class: 'rc' }, l.rule_id), h('span', {}, l.text), h('span', { class: 'num' }, l.money), h('span', { 'aria-hidden': 'true' }, '→')))));
+    rv.append(h('div', { class: 'proof' }, r.lines.map((/** @type {any} */ l) => h('a', { class: 'pl sheen', href: `#leaks?rule=${l.rule_id}` }, mark(['B1', 'B3'].includes(l.rule_id) ? 'leaking' : 'idle'), h('span', { class: 'rc' }, l.rule_id), h('span', {}, l.text, h('small', { class: 'pn' }, `${l.deals.map((/** @type {any} */ d) => ut(d.title)).join(', ')}${l.more ? `, and ${l.more} more` : ''}`)), h('span', { class: 'num' }, l.money), h('span', { 'aria-hidden': 'true' }, '→')))));
     rv.append(h('div', { class: 'cta' }, h('a', { class: 'fbtn sheen', href: '#leaks?top=10' }, r.button), h('a', { class: 'fbtn ghost sheen', href: '#leaks' }, `See all ${r.under.split('from ')[1]?.split(' ')[0] ?? ''}`)));
   }
-  if (r.coverage.length) rv.append(h('ul', { class: 'cov' }, r.coverage.map((/** @type {any} */ c) => h('li', {}, c.text))));
+  const notes = [...r.coverage.map((/** @type {any} */ c) => c.text), r.could_not_check, r.since_last].filter(Boolean);
+  if (notes.length) rv.append(h('ul', { class: 'cov' }, notes.map((/** @type {string} */ t) => h('li', {}, t))));
   rv.append(h('div', { class: 'hold' },
     h('div', { class: 'hr' }, h('i'), h('s')),
     h('h3', { class: 'h' }, "What's holding this back"),
     h('div', { class: 'causes' }, r.causes.map((/** @type {any} */ c) => h('div', { class: 'plate cause' }, h('b', {}, c.cause), h('span', {}, c.fix)))),
     h('div', { class: 'close' }, h('p', {}, r.close, h('small', {}, r.close_small)),
       h('div', { class: 'btns' }, h('a', { class: 'fbtn ghost sm sheen', href: '#help' }, 'Get help with these'), h('a', { class: 'fbtn ghost sm sheen', href: '#leaks' }, 'Keep going on my own'))),
-    h('span', { class: 'foot' }, r.footer)));
+    h('span', { class: 'foot' }, r.footer),
+    h('span', { class: 'foot' }, r.tie_out)));
   return rv;
 }
 
@@ -252,9 +264,9 @@ async function leaks(q) {
         h('span', { class: 'v' }, r.money),
         conf(r.confidence),
         h('div', { class: 'r' }, h('span', { class: 'rc' }, r.rule_id), h('span', {}, r.listed ?? r.reason),
-          h('span', { class: 'act' }, r.pipedrive_url
-            ? h('a', { class: 'out', href: r.pipedrive_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, 'Open in Pipedrive ↗')
-            : h('span', { class: 'out', title: 'The demo company is not in Pipedrive' }, 'Open in Pipedrive'))));
+          h('span', { class: 'act' }, r.crm_url
+            ? h('a', { class: 'out', href: r.crm_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, `Open in ${state.demo ? 'Pipedrive' : state.crm} ↗`)
+            : h('span', { class: 'out', title: state.demo ? 'The demo company is not in Pipedrive' : 'No link for this deal' }, `Open in ${state.demo ? 'Pipedrive' : state.crm}`))));
       const open = async () => {
         onRow?.classList.remove('on');
         row.classList.add('on');
@@ -268,7 +280,8 @@ async function leaks(q) {
   return h('div', { class: 'll' },
     h('div', { class: 'llhd' },
       h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence, s.currency)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
-        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} realistic${q.get('top') ? ' · top 10' : ''}`),
+        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} if ${Math.round(s.win_back_rates.idle * 100)}% of idle and ${Math.round(s.win_back_rates.leaking * 100)}% of leaking is recoverable (assumption)${q.get('top') ? ' · top 10' : ''}`),
+        data.per_rep.length > 1 && h('div', { class: 'small' }, `By rep: ${data.per_rep.slice(0, 6).map((/** @type {any} */ p) => `${p.rep ? ut(p.rep) : 'No owner'} ${p.money} (${p.count})`).join(' · ')}`),
         h('p', { class: 'small disc' }, data.disclaimer)),
       h('div', { class: 'filt' },
         fbtn('All', !q.get('rule') && !q.get('bucket'), () => go({ rule: '', bucket: '' })),
@@ -293,7 +306,7 @@ async function dealDetail(dealId) {
   }
   out.push(h('div', { class: 'ev' }, h('span', { class: 'ml' }, 'Timeline'),
     h('ul', { class: 'tl' }, d.timeline.map((/** @type {any} */ t) => h('li', {}, h('span', { 'aria-hidden': 'true' }, '·'), h('span', { class: 'ml' }, t.on.slice(0, 10)), h('span', {}, `${t.kind}: ${ut(t.text)}`))))));
-  if (d.pipedrive_url) out.push(h('a', { class: 'out', href: d.pipedrive_url, target: '_blank', rel: 'noopener noreferrer' }, 'Open in Pipedrive ↗'));
+  if (d.crm_url) out.push(h('a', { class: 'out', href: d.crm_url, target: '_blank', rel: 'noopener noreferrer' }, `Open in ${d.crm} ↗`));
   if (f && !f.dismissed_reason && state?.writes && !state.demo && ['Q1', 'L1', 'L2', 'L3'].includes(f.rule_id)) {
     const fm = h('span', { class: 'small', role: 'status' });
     out.push(h('div', { class: 'btns' }, h('button', { class: 'fbtn ghost sm', type: 'button', onclick: async () => {

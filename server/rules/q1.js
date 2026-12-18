@@ -50,7 +50,7 @@ export function q1(ctx) {
     const chasedOn = after(d.last_outgoing_mail_time) ? ctx.day(/** @type {string} */ (d.last_outgoing_mail_time)) : null;
     out.findings.push(dealFinding('Q1', d, ctx, {
       confidence: fallback ? 'Medium' : 'High',
-      label: fallback ? 'no reply logged in Pipedrive' : null,
+      label: fallback ? `no reply logged in ${ctx.crmName}` : null,
       numbers: { days_quiet: days, in_stage_since: sinceDay, chased_on: chasedOn },
     }));
   }

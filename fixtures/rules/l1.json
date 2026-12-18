@@ -8,7 +8,9 @@
   "orgs": [{ "id": 1011, "label_ids": [201] }],
   "people": [
     { "id": 2008, "org_id": 1008, "emails": ["buyer@acme.example"] },
-    { "id": 2009, "org_id": 1009, "emails": ["new@acme.example"] }
+    { "id": 2009, "org_id": 1009, "emails": ["new@acme.example"] },
+    { "id": 2018, "org_id": 1018, "emails": ["buyer@brightco.example"] },
+    { "id": 2019, "org_id": 1019, "emails": ["finance@brightco.example"] }
   ],
   "deals": [
     { "id": 1, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-09-14T10:00:00Z", "about": "exactly 3 months: fires" },
@@ -23,6 +25,12 @@
     { "id": 10, "status": "lost", "lost_reason": null, "lost_time": "2026-06-01T10:00:00Z", "about": "blank reason: no finding in M1" },
     { "id": 11, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "about": "org labelled Customer: skipped" },
     { "id": 12, "status": "lost", "lost_reason": " timing ", "lost_time": "2026-06-01T10:00:00Z", "about": "case and spaces: fires" },
-    { "id": 13, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "is_deleted": true, "about": "deleted: nothing" }
+    { "id": 13, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "is_deleted": true, "about": "deleted: nothing" },
+    { "id": 14, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "org_id": 1014, "about": "a deal won on the same org since: skipped, they are a customer now" },
+    { "id": 15, "status": "won", "won_time": "2026-08-01T10:00:00Z", "org_id": 1014, "about": "the win on 14's org, after 14 was lost" },
+    { "id": 16, "status": "lost", "lost_reason": "Timing", "lost_time": "2026-06-01T10:00:00Z", "org_id": 1016, "about": "the org's only win came before the loss: fires" },
+    { "id": 17, "status": "won", "won_time": "2026-03-01T10:00:00Z", "org_id": 1016, "about": "the win on 16's org, before 16 was lost" },
+    { "id": 18, "status": "lost", "lost_reason": "Budget", "lost_time": "2026-06-01T10:00:00Z", "about": "a deal won since under another org, same domain: skipped" },
+    { "id": 19, "status": "won", "won_time": "2026-10-01T10:00:00Z", "about": "the win on brightco.example" }
   ]
 }

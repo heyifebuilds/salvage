@@ -11,7 +11,9 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { log } from '../server/log.js';
 import { sanitiseUntrusted } from '../server/util/untrusted.js';
 import { toCsv } from '../server/util/csv.js';
-import { latestScanId, revealModel, leakRows, dealContext, dismissFinding, scanSummary, DISMISS_REASONS, DISCLAIMER } from '../server/view/report.js';
+import { latestScanId, revealModel, leakRows, repTotals, dealContext, dismissFinding, scanSummary, DISMISS_REASONS, DISCLAIMER } from '../server/view/report.js';
+import { crmName } from '../server/crm/names.js';
+import { applyReasonField } from '../server/crm/derive.js';
 import { setupProposal, saveSettings, scanAndSave, currentSettings, accountCurrency } from '../server/app/scanner.js';
 import { GET_HELP } from '../server/view/get-help.js';
 import { defaultSettings, LOST_GROUPS } from '../server/settings/schema.js';
@@ -172,6 +174,8 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         cloud_warning: app.cloudWarning,
         version: app.appVersion,
         writes: app.writesEnabled,
+        crm: crmName(app.crmKind),
+        crm_kind: app.crmKind,
         ...(status ? { status: status() } : {}),
       });
     }
@@ -189,6 +193,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         summary: s,
         disclaimer: DISCLAIMER,
         reps,
+        per_rep: repTotals(db, scanId, { rule_id: q.get('rule') || undefined, bucket: q.get('bucket') || undefined }),
         ...leakRows(db, scanId, { rule_id: q.get('rule') || undefined, bucket: q.get('bucket') || undefined, owner_id: owner ? Number(owner) : undefined, limit: Number(q.get('limit') || 500) }),
       });
     }
@@ -232,6 +237,19 @@ export async function startDashboard({ app, status, clock = Date.now }) {
       for (const k of ['stages', 'sellers', 'features', 'dnc_labels', 'customer_labels']) if (b[k] != null && !Array.isArray(b[k])) return json(res, 400, { error: `bad_${k}` });
       if (b.reasons != null && (typeof b.reasons !== 'object' || Array.isArray(b.reasons))) return json(res, 400, { error: 'bad_reasons' });
       return json(res, 200, applySetup(b));
+    }
+    if (path === '/api/setup/reason-field') {
+      // The setup question for CRMs with no standard lost-reason field (Attio, Close): which field
+      // holds it. Must be one the read listed; applied to the local copy at once, no new read.
+      if (!app.syncDone()) return json(res, 409, { error: 'sync_not_done' });
+      const fields = JSON.parse(String(app.real.all("SELECT value FROM meta WHERE key = 'crm_reason_fields'")[0]?.value ?? '[]'));
+      const field = typeof b.field === 'string' ? b.field : '';
+      if (field && !fields.some((/** @type {any} */ f) => f.key === field)) return json(res, 400, { error: 'bad_field' });
+      app.real.tx(() => {
+        app.real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('crm_reason_field', ?)", [field]);
+        applyReasonField(app.real, field);
+      });
+      return json(res, 200, { ok: true, field });
     }
     const dm = /^\/api\/findings\/(\d{1,12})\/dismiss$/.exec(path);
     if (dm) {

@@ -9,8 +9,9 @@ import { createApp } from './app/state.js';
 import { registerTools } from './tools/index.js';
 import { startDashboard } from '../dashboard/server.js';
 import { log } from './log.js';
+import { pickCrm } from './crm/connectors.js';
 
-const VERSION = '0.1.4';
+const VERSION = '0.1.5';
 
 // Every file Salvage makes is for this user only (Spec: Security, data folder 0700, files 0600).
 if (process.platform !== 'win32') process.umask(0o077);
@@ -22,14 +23,17 @@ const env = (/** @type {string} */ k) => {
 };
 
 const dataDir = env('SALVAGE_DATA_DIR');
+// One CRM per install: the first with a key set (Pipedrive, HubSpot, Attio, Close).
+const crm = pickCrm(env);
+if (crm.also.length) log('crm.extra_keys_ignored', { using: crm.kind, ignored: crm.also.join(',') });
 const app = await createApp({
   dataDir: dataDir === ':memory:' ? null : dataDir,
-  pipedriveToken: env('SALVAGE_PIPEDRIVE_TOKEN'),
+  crm,
   appVersion: VERSION,
   // v2 write-back stays off in M1. On only when this is set (sandbox testing).
   writes: env('SALVAGE_V2_WRITES') === '1',
 });
-log('app.start', { engine: app.real.engine, token: app.hasToken });
+log('app.start', { engine: app.real.engine, token: app.hasToken, crm: app.crmKind });
 
 /** @returns {{ salvage: string, engine: string, node: string, platform: string, arch: string, versions: Record<string, string>, dashboard_url: string }} */
 const status = () => ({

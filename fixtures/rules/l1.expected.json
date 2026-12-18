@@ -2,11 +2,14 @@
   "findings": [
     { "deal_id": 1, "rule_id": "L1", "confidence": "High" },
     { "deal_id": 2, "rule_id": "L1", "confidence": "High" },
-    { "deal_id": 12, "rule_id": "L1", "confidence": "High" }
+    { "deal_id": 12, "rule_id": "L1", "confidence": "High" },
+    { "deal_id": 16, "rule_id": "L1", "confidence": "High" }
   ],
   "skipped": [
     { "deal_id": 6, "rule_id": "L1", "reason": "deal_open_on_org" },
     { "deal_id": 8, "rule_id": "L1", "reason": "deal_open_on_domain" },
-    { "deal_id": 11, "rule_id": "L1", "reason": "current_customer" }
+    { "deal_id": 11, "rule_id": "L1", "reason": "current_customer" },
+    { "deal_id": 14, "rule_id": "L1", "reason": "won_since_on_org" },
+    { "deal_id": 18, "rule_id": "L1", "reason": "won_since_on_domain" }
   ]
 }

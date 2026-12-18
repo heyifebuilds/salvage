@@ -110,7 +110,7 @@ Section heading, proposed change from the current "free for your agents":
 
 Under the plates:
 
-> Every number opens to the deals behind it. Code does the counting, not AI, and Sift checks every total before it shows.
+> Every number opens to the deals behind it. Code does the counting, not AI, and a tie-out check confirms every total adds up before it shows.
 
 ### How it works
 
@@ -152,7 +152,7 @@ Under it:
 | Part | Copy |
 | --- | --- |
 | Heading | Found something? |
-| Copy | You can fix most leaks yourself. Run the scan next week and it will show if it worked. If you'd like a hand, tell me what it found, in your own words. Salvage sends me nothing. I reply within 24 hours on working days. |
+| Copy | You can fix most leaks yourself. Run the scan again next week: it will count how many of these deals are still on the list. If you'd like a hand, tell me what it found, in your own words. Salvage sends me nothing. I reply within 24 hours on working days. |
 | Sign-off | Michael, heyife |
 | Button | Tell me about your team |
 
@@ -179,7 +179,7 @@ To read your deals. The token can do anything you can do in Pipedrive, so <!-- m
 No. The first read uses up to about 4,000 API tokens, and Salvage never uses more than a quarter of your daily allowance. If it gets there, it stops. Run the scan again the next day and it carries on where it stopped.
 
 **How big is the number, really?**
-The headline counts the full value of every deal it found. Beside it is a realistic figure: what you might win back from a normal share. Every line opens to the deals behind it, and "Not right?" on any finding takes it out of the total.
+The headline counts the full value of every deal it found. Beside it is a smaller figure, labelled as an assumption: we assume 10% of idle and 60% of leaking value is recoverable, shown next to the raw total. Every line opens to the deals behind it, and "Not right?" on any finding takes it out of the total.
 
 **Is it only Pipedrive?**
 Pipedrive now. More CRMs later.

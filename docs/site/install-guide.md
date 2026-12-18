@@ -89,7 +89,7 @@ Click **Approve and scan**.
 ## What you'll see
 
 - **The reveal.** One number: how much is <!-- m1 -->idle in your lost and quiet deals<!-- /m1 --><!-- v2 -->idle or leaking in your CRM<!-- /v2 -->. Under it, three lines that name your deals and say why, such as "9 proposals have had no reply for 14+ days. £41,000." Every number opens to the deals behind it.
-- **A realistic figure** beside the headline: what you might win back from a normal share of those deals.
+- **An assumption, labelled as one**, beside the headline: we assume 10% of idle and 60% of leaking value is recoverable, shown with the raw total.
 - **The leak list.** One row per deal, with its £, how sure Salvage is, and why it was flagged. Every row has **Open in Pipedrive**.
 - **Not right?** on every finding. Say why (handled outside the CRM, bad data, or not a real deal) and it leaves your total at once.
 - **What's holding this back.** Up to 3 causes, such as "Proposals have no follow-up rule", each with a fix.
@@ -180,7 +180,7 @@ Uninstalling the extension alone may leave the data folder behind, so delete you
 If you use Claude Code or another MCP client, you can run Salvage from npm with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.3
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.5
 ```
 
 With no token it runs the demo. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that in its own config file rather than your keychain, so use the Claude Desktop install if that matters to you. Your data lives in a folder called Salvage in your home folder, or wherever `SALVAGE_DATA_DIR` points.

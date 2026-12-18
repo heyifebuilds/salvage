@@ -1,6 +1,6 @@
 # Salvage by heyife
 
-Salvage finds money in your lost and quiet deals in Pipedrive and shows it in your own currency. It runs on your own computer, inside Claude. Nothing leaves it: Salvage sends heyife nothing, not even a summary.
+Salvage finds money in your lost and quiet deals and shows it in your currency, the one your CRM uses. It reads Pipedrive, HubSpot, Attio or Close. It runs on your own computer, inside Claude. Nothing leaves it: Salvage sends heyife nothing, not even a summary.
 
 Free and open source under Apache-2.0.
 
@@ -17,17 +17,32 @@ Free and open source under Apache-2.0.
 
 Every amount comes from plain rules in the code, with the deals behind each number one click away. Claude explains the deals. It does not do the counting.
 
+The report opens with your number and three lines that name the deals behind it. A tie-out check runs on every scan: every total must add up and every finding must tie to records in your CRM, or the report says so. Lost deals with a blank lost reason are counted as "could not check", not guessed at. Beside the total is a smaller figure, labelled as an assumption: we assume 10% of idle and 60% of leaking value is recoverable, and the raw total is shown next to it.
+
+If you mark a finding "Not right?", it stays out of the total in later scans too.
+
+## Which CRMs
+
+| CRM | Status | Key |
+| --- | --- | --- |
+| Pipedrive | Checked against real accounts | `SALVAGE_PIPEDRIVE_TOKEN`: your personal API token |
+| HubSpot | Not yet checked against a real account | `SALVAGE_HUBSPOT_TOKEN`: a private app access token with read scopes |
+| Attio | Not yet checked against a real account | `SALVAGE_ATTIO_TOKEN`: a workspace access token with read scopes |
+| Close | Not yet checked against a real account | `SALVAGE_CLOSE_API_KEY`: an API key |
+
+HubSpot, Attio and Close are built from each vendor's public API docs and tested against made-up replies in those shapes. Until each is confirmed on a real account, treat its numbers with extra care and tell us what looks wrong. Salvage only reads them: follow-up tasks are Pipedrive only. Attio has no standard lost-reason field, so Quick setup asks which field holds it; Close asks the same, or uses the name of the lost status. Field mappings and what we couldn't confirm are in [docs/connectors/](docs/connectors/). Set one CRM's key per install.
+
 ## Install
 
-**Claude Desktop (recommended).** Download `salvage.mcpb` from [heyife.io/scan](https://heyife.io/scan), then in Claude Desktop go to **Settings**, **Desktop app**, **Extensions** and drag the file onto the page. Your Pipedrive token is kept in your computer's keychain. The full guide is at [heyife.io/scan](https://heyife.io/scan).
+**Claude Desktop (recommended).** Download `salvage.mcpb` from [heyife.io/scan](https://heyife.io/scan), then in Claude Desktop go to **Settings**, **Desktop app**, **Extensions** and drag the file onto the page. Your CRM key is kept in your computer's keychain. The full guide is at [heyife.io/scan](https://heyife.io/scan).
 
 **From npm.** For Claude Code or another MCP client, with Node 22.13 or later:
 
 ```sh
-claude mcp add salvage -- npx -y @heyife/salvage@0.1.3
+claude mcp add salvage -- npx -y @heyife/salvage@0.1.5
 ```
 
-That runs the demo, with no token. To scan your own Pipedrive, set `SALVAGE_PIPEDRIVE_TOKEN` in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.
+That runs the demo, with no token. To scan your own CRM, set its key (see [Which CRMs](#which-crms)) in your MCP client's settings for Salvage. Your client keeps that setting in its own config file, not the keychain, so use the `.mcpb` if that matters to you. `SALVAGE_DATA_DIR` sets where the database lives (default `~/Salvage`). Pick a folder that doesn't sync to the cloud.
 
 Then ask Claude: "Show me the Salvage demo" or "Run my Salvage scan".
 
@@ -35,19 +50,19 @@ Then ask Claude: "Show me the Salvage demo" or "Run my Salvage scan".
 
 | Tool | What it does |
 | --- | --- |
-| `run_scan` | Reads Pipedrive into the local database and runs the rules |
-| `get_scan_summary` | The headline amount and the count for each rule |
-| `list_leaks` | The deals behind each number, up to 50 |
+| `run_scan` | Reads your CRM into the local database and runs the rules |
+| `get_scan_summary` | The headline amount, the count for each rule, the three lines that name your deals, the assumption beside the total, the tie-out check, and a Get help link (a plain link to heyife's contact page: nothing is sent) |
+| `list_leaks` | The deals behind each number, up to 50, each with a link to the deal in your CRM. Filter by rule, bucket or rep, with totals per rep |
 | `get_deal_context` | One deal and the records behind its finding |
 | `open_dashboard` | A fresh link to the local dashboard |
 | `ping` | Checks Salvage is running |
 
-None of these write to Pipedrive.
+None of these write to your CRM.
 
 ## Safety
 
-- Reads Pipedrive with your own token. In this version it never writes to Pipedrive.
-- Talks only to Pipedrive. No analytics, no telemetry, no heyife server.
+- Reads your CRM with your own key. In this version it never writes to it.
+- Talks only to your CRM's API. No analytics, no telemetry, no heyife server.
 - The dashboard runs on 127.0.0.1 only, behind a one-time link.
 - Text from your CRM is treated as untrusted and cleaned before Claude sees it.
 
