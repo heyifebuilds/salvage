@@ -26,7 +26,7 @@ export function migrate(db) {
   }
   // Dismissals made before 0.1.5 lived only on their finding: keep the latest one per record and rule.
   db.exec(`INSERT OR IGNORE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at)
-    SELECT entity_key, rule_id, dismissed_reason, id, scan_id, NULL FROM findings
+    SELECT entity_key, CASE WHEN dismissed_reason IN ('bad_data', 'not_real') THEN '*' ELSE rule_id END, dismissed_reason, id, scan_id, NULL FROM findings
     WHERE dismissed_reason IS NOT NULL AND id = (SELECT max(f2.id) FROM findings f2 WHERE f2.entity_key = findings.entity_key AND f2.rule_id = findings.rule_id AND f2.dismissed_reason IS NOT NULL)`);
 }
 
@@ -143,9 +143,10 @@ export function saveScan(db, scan, runAt, meta = {}) {
         b(it.finding.inferred),
       ]);
     }
-    // "Not right?" carries forward: a record and rule dismissed before stay dismissed in this scan.
-    db.run(`UPDATE findings SET dismissed_reason = (SELECT d.reason FROM dismissals d WHERE d.entity_key = findings.entity_key AND d.rule_id = findings.rule_id)
-      WHERE scan_id = ? AND EXISTS (SELECT 1 FROM dismissals d WHERE d.entity_key = findings.entity_key AND d.rule_id = findings.rule_id)`, [id]);
+    // "Not right?" carries forward: dismissed before (for any rule, or for this rule) stays dismissed.
+    const match = "d.entity_key = findings.entity_key AND d.rule_id IN ('*', findings.rule_id)";
+    db.run(`UPDATE findings SET dismissed_reason = (SELECT d.reason FROM dismissals d WHERE ${match} ORDER BY d.rule_id = '*' DESC LIMIT 1)
+      WHERE scan_id = ? AND EXISTS (SELECT 1 FROM dismissals d WHERE ${match})`, [id]);
     return id;
   });
 }

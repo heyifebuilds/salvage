@@ -59,7 +59,7 @@ export function latestScanId(db) {
  */
 export function findingsOf(db, scanId) {
   const currency = scanCurrency(db, scanId);
-  return db.all('SELECT * FROM findings WHERE scan_id = ? ORDER BY value_pence DESC, entity_key', [scanId]).map((r) => {
+  return promoteOnOrg(db.all('SELECT * FROM findings WHERE scan_id = ? ORDER BY value_pence DESC, entity_key', [scanId]).map((r) => {
     const ev = JSON.parse(String(r.evidence_json ?? '{}'));
     return {
       id: Number(r.id),
@@ -82,7 +82,32 @@ export function findingsOf(db, scanId) {
       records: /** @type {{ type: string, id: number }[]} */ (ev.records ?? []),
       quote: /** @type {{ source: { type: string, id: number }, untrusted_text: string } | null} */ (ev.quote ?? null),
     };
-  });
+  }));
+}
+
+/**
+ * One org, one revival, after "Not right?": when every counted idle deal on an org is dismissed,
+ * the biggest live deal listed as "smaller deal on org" counts in its place. Otherwise dismissing
+ * the biggest deal would take the whole org out of the total.
+ * @template {{ bucket: string, value_pence: number, full_value_pence: number, listed_reason: string | null, dismissed_reason: string | null, org_id: unknown, entity_key: string }} T
+ * @param {T[]} rows
+ * @returns {T[]}
+ */
+function promoteOnOrg(rows) {
+  /** @type {Map<string, T[]>} */
+  const byOrg = new Map();
+  for (const f of rows) {
+    if (f.bucket !== 'idle' || f.org_id == null) continue;
+    const k = String(f.org_id);
+    byOrg.set(k, [...(byOrg.get(k) ?? []), f]);
+  }
+  for (const list of byOrg.values()) {
+    if (list.some((f) => !f.dismissed_reason && f.value_pence > 0)) continue;
+    const next = list.filter((f) => !f.dismissed_reason && f.listed_reason === 'smaller_deal_on_org' && f.full_value_pence > 0)
+      .sort((a, b) => b.full_value_pence - a.full_value_pence || a.entity_key.localeCompare(b.entity_key))[0];
+    if (next) Object.assign(next, { value_pence: next.full_value_pence, listed_reason: null });
+  }
+  return rows.sort((a, b) => b.value_pence - a.value_pence || a.entity_key.localeCompare(b.entity_key));
 }
 
 /** @typedef {ReturnType<typeof findingsOf>[number]} Row */
@@ -166,7 +191,9 @@ export function scanSummary(db, scanId) {
 function sinceLast(db, scanId, current) {
   const prev = db.all('SELECT max(id) AS id FROM scans WHERE id < ?', [scanId])[0]?.id;
   if (prev == null) return null;
-  const before = findingsOf(db, Number(prev)).filter((f) => !f.dismissed_reason && f.value_pence > 0).map((f) => f.entity_key);
+  // A deal marked "Not right?" since is not progress: leave it out of both sides.
+  const dismissedNow = new Set(current.filter((f) => f.dismissed_reason).map((f) => f.entity_key));
+  const before = findingsOf(db, Number(prev)).filter((f) => !f.dismissed_reason && f.value_pence > 0 && !dismissedNow.has(f.entity_key)).map((f) => f.entity_key);
   const now = new Set(current.filter((f) => !f.dismissed_reason).map((f) => f.entity_key));
   const still = before.filter((k) => now.has(k)).length;
   return { previous_scan_id: Number(prev), listed_before: before.length, still_listed: still, off_list: before.length - still };
@@ -201,8 +228,8 @@ export function couldNotCheck(s) {
 /** The tie-out line under the report. @param {Summary} s */
 export function tieOut(s) {
   return s.tie_out_passed
-    ? 'Tie-out check passed: every total adds up and every finding ties to records in your CRM.'
-    : 'Tie-out check failed: a total does not add up. Treat these numbers with care and run the scan again.';
+    ? 'Tie-out check passed: every total adds up and every finding ties to the records behind it.'
+    : 'Tie-out check failed: a total does not add up, or a finding points at a record that is missing. Treat these numbers with care and run the scan again.';
 }
 
 /** "Since your last scan" line, or empty on a first scan. @param {Summary} s */
@@ -236,13 +263,17 @@ export function revealLines(db, scanId, s) {
   const leaking = ranked.find((r) => BUCKET[r.rule] === 'leaking');
   if (leaking && !pick.includes(leaking)) pick = [...pick.slice(0, 2), leaking];
   const titles = (/** @type {number[]} */ ids) => ids.slice(0, 3).map((id) => {
+    // ids here are cleaned: no nulls, no repeats (see below).
     const r = db.all('SELECT title FROM deals WHERE id = ?', [id])[0];
     return { id, title: { untrusted_text: String(r?.title ?? `Deal ${id}`), source: { type: 'deal', id } } };
   });
   return pick.map(({ rule, list, pence }) => {
-    const line = lineFor(rule, list, pence, s);
+    const raw = lineFor(rule, list, pence, s);
+    // A B3 on an unmatched Stripe customer has no deal; several invoices can share one.
+    const ids = [...new Set(raw.deal_ids.filter((x) => Number.isInteger(x)))];
+    const line = { ...raw, deal_ids: ids };
     // The line names its deals: the three biggest, by name, each opening to its records.
-    return { ...line, deals: titles(line.deal_ids), more: Math.max(0, line.deal_ids.length - 3) };
+    return { ...line, deals: titles(ids), more: Math.max(0, ids.length - 3) };
   });
 }
 
@@ -546,18 +577,30 @@ function stripTags(html) {
 }
 
 /**
- * "Not right?": drops the finding from every number at once and keeps why.
- * @param {Db} db @param {number} findingId @param {keyof typeof DISMISS_REASONS} reason
+ * The rule a dismissal is kept under: '*' (any rule) for reasons about the record itself.
+ * @param {string} reason @param {string} rule
  */
-export function dismissFinding(db, findingId, reason) {
+export const dismissalRule = (reason, rule) => (reason === 'bad_data' || reason === 'not_real' ? '*' : rule);
+
+/**
+ * "Not right?": drops the finding from every number at once and keeps why.
+ * @param {Db} db @param {number} findingId @param {keyof typeof DISMISS_REASONS} reason @param {string} [now] ISO
+ */
+export function dismissFinding(db, findingId, reason, now = new Date().toISOString()) {
   if (!Object.hasOwn(DISMISS_REASONS, reason)) throw Object.assign(new Error('Unknown reason'), { code: 'bad_reason', status: 400 });
   const row = db.all('SELECT id, scan_id, entity_key, rule_id FROM findings WHERE id = ?', [findingId])[0];
   if (!row) throw Object.assign(new Error('No such finding'), { code: 'not_found', status: 404 });
+  // "Bad data" and "Not a real deal" are about the record, whichever rule lists it next time;
+  // "Handled outside the CRM" is about this reason to follow up, so it stays with the rule.
+  const key = dismissalRule(reason, String(row.rule_id));
   db.tx(() => {
     db.run('UPDATE findings SET dismissed_reason = ? WHERE id = ?', [reason, findingId]);
-    // Kept by record and rule, so the next scan's finding on the same deal stays dismissed.
     db.run('INSERT OR REPLACE INTO dismissals (entity_key, rule_id, reason, finding_id, scan_id, at) VALUES (?,?,?,?,?,?)', [
-      String(row.entity_key), String(row.rule_id), reason, findingId, Number(row.scan_id), new Date().toISOString(),
+      String(row.entity_key), key, reason, findingId, Number(row.scan_id), now,
+    ]);
+    // Dismissed on an older scan: the latest scan's matching finding goes too.
+    db.run(`UPDATE findings SET dismissed_reason = ? WHERE scan_id = (SELECT max(id) FROM scans) AND entity_key = ? AND (? = '*' OR rule_id = ?) AND dismissed_reason IS NULL`, [
+      reason, String(row.entity_key), key, key,
     ]);
   });
 }

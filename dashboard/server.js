@@ -254,7 +254,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
     const dm = /^\/api\/findings\/(\d{1,12})\/dismiss$/.exec(path);
     if (dm) {
       if (typeof b.reason !== 'string' || !Object.hasOwn(DISMISS_REASONS, b.reason)) return json(res, 400, { error: 'bad_reason' });
-      dismissFinding(await app.db(), Number(dm[1]), b.reason);
+      dismissFinding(await app.db(), Number(dm[1]), b.reason, app.now());
       return json(res, 200, { ok: true });
     }
     if (path.startsWith('/api/queue/')) return queuePost(path, b, res);

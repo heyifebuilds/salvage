@@ -55,13 +55,15 @@ export function scanAndSave(db, o = {}) {
   // Lost within the lookback with no reason: the lost-deal rules could not check them.
   const since = addMonths(asOf, -settings.thresholds.fixed_lookback_months);
   const blank = (/** @type {import('../crm/model.js').Deal} */ d) => !d.lost_reason || !String(d.lost_reason).trim();
+  const listed = new Set(scan.items.map((it) => it.entity_key));
   const id = saveScan(db, scan, now, {
     demo: Boolean(o.demo),
     sources: o.sources ?? ['pipedrive'],
     visibility: visibility(db, settings.sellers),
     lost_total: lost.length,
     lost_blank: lost.filter(blank).length,
-    lost_blank_recent: lost.filter((d) => blank(d) && d.lost_time && localDate(d.lost_time, settings.time_zone) >= since && localDate(d.lost_time, settings.time_zone) <= asOf).length,
+    // Not those a rule found anyway (L3 reads notes, so a blank reason can still be a finding).
+    lost_blank_recent: lost.filter((d) => blank(d) && !listed.has(`deal:${d.id}`) && d.lost_time && localDate(d.lost_time, settings.time_zone) >= since && localDate(d.lost_time, settings.time_zone) <= asOf).length,
     features_count: settings.features.length,
     stage_map_approved: settings.stages.proposal.length > 0,
   });

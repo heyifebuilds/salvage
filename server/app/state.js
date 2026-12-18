@@ -155,6 +155,14 @@ export async function createApp(o = {}) {
         await syncing;
         return sync;
       }
+      // One CRM per data folder: ids from two CRMs would collide, and settings, dismissals and
+      // scans would carry across. A folder that holds another CRM's data is left as it is.
+      const held = heldCrm(real);
+      if (held && held !== crmKindOpt) {
+        Object.assign(sync, { running: false, status: 'stopped', error: 'other_crm', message: otherCrmCopy(held, crmKindOpt) });
+        log('sync.other_crm', { held, wanted: crmKindOpt });
+        return sync;
+      }
       Object.assign(sync, { running: true, status: 'running', error: null, message: null });
       if (crmKindOpt !== 'pipedrive') {
         // HubSpot, Attio, Close: one full read, read only (server/crm/sync.js).
@@ -188,7 +196,10 @@ export async function createApp(o = {}) {
           real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('me_checked', '2')");
         }
         const r = await syncPipedrive(client, real, { now });
-        if (r.status === 'done') await readLabels(client, real);
+        if (r.status === 'done') {
+          await readLabels(client, real);
+          real.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('crm', 'pipedrive')");
+        }
         rememberDailyLeft(client.stats.daily_left);
         writer = null; // the next write starts from what this sync saw
         return r;
@@ -247,6 +258,21 @@ export async function createApp(o = {}) {
 }
 
 /** @typedef {Awaited<ReturnType<typeof createApp>>} App */
+
+/**
+ * The CRM whose data a folder holds: what the last read wrote, else Pipedrive if there are deals
+ * (folders from before 0.1.5), else none.
+ * @param {import('../db/engine.js').Db} db
+ * @returns {string | null}
+ */
+export function heldCrm(db) {
+  const v = db.all("SELECT value FROM meta WHERE key = 'crm'")[0]?.value;
+  if (v != null) return String(v);
+  return Number(db.all('SELECT count(*) AS n FROM deals')[0].n) > 0 ? 'pipedrive' : null;
+}
+
+/** @param {string} held @param {string} wanted */
+export const otherCrmCopy = (held, wanted) => `This data folder holds your ${crmName(held)} scan. To scan ${crmName(wanted)}, use Delete all data first, or pick another data folder.`;
 
 /** @param {import('../db/engine.js').Db} db @param {string} sql */
 const db1 = (db, sql) => {

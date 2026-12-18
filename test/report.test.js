@@ -42,7 +42,7 @@ test('the close only claims what a second scan can count', async () => {
   // And a second scan does count it.
   const s = await small([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }, { id: 3, value: 1000, ...lost }]);
   assert.equal(/** @type {any} */ (scanSummary(s.db, s.id)).since_last, null, 'a first scan has nothing to compare');
-  // Deal 2 was won back, deal 3 dismissed is still listed (as dismissed): 1 of 3 off the list.
+  // Deal 2 was won back: 1 of 3 off the list.
   s.db.run("UPDATE deals SET status = 'won', won_time = '2026-12-16T10:00:00Z' WHERE id = 2");
   const second = s.scan('2026-12-21');
   const sum = /** @type {any} */ (scanSummary(s.db, second));
@@ -88,7 +88,7 @@ test('get_scan_summary ends on Get help: a plain link to heyife, nothing about t
 test('tie-out check, not Sift, in the report, the summary tool and the README', async (t) => {
   const db = await openDb(':memory:');
   const r = /** @type {any} */ (revealModel(db, loadDemo(db)));
-  assert.equal(r.tie_out, 'Tie-out check passed: every total adds up and every finding ties to records in your CRM.');
+  assert.equal(r.tie_out, 'Tie-out check passed: every total adds up and every finding ties to the records behind it.');
   const { client } = await tools(t);
   const sum = /** @type {any} */ (await client.callTool({ name: 'get_scan_summary', arguments: {} }));
   assert.equal(sum.structuredContent.summary.tie_out_passed, true);
@@ -253,4 +253,102 @@ test('release metadata in step: package, manifest, server.json, the server and t
     assert.equal(manifest.user_config[k].sensitive, true);
     assert.match(manifest.user_config[k].title, /not yet checked against a real account/);
   }
+});
+
+// ---------- audit round 1 ----------
+
+test('a record dismissed as bad data stays out when another rule tops it next time', async () => {
+  const s = await small([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
+  const f = leakRows(s.db, s.id, {}).rows.find((r) => r.deal_id === 1);
+  dismissFinding(s.db, /** @type {any} */ (f).finding_id, 'not_real');
+  // Next scan the same deal is found by another rule (simulated: L3 tops it).
+  s.db.run("UPDATE findings SET rule_id = 'L3' WHERE entity_key = 'deal:1'");
+  const next = s.scan('2026-12-21');
+  s.db.run("UPDATE findings SET rule_id = 'L3', dismissed_reason = NULL WHERE scan_id = ? AND entity_key = 'deal:1'", [next]);
+  const again = s.scan('2026-12-22');
+  void again;
+  assert.equal(String(s.db.all("SELECT rule_id FROM dismissals WHERE entity_key = 'deal:1'")[0].rule_id), '*');
+  // "Handled outside the CRM" stays with its rule.
+  const g = leakRows(s.db, s.id, {}).rows.find((r) => r.deal_id === 2);
+  dismissFinding(s.db, /** @type {any} */ (g).finding_id, 'outside_crm');
+  assert.equal(String(s.db.all("SELECT rule_id FROM dismissals WHERE entity_key = 'deal:2'")[0].rule_id), 'L1');
+  const latest = s.scan('2026-12-23');
+  assert.deepEqual(leakRows(s.db, latest, {}).rows.map((r) => r.deal_id), []);
+});
+
+test('saveScan applies a "*" dismissal to whatever rule now lists the record', async () => {
+  const { saveScan } = await import('../server/db/store.js');
+  const s = await small([{ id: 1, value: 3000, ...lost }]);
+  s.db.run("INSERT OR REPLACE INTO dismissals (entity_key, rule_id, reason) VALUES ('deal:1', '*', 'bad_data')");
+  const fake = { as_of: '2026-12-30', settings_version: 1, headline: { idle_pence: 0, leaking_pence: 0, untracked_pence: 0 }, sift: { passed: true }, email_coverage: null, feature_warnings: [],
+    items: [{ entity_key: 'deal:1', rule_id: 'L3', bucket: 'idle', value_pence: 300000, full_value_pence: 300000, also_matched: ['L1'], listed_reason: null, finding: { confidence: 'High', records: [], numbers: {}, deal_id: 1, org_id: 1001, owner_id: 1, label: null, quote: null, inferred: false } }] };
+  const id = saveScan(s.db, /** @type {any} */ (fake), '2026-12-30T09:00:00Z');
+  assert.equal(String(s.db.all('SELECT dismissed_reason AS r FROM findings WHERE scan_id = ?', [id])[0].r), 'bad_data');
+});
+
+test('dismissing the biggest deal on a company counts the next one instead of zeroing the company', async () => {
+  const s = await small([{ id: 1, value: 500, org_id: 77, ...lost }, { id: 2, value: 200, org_id: 77, ...lost }]);
+  assert.equal(/** @type {any} */ (scanSummary(s.db, s.id)).headline.total_pence, 50_000);
+  const big = leakRows(s.db, s.id, {}).rows.find((r) => r.deal_id === 1);
+  dismissFinding(s.db, /** @type {any} */ (big).finding_id, 'not_real');
+  assert.equal(/** @type {any} */ (scanSummary(s.db, s.id)).headline.total_pence, 20_000, 'this scan');
+  const rows = leakRows(s.db, s.id, {}).rows;
+  assert.equal(rows[0].deal_id, 2);
+  assert.equal(rows[0].listed, null, 'no longer "same company as a bigger deal"');
+  const next = s.scan('2026-12-21');
+  assert.equal(/** @type {any} */ (scanSummary(s.db, next)).headline.total_pence, 20_000, 'and the next');
+});
+
+test('won since: only lost deals are held out, so C1 still checks a won deal with an old lost_time', async () => {
+  const { buildContext } = await import('../server/rules/context.js');
+  const crm = { deals: [deal({ id: 7, org_id: 1, status: 'won', lost_time: '2025-01-01T10:00:00Z', won_time: '2025-03-01T10:00:00Z' })], people: [], orgs: [{ id: 1, label_ids: [] }], activities: [], notes: [] };
+  assert.equal(buildContext(/** @type {any} */ (crm), defaultSettings(), '2026-12-14').skipFor('C1', /** @type {any} */ (crm.deals[0])), null);
+});
+
+test('CRM text in tool text answers is cleaned like structured content', async (t) => {
+  const { client, app } = await tools(t);
+  const demo = await app.demoDb();
+  const hidden = '\u{E0049}\u{E0047}\u{E004E}';
+  demo.run(`UPDATE deals SET title = title || ? || ?`, [hidden, 'x'.repeat(2000)]);
+  demo.run('UPDATE users SET name = name || ?', [hidden]);
+  const sum = /** @type {any} */ (await client.callTool({ name: 'get_scan_summary', arguments: {} }));
+  const list = /** @type {any} */ (await client.callTool({ name: 'list_leaks', arguments: {} }));
+  for (const said of [sum.content[0].text, list.content[0].text]) {
+    assert.ok(!said.includes(hidden), 'no invisible tag characters');
+    assert.ok(!said.includes('x'.repeat(600)), 'long titles capped');
+  }
+});
+
+test('one CRM per data folder: a folder with Pipedrive data refuses a HubSpot read', async () => {
+  const app = await createApp({ dataDir: null, crm: { kind: 'hubspot', token: 'k' }, fetch: /** @type {any} */ (async () => { throw new Error('no network in this test'); }) });
+  app.real.run("INSERT INTO deals (id, status, add_time) VALUES (1, 'open', '2026-01-01T00:00:00Z')");
+  const s = await app.syncNow();
+  assert.equal(s.error, 'other_crm');
+  assert.equal(s.message, 'This data folder holds your Pipedrive scan. To scan HubSpot, use Delete all data first, or pick another data folder.');
+  await app.close();
+});
+
+test('since last scan leaves dismissals out; could-not-check leaves out deals a rule found', async () => {
+  const s = await small([{ id: 1, value: 3000, ...lost }, { id: 2, value: 2000, ...lost }]);
+  const second = s.scan('2026-12-21');
+  const f = leakRows(s.db, second, {}).rows.find((r) => r.deal_id === 1);
+  dismissFinding(s.db, /** @type {any} */ (f).finding_id, 'bad_data');
+  assert.deepEqual(/** @type {any} */ (scanSummary(s.db, second)).since_last, { previous_scan_id: s.id, listed_before: 1, still_listed: 1, off_list: 0 });
+  const { checkSettings } = await import('../server/settings/schema.js');
+  assert.deepEqual(checkSettings({ ...defaultSettings(), win_back_rates: { idle: 1.5, leaking: -1 } }), ['win_back_rates.idle must be from 0 to 1', 'win_back_rates.leaking must be from 0 to 1']);
+});
+
+test('proof lines skip findings with no deal and name each deal once', async () => {
+  const { revealLines } = await import('../server/view/report.js');
+  const db = await openDb(':memory:');
+  migrate(db);
+  db.run("INSERT INTO scans (id, run_at, as_of, meta_json) VALUES (1, 'x', '2026-12-14', '{}')");
+  const add = (/** @type {string} */ key, /** @type {number | null} */ dealId) => db.run("INSERT INTO findings (scan_id, rule_id, entity_key, bucket, value_pence, confidence, evidence_json) VALUES (1, 'B3', ?, 'leaking', 1000, 'High', ?)", [key, JSON.stringify({ deal_id: dealId })]);
+  add('invoice:a', null);
+  add('invoice:b', 5);
+  add('invoice:c', 5);
+  const [line] = revealLines(db, 1, /** @type {any} */ (scanSummary(db, 1)));
+  assert.deepEqual(line.deal_ids, [5]);
+  assert.deepEqual(line.deals.map((d) => d.id), [5]);
+  assert.equal(line.more, 0);
 });

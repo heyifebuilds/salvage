@@ -183,8 +183,9 @@ export function buildContext(crm, settings, asOf, extra = {}) {
         if (d.org_id != null && openOrgs.has(d.org_id)) return 'deal_open_on_org';
         if ([...dealDomains(d)].some((dom) => openDomains.has(dom))) return 'deal_open_on_domain';
         // A deal won on the same company after this one was lost: they're a customer now.
-        if (d.lost_time && d.org_id != null && later(wonByOrg.get(d.org_id), d.lost_time)) return 'won_since_on_org';
-        if (d.lost_time && [...dealDomains(d)].some((dom) => later(wonByDomain.get(dom), /** @type {string} */ (d.lost_time)))) return 'won_since_on_domain';
+        // Lost deals only: C1 checks a won deal, which may still carry an old lost_time.
+        if (d.status === 'lost' && d.lost_time && d.org_id != null && later(wonByOrg.get(d.org_id), d.lost_time)) return 'won_since_on_org';
+        if (d.status === 'lost' && d.lost_time && [...dealDomains(d)].some((dom) => later(wonByDomain.get(dom), /** @type {string} */ (d.lost_time)))) return 'won_since_on_domain';
       }
       const person = d.person_id != null ? people.get(d.person_id) : undefined;
       if (person && person.label_ids.some((l) => dncLabels.has(l))) return 'do_not_contact';
