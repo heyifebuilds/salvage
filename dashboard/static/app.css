@@ -317,7 +317,8 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
   .det{position:static}
   .hd{gap:12px;padding:0 16px}.sync .src{display:none}.back{font-size:0;gap:0}.back svg{width:14px;height:14px}
   .pl{grid-template-columns:18px 30px minmax(0,1fr);grid-template-areas:"m r t" ". . v"}
-  .pl > svg:last-child{display:none}
+  .pl > svg:last-child,.pl > span[aria-hidden]:last-child{display:none}
+  .pl > .num{grid-column:3}
   .rep .tasks li{grid-template-columns:16px minmax(0,1fr) 70px}.rep .tasks li span{display:none}
   .done li{grid-template-columns:16px minmax(0,1fr) auto}.done li .ml{display:none}
 }
@@ -385,3 +386,33 @@ a.dl:hover{text-decoration:underline;text-underline-offset:3px}
   .tiles{grid-template-columns:1fr 1fr}
   .tgt .sel{flex:1 1 auto;width:auto}
 }
+
+/* review joined to the rest */
+.tabs{display:flex;gap:4px;align-items:center;margin-left:8px}
+.tabs a{font:500 13.5px/1 var(--sans);color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
+.tabs a:hover{color:var(--head)}
+.tabs a[aria-current]{color:var(--head);background:var(--s2);box-shadow:inset 0 -2px 0 var(--head)}
+.rgrp{border-bottom:1px solid var(--line)}
+.rgrp:last-child{border-bottom:0}
+.rgrp .rrow{border-bottom:0;cursor:pointer;position:relative;transition:background .2s}
+.rgrp .rrow:hover{background:#131316}
+.rgrp .rrow.on{background:var(--s2)}
+.rgrp .rrow.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--head);clip-path:polygon(0 4px,100% 0,100% 100%,0 calc(100% - 4px))}
+.rrow .dl{font:500 15px/1.25 var(--sans);color:var(--head)}
+.rrow .act{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.rrow .act .out{margin-left:auto}
+.rrow .act a.rc{text-decoration:none}
+.det.inl{position:static;margin:0 16px 16px;padding:18px}
+.thisweek{display:grid;gap:12px}
+.thisweek .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.thisweek a.tile{text-decoration:none;color:inherit}
+@media (max-width:640px){
+  .hd{flex-wrap:wrap;height:auto;padding:12px 16px 0;row-gap:6px}
+  .tabs{order:3;width:100%;margin:0 -6px;overflow-x:auto;scrollbar-width:none}
+  .tabs a{padding:10px}
+  .thisweek .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .det.inl{margin:0 8px 12px;padding:14px}
+}
+.tl .ml{white-space:nowrap}
+/* under a review row the row already names the deal and its value */
+.det.inl .t .h,.det.inl .t > .num{display:none}

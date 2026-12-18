@@ -11,7 +11,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { log } from '../server/log.js';
 import { sanitiseUntrusted } from '../server/util/untrusted.js';
 import { toCsv } from '../server/util/csv.js';
-import { latestScanId, revealModel, leakRows, repTotals, dealContext, dismissFinding, scanSummary, DISMISS_REASONS, DISCLAIMER } from '../server/view/report.js';
+import { latestScanId, findingsOf, revealModel, leakRows, repTotals, dealContext, dismissFinding, scanSummary, DISMISS_REASONS, DISCLAIMER } from '../server/view/report.js';
 import { crmName } from '../server/crm/names.js';
 import { applyReasonField } from '../server/crm/derive.js';
 import { setupProposal, saveSettings, scanAndSave, currentSettings, accountCurrency } from '../server/app/scanner.js';
@@ -229,7 +229,15 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         return void res.end(r.csv ?? '');
       }
       const owners = [...(loaded.input.owners ?? new Map())].map(([id, name]) => ({ id, name: { untrusted_text: name } }));
-      return json(res, 200, sanitiseUntrusted({ ...r.structured, owners }));
+      // Deals the leak list also holds, so a review row can say so and link across.
+      const scanId = latestScanId(db);
+      /** @type {Record<string, string[]>} */
+      const onLeakList = {};
+      for (const f of scanId == null ? [] : findingsOf(db, scanId)) {
+        if (f.deal_id == null || f.dismissed_reason || !['idle', 'leaking'].includes(f.bucket)) continue;
+        (onLeakList[f.deal_id] ??= []).includes(f.rule_id) || onLeakList[f.deal_id].push(f.rule_id);
+      }
+      return json(res, 200, sanitiseUntrusted({ ...r.structured, owners, on_leak_list: onLeakList }));
     }
     if (path === '/api/setup') return json(res, 200, { ...setupProposal(app.real), groups: LOST_GROUPS, sync: app.sync, sync_done: app.syncDone() });
     if (path === '/api/ledger.csv') {

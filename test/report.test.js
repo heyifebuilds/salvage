@@ -73,6 +73,7 @@ test('three lines that name your deals: in the report and in get_scan_summary', 
     assert.ok(said.includes(l.text), 'the text answer has each line');
     assert.ok(said.includes(`"${l.deals[0].title.untrusted_text}"`), 'and names its deals');
   }
+  assert.match(said, /ask for the pipeline review \(pipeline_review\)/, 'the summary leads on to the review');
 });
 
 test('get_scan_summary ends on Get help: a plain link to heyife, nothing about the scan in it', async (t) => {

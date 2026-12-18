@@ -397,6 +397,16 @@ test('pipeline review: every view from the demo, bad asks refused, CSV safe to o
   assert.equal(r.board, undefined);
   assert.equal(r.board_csv, undefined);
   assert.ok(r.owners.every((/** @type {any} */ o) => typeof o.name.untrusted_text === 'string'));
+  // The review knows which of its deals the leak list holds, so the two link to each other.
+  const leakDeals = Object.keys(r.on_leak_list);
+  assert.ok(leakDeals.length > 0);
+  assert.ok(Object.values(r.on_leak_list).flat().every((/** @type {any} */ x) => /^[A-Z]\d$/.test(x)));
+  assert.ok(r.stalled.rows.some((/** @type {any} */ x) => leakDeals.includes(String(x.deal_id))), 'some stalled deals are on the leak list too');
+  // One owner, picked by the server before the list is cut; "none" means no owner.
+  const one = r.stalled.owners.find((/** @type {any} */ o) => o.owner_id != null);
+  const mine = await s.get(`/api/review?owner=${one.owner_id}`);
+  assert.equal(mine.stalled.rows.length, one.count);
+  assert.ok(mine.stalled.rows.every((/** @type {any} */ x) => x.owner_id === one.owner_id));
   const b = await s.get('/api/review?view=board&from=2026-09-01&to=2026-12-14&target=200000');
   assert.equal(b.board.from, '2026-09-01');
   assert.ok(b.board.metrics.some((/** @type {any} */ m) => m.key === 'coverage'));

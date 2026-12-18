@@ -41,8 +41,8 @@ async function loadState() {
   document.getElementById('cloud')?.classList.toggle('hidden', !state.cloud_warning);
   const ct = document.getElementById('cloudtext');
   if (ct) ct.textContent = state.cloud_warning ?? '';
-  document.getElementById('navq')?.classList.toggle('hidden', !state.writes || state.demo);
-  document.getElementById('navc')?.classList.toggle('hidden', !state.clients);
+  for (const id of ['navq', 'navq2']) document.getElementById(id)?.classList.toggle('hidden', !state.writes || state.demo);
+  for (const id of ['navc', 'navc2']) document.getElementById(id)?.classList.toggle('hidden', !state.clients);
   const sync = /** @type {HTMLElement} */ (document.getElementById('sync'));
   sync.textContent = state.demo ? 'Demo' : state.sync.running ? `Reading ${state.crm}…` : state.has_real_scan ? state.crm : '';
 }
@@ -219,6 +219,8 @@ async function reveal() {
     rv.append(h('div', { class: 'proof' }, r.lines.map((/** @type {any} */ l) => h('a', { class: 'pl sheen', href: `#leaks?rule=${l.rule_id}` }, mark(['B1', 'B3'].includes(l.rule_id) ? 'leaking' : 'idle'), h('span', { class: 'rc' }, l.rule_id), h('span', {}, l.text, h('small', { class: 'pn' }, `${l.deals.map((/** @type {any} */ d) => ut(d.title)).join(', ')}${l.more ? `, and ${l.more} more` : ''}`)), h('span', { class: 'num' }, l.money), h('span', { 'aria-hidden': 'true' }, '→')))));
     rv.append(h('div', { class: 'cta' }, h('a', { class: 'fbtn sheen', href: '#leaks?top=10' }, r.button), h('a', { class: 'fbtn ghost sheen', href: '#leaks' }, `See all ${r.under.split('from ')[1]?.split(' ')[0] ?? ''}`)));
   }
+  const week = await thisWeek();
+  if (week) rv.append(week);
   const notes = [...r.coverage.map((/** @type {any} */ c) => c.text), r.could_not_check, r.since_last].filter(Boolean);
   if (notes.length) rv.append(h('ul', { class: 'cov' }, notes.map((/** @type {string} */ t) => h('li', {}, t))));
   rv.append(h('div', { class: 'hold' },
@@ -230,6 +232,27 @@ async function reveal() {
     h('span', { class: 'foot' }, r.footer),
     h('span', { class: 'foot' }, r.tie_out)));
   return rv;
+}
+
+/** The pipeline review's week on the report: four numbers, each opening its tab. Quiet if it can't be counted. */
+async function thisWeek() {
+  /** @type {any} */
+  let r;
+  try { r = await api('/api/review?view=all'); } catch { return null; }
+  const s = r.stalled; const c = r.changes; const k = c.from_copy; const chk = r.check;
+  const cnt = (/** @type {any} */ x) => x.count ?? x.length;
+  const gap = chk.checks.filter((/** @type {any} */ x) => x.of > 0 && !x.key.startsWith('lost_')).sort((/** @type {any} */ a, /** @type {any} */ b) => b.share - a.share)[0];
+  const tile = (/** @type {string} */ tab, /** @type {string} */ label, /** @type {string} */ big, /** @type {string} */ small) => h('a', { class: 'plate tile sheen', href: `#review?tab=${tab}` }, h('span', { class: 'ml' }, label), h('div', { class: 'num t' }, big), h('span', { class: 'small' }, small));
+  return h('div', { class: 'thisweek' },
+    h('div', { class: 'hr' }, h('i'), h('s')),
+    h('span', { class: 'ml' }, 'This week'),
+    h('h3', { class: 'h' }, 'Your pipeline review'),
+    h('div', { class: 'tiles' },
+      tile('stalled', 'Stalled', units(s.value, r.currency), `${pl(s.count, 'deal', 'deals')} of ${s.open.count} open`),
+      tile('changes', 'Last 7 days', `${cnt(c.won)} won`, `${cnt(c.new_deals)} new · ${cnt(c.lost)} lost`),
+      k ? tile('changes', 'Close dates slipped', String(k.slipped_total ?? k.slipped.length), `since ${niceDay(k.baseline)}`) : tile('changes', 'Close dates passed', String(cnt(c.close_date_passed)), 'open deals'),
+      gap ? tile('check', 'CRM check', pct(gap.share), `of open deals: ${(CHECK_NAMES[gap.key] ?? gap.key).toLowerCase()}`) : tile('check', 'CRM check', '0', 'gaps')),
+    h('div', { class: 'btns' }, h('a', { class: 'fbtn ghost sm sheen', href: '#review' }, 'Open the pipeline review'), h('a', { class: 'fbtn ghost sm sheen', href: '#review?tab=board' }, 'Board numbers')));
 }
 
 /** @param {URLSearchParams} q */
@@ -461,6 +484,34 @@ const behind = (deals, count, r) => (deals.length
     count > deals.length && h('p', { class: 'small' }, `And ${count - deals.length} more.`))
   : null);
 
+/**
+ * A review row that opens the same deal panel as the leak list, under the row so it works on a
+ * phone too. Deals the leak list also holds carry its rule chip, which links across.
+ * @param {any} x @param {any} r @param {any} why
+ */
+function reviewRow(x, r, why) {
+  const det = h('div', { class: 'plate det inl hidden' });
+  const rules = /** @type {string[]} */ (r.on_leak_list?.[x.deal_id] ?? []);
+  const toggle = async () => {
+    const opening = det.classList.contains('hidden');
+    row.classList.toggle('on', opening);
+    row.setAttribute('aria-expanded', String(opening));
+    if (opening && !det.childElementCount) det.replaceChildren(...(await dealDetail(x.deal_id)));
+    det.classList.toggle('hidden', !opening);
+  };
+  const row = h('div', { class: 'rrow', tabindex: '0', role: 'button', 'aria-expanded': 'false', onclick: toggle, onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
+    h('div', { class: 'd' }, h('b', { class: 'dl' }, ut(x.title) || `Deal ${x.deal_id}`), h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
+    h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
+    why,
+    h('div', { class: 'act' },
+      rules.map((rid) => h('a', { class: 'rc', href: `#leaks?rule=${rid}`, title: 'Also on the leak list', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, rid)),
+      rules.length ? h('span', { class: 'small' }, 'on the leak list') : null,
+      x.crm_url
+        ? h('a', { class: 'out', href: x.crm_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, `Open in ${r.crm} ↗`)
+        : h('span', { class: 'out', title: state.demo ? 'The demo company is not in a real CRM' : 'No link for this deal' }, `Open in ${r.crm}`)));
+  return h('div', { class: 'rgrp' }, row, det);
+}
+
 /** @param {URLSearchParams} q */
 async function reviewScreen(q) {
   await loadState();
@@ -506,14 +557,11 @@ function stalledPane(r, q, go) {
     s.owners.map((/** @type {any} */ o) => h('button', { type: 'button', class: key(o) === owner ? 'on' : '', 'aria-pressed': String(key(o) === owner), onclick: () => go({ owner: key(o) }) },
       `${o.owner ? ut(o.owner) : 'No owner'} · ${o.count} · ${units(o.value, r.currency)}`)));
   const list = h('div', { class: 'list' },
-    rows.length ? rows.map((/** @type {any} */ x) => h('div', { class: 'rrow' },
-      h('div', { class: 'd' }, dealLink(x, r.crm), h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
-      h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
-      h('ul', { class: 'why' }, x.reasons.map((/** @type {any} */ w) => h('li', {}, whyWords(w, x.stage))))))
+    rows.length ? rows.map((/** @type {any} */ x) => reviewRow(x, r, h('ul', { class: 'why' }, x.reasons.map((/** @type {any} */ w) => h('li', {}, whyWords(w, x.stage))))))
       : h('p', { class: 'small', style: { padding: '16px' } }, s.count ? 'Nothing stalled for this owner.' : 'Nothing looks stalled.'));
   return h('div', { class: 'rvb' }, s.owners.length > 1 && chips, list,
     shown > rows.length && h('p', { class: 'small' }, `Showing the ${rows.length} biggest of ${shown}.`),
-    h('p', { class: 'small' }, `Stalled means: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, or ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from}).${s.rules.next_step_known ? '' : ' Next steps aren’t checked: no open tasks came through from the CRM.'}`));
+    h('p', { class: 'small' }, `Stalled here means any of: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from})${s.rules.next_step_known ? ', or no upcoming next step' : ''}.${s.rules.next_step_known ? '' : ' Next steps aren’t checked: no open tasks came through from the CRM.'} The leak list is narrower: it counts the deals worth chasing now, and marks the ones below with its rule.`));
 }
 
 /** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
@@ -532,10 +580,7 @@ function changesPane(r, q, go) {
     tile('Close dates passed', c.close_date_passed, cnt(c.close_date_passed)));
   const slipped = k && k.slipped.length ? h('div', { class: 'list' },
     h('div', { class: 'lgh' }, h('b', {}, 'Close dates that slipped'), h('span', { class: 'ml' }, `vs Salvage’s copy from ${niceDay(k.baseline)}`)),
-    k.slipped.map((/** @type {any} */ x) => h('div', { class: 'rrow' },
-      h('div', { class: 'd' }, dealLink(x, r.crm), h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
-      h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
-      h('ul', { class: 'why' }, h('li', {}, `${niceDay(x.from)} → ${niceDay(x.to)}, ${pl(x.days, 'day', 'days')} later`), x.slips > 1 && h('li', {}, `Slipped ${x.slips} times since Salvage started keeping copies`)))),
+    k.slipped.map((/** @type {any} */ x) => reviewRow(x, r, h('ul', { class: 'why' }, h('li', {}, `${niceDay(x.from)} → ${niceDay(x.to)}, ${pl(x.days, 'day', 'days')} later`), x.slips > 1 && h('li', {}, `Slipped ${x.slips} times since Salvage started keeping copies`)))),
     all(k, 'slipped') > k.slipped.length && h('p', { class: 'small', style: { padding: '12px 16px' } }, `Showing the ${k.slipped.length} biggest of ${all(k, 'slipped')}.`)) : null;
   const more = k ? [
     k.pulled_in.length && `${pl(all(k, 'pulled_in'), 'close date', 'close dates')} pulled in`,
@@ -644,7 +689,13 @@ async function route() {
   try {
     await loadState();
     const screen = name || (state.has_real_scan ? 'reveal' : 'welcome');
-    document.getElementById('back')?.classList.toggle('hidden', !['leaks', 'help', 'queue', 'review', 'clients'].includes(screen));
+    // One row of sections once there is a scan, so the report, the leak list and the review read as one tool.
+    const nav = document.getElementById('nav');
+    nav?.classList.toggle('hidden', state.scan_id == null || !['reveal', 'leaks', 'help', 'queue', 'review', 'clients'].includes(screen));
+    for (const a of nav?.querySelectorAll('a') ?? []) {
+      if (/** @type {HTMLElement} */ (a).dataset.k === screen) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
     const view = screen === 'setup' ? await setup() : screen === 'reveal' ? await reveal() : screen === 'leaks' ? await leaks(q) : screen === 'review' ? await reviewScreen(q) : screen === 'clients' ? await clientsScreen()
       : screen === 'help' ? await getHelp() : screen === 'delete' ? await del() : screen === 'queue' && state.writes ? await queueScreen() : await welcome();
     main.replaceChildren(view);
