@@ -229,12 +229,13 @@ export function quickScan(input, o = {}) {
   const lost = m.crm.deals.filter((d) => d.status === 'lost').length;
   /** What quick mode couldn't see. Each line is plain and short, for Claude to pass on. */
   const blind = [];
+  const n = (/** @type {number} */ k, /** @type {string} */ one, /** @type {string} */ many) => `${k} ${k === 1 ? one : many}`;
   if (m.truncated) blind.push(`${m.truncated} deals over the ${QUICK_MAX_DEALS} limit were left out.`);
   if (!m.waitingNames.length) blind.push('No stage looked like "waiting on the buyer" (proposal, quote, contract), so stalled proposals were not checked. Name the stages to check them.');
-  if (m.gaps.no_stage_time) blind.push(`${m.gaps.no_stage_time} open deals had no stage date, so their age was counted from when they were created.`);
-  if (m.gaps.no_activity_time) blind.push(`${m.gaps.no_activity_time} open deals had no last activity date, so a recent call or email may have been missed.`);
-  if (m.gaps.lost_no_time) blind.push(`${m.gaps.lost_no_time} lost deals had no lost date and were not checked.`);
-  if (m.gaps.other_currency) blind.push(`${m.gaps.other_currency} deals in another currency are listed but not counted.`);
+  if (m.gaps.no_stage_time) blind.push(`${n(m.gaps.no_stage_time, 'open deal', 'open deals')} had no stage date, so their age was counted from when they were created.`);
+  if (m.gaps.no_activity_time) blind.push(`${n(m.gaps.no_activity_time, 'open deal', 'open deals')} had no last activity date, so a recent call or email may have been missed.`);
+  if (m.gaps.lost_no_time) blind.push(`${n(m.gaps.lost_no_time, 'lost deal', 'lost deals')} had no lost date and ${m.gaps.lost_no_time === 1 ? 'was' : 'were'} not checked.`);
+  if (m.gaps.other_currency) blind.push(`${n(m.gaps.other_currency, 'deal', 'deals')} in another currency ${m.gaps.other_currency === 1 ? 'is' : 'are'} listed but not counted.`);
 
   return {
     mode: 'quick',
