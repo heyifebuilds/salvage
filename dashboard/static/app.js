@@ -208,7 +208,7 @@ async function reveal() {
     r.kind !== 'zero' && split(r.split.leaking_pence, r.split.idle_pence),
     r.kind !== 'zero' && h('div', { class: 'legend' },
       h('span', {}, mark('leaking'), h('span', { class: 'num' }, money(r.split.leaking_pence, r.currency)), h('em', {}, 'leaking now')),
-      h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence, r.currency)), h('em', {}, 'idle')),
+      h('span', {}, mark('idle'), h('span', { class: 'num' }, money(r.split.idle_pence, r.currency)), h('em', {}, 'stalled')),
       h('span', {}, h('em', {}, 'from'), h('span', { class: 'num' }, r.under.split('from ')[1]?.split(' ')[0] ?? ''), h('em', {}, 'leaks'))),
     h('p', { class: 'real' }, r.assumption && h('span', {}, h('em', {}, `${r.assumption.label}: `), `${r.assumption.text} `, h('b', { class: 'num' }, r.assumption.amount), ` of the ${r.assumption.raw_total} found.`), r.untracked && h('span', { class: 'ut' }, r.untracked), r.flagged && h('span', {}, r.flagged)),
     r.fallback_notice && h('details', { class: 'stuck' }, h('summary', {}, `${r.fallback_notice} Why?`), h('p', { class: 'small' }, r.fallback_why)),
@@ -256,7 +256,7 @@ async function leaks(q) {
   for (const bucket of ['leaking', 'idle', 'flagged', 'untracked']) {
     const rows = data.rows.filter((/** @type {any} */ r) => r.bucket === bucket);
     if (!rows.length) continue;
-    list.append(h('div', { class: 'lgh' }, mark(bucket), h('b', {}, { leaking: 'Leaking now', idle: 'Idle', flagged: 'Flagged, not counted', untracked: 'Untracked' }[bucket]), h('span', { class: 'ml' }, `${rows.length}`)));
+    list.append(h('div', { class: 'lgh' }, mark(bucket), h('b', {}, { leaking: 'Leaking now', idle: 'Stalled', flagged: 'Flagged, not counted', untracked: 'Untracked' }[bucket]), h('span', { class: 'ml' }, `${rows.length}`)));
     for (const r of rows) {
       const row = h('div', { class: `row${r.value_pence ? '' : ' flag'}`, tabindex: '0', role: 'button', onclick: () => open(), onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter') open(); } },
         h('span', { class: 'm' }, mark(r.bucket)),
@@ -280,13 +280,13 @@ async function leaks(q) {
   return h('div', { class: 'll' },
     h('div', { class: 'llhd' },
       h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence, s.currency)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
-        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} if ${Math.round(s.win_back_rates.idle * 1000) / 10}% of idle and ${Math.round(s.win_back_rates.leaking * 1000) / 10}% of leaking is recoverable (assumption)${q.get('top') ? ' · top 10' : ''}`),
+        h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} if ${Math.round(s.win_back_rates.idle * 1000) / 10}% of stalled and ${Math.round(s.win_back_rates.leaking * 1000) / 10}% of leaking is recoverable (assumption)${q.get('top') ? ' · top 10' : ''}`),
         data.per_rep.length > 1 && h('div', { class: 'small' }, `By rep: ${data.per_rep.slice(0, 6).map((/** @type {any} */ p) => `${p.rep ? ut(p.rep) : 'No owner'} ${p.money} (${p.count})`).join(' · ')}`),
         h('p', { class: 'small disc' }, data.disclaimer)),
       h('div', { class: 'filt' },
         fbtn('All', !q.get('rule') && !q.get('bucket'), () => go({ rule: '', bucket: '' })),
         fbtn('Leaking', q.get('bucket') === 'leaking', () => go({ bucket: 'leaking', rule: '' }), mark('leaking')),
-        fbtn('Idle', q.get('bucket') === 'idle', () => go({ bucket: 'idle', rule: '' }), mark('idle')),
+        fbtn('Stalled', q.get('bucket') === 'idle', () => go({ bucket: 'idle', rule: '' }), mark('idle')),
         s.per_rule.map((/** @type {any} */ pr) => fbtn(pr.name, q.get('rule') === pr.rule_id, () => go({ rule: pr.rule_id, bucket: '' }), h('span', { class: 'rc' }, pr.rule_id))),
         repSel)),
     list, det);

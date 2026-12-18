@@ -101,7 +101,7 @@ export function registerTools(server, app, dashboard) {
     const a = assumption(s);
     const out = sanitiseUntrusted({ ...rest, proof_lines: lines, assumption: a, get_help: GET_HELP_OUT });
     const say = [
-      `${s.demo ? 'Demo company (made up). ' : ''}${money(s.headline.total_pence, s.currency)} idle or leaking from ${s.headline.counted_findings} findings.`,
+      `${s.demo ? 'Demo company (made up). ' : ''}${money(s.headline.total_pence, s.currency)} stalled or leaking from ${s.headline.counted_findings} findings.`,
       // From the sanitised copy: CRM text in the text answer gets the same guard as structured content.
       ...out.proof_lines.map((/** @type {any} */ l) => `- ${l.text} ${l.money}. Deals: ${l.deals.map((/** @type {any} */ d) => `${quoted(d.title.untrusted_text)} (deal ${d.id})`).join(', ')}${l.more ? `, and ${l.more} more` : ''}.`),
       `${a.label}: ${a.text} That is ${a.amount} of the ${a.raw_total} found.`,

@@ -12,7 +12,7 @@ import { cleanUntrusted } from '../util/untrusted.js';
 /** @typedef {import('../db/engine.js').Db} Db */
 
 export const RULE_NAMES = {
-  Q1: 'Quiet proposals', L1: 'Lost to timing or budget', L2: 'Lost, now shipped', L3: 'Come back later',
+  Q1: 'Stalled proposals', L1: 'Lost to timing or budget', L2: 'Lost, now shipped', L3: 'Come back later',
   C1: 'Ex-customers', B1: 'Won, never paid', B2: 'Paying, not in the CRM', B3: 'Failed payments', F1: 'Slow first touch',
 };
 
@@ -213,7 +213,7 @@ export function assumption(s) {
   const r = s.win_back_rates;
   return {
     label: 'Assumption',
-    text: `We assume ${pct(r.idle)} of idle and ${pct(r.leaking)} of leaking value is recoverable.`,
+    text: `We assume ${pct(r.idle)} of stalled and ${pct(r.leaking)} of leaking value is recoverable.`,
     amount: `about ${roughK(s.headline.expected_pence, s.currency)}`,
     raw_total: money(s.headline.total_pence, s.currency),
   };
@@ -324,7 +324,7 @@ export function coveragePrompts(s) {
   if (s.sellers?.partial) out.push({ id: 'partial', text: `Seeing deals from ${s.sellers.sellers_seen} of ${s.sellers.sellers_total} reps. Use an admin's token to scan the whole team.` });
   if (!s.features_count && s.lost_total) out.push({ id: 'changelog', text: `Add what you've shipped to check ${s.lost_total} lost deals against it.` });
   if (s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min) {
-    out.push({ id: 'email', text: `Your reps' emails aren't visible to Salvage, so "no reply" uses calls, notes and tasks only. Ask reps to share synced email in ${s.crm} to make Quiet proposals sharper.` });
+    out.push({ id: 'email', text: `Your reps' emails aren't visible to Salvage, so "no reply" uses calls, notes and tasks only. Ask reps to share synced email in ${s.crm} to make Stalled proposals sharper.` });
   }
   return out;
 }
@@ -356,7 +356,7 @@ export function revealModel(db, scanId) {
     ? 'No leaks found in what we can see.'
     : kind === 'small'
       ? `${money(h.total_pence, s.currency)} found. Your CRM is in decent shape.`
-      : `${money(h.total_pence, s.currency)} is idle or leaking in your CRM.`;
+      : `${money(h.total_pence, s.currency)} is stalled or leaking in your CRM.`;
   const fallback = Boolean(s.email_coverage && s.email_coverage.open && s.email_coverage.share < s.email_min && s.per_rule.some((r) => r.rule_id === 'Q1'));
   return {
     scan_id: scanId,
@@ -367,14 +367,14 @@ export function revealModel(db, scanId) {
     headline_pence: h.total_pence,
     headline: headline + partial,
     big: kind === 'zero' ? '' : money(h.total_pence, s.currency),
-    rest: (kind === 'zero' ? headline : kind === 'small' ? 'found. Your CRM is in decent shape.' : 'is idle or leaking in your CRM.') + partial,
-    under: kind === 'zero' ? '' : `${money(h.leaking_pence, s.currency)} leaking now · ${money(h.idle_pence, s.currency)} idle · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
+    rest: (kind === 'zero' ? headline : kind === 'small' ? 'found. Your CRM is in decent shape.' : 'is stalled or leaking in your CRM.') + partial,
+    under: kind === 'zero' ? '' : `${money(h.leaking_pence, s.currency)} leaking now · ${money(h.idle_pence, s.currency)} stalled · from ${leaks} ${leaks === 1 ? 'leak' : 'leaks'}`,
     split: { leaking_pence: h.leaking_pence, idle_pence: h.idle_pence },
     realistic: kind === 'zero' ? '' : (({ label, text, amount, raw_total }) => `${label}: ${text} That is ${amount} of the ${raw_total} found.`)(assumption(s)),
     assumption: kind === 'zero' ? null : assumption(s),
     untracked: h.untracked_pence ? `Plus ${money(h.untracked_pence, s.currency)} paying but not in ${s.crm}` : '',
     flagged: h.flagged_count ? `${h.flagged_count} flagged, not counted yet` : '',
-    fallback_notice: fallback ? 'Quiet proposals are based on logged activity only.' : '',
+    fallback_notice: fallback ? 'Stalled proposals are based on logged activity only.' : '',
     fallback_why: s.crm === 'Pipedrive' ? "Pipedrive keeps each rep's email private unless they share it, so this app can't see replies." : `Salvage can't see email replies in ${s.crm} for these deals, so it counts calls, notes and tasks only.`,
     small_lead: kind === 'small' ? "Small numbers can be noise. Here's what we couldn't check yet:" : kind === 'zero' ? whatWeSaw(db, s) : '',
     lines: kind === 'zero' ? [] : revealLines(db, scanId, s).map((l) => ({ ...l, money: money(l.pence, s.currency) })),

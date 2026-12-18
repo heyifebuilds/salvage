@@ -28,7 +28,7 @@ What the app needs on top of the site kit. Same steel. No new colours.
 The big £ number · Reveal
 First scan · 14 Dec 2026
 £212,400
-is idle or leaking in your CRM.
+is stalled or leaking in your CRM.
 £38,900
 leaking now
 £173,500
@@ -260,7 +260,7 @@ reps, no billing.
 Too few to judge · under 20 in a group
 No £ and no bar, just a dashed hairline and the count, so a reader can see why.
 Email fallback · under the headline
-Quiet proposals are based on logged activity only.
+Stalled proposals are based on logged activity only.
 Why?
 Pipedrive keeps each rep's email private unless they share it, so this app can't see replies.
 The Spec's amber line, as a silver-edged line with the split offcut. No pop-up. Each Q1 row also says "no reply logged in Pipedrive".

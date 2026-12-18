@@ -57,7 +57,7 @@ test('a USD team sees dollars: counted without a rate, $ on the reveal, the list
   const r = /** @type {any} */ (revealModel(db, id));
   assert.equal(r.currency, 'USD');
   assert.equal(r.big, '$15,000');
-  assert.match(r.under, /^\$0 leaking now · \$15,000 idle/);
+  assert.match(r.under, /^\$0 leaking now · \$15,000 stalled/);
   assert.doesNotMatch(JSON.stringify(r), /£/);
   const rows = leakRows(db, id).rows;
   assert.equal(rows.find((x) => x.deal_id === 1)?.money, '$9,000');

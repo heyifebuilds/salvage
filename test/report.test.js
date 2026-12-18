@@ -108,14 +108,14 @@ test('the realistic figure is labelled an assumption, with the code\'s rates and
   assert.deepEqual(s.win_back_rates, { idle: 0.1, leaking: 0.6 }, 'the rates in code (settings defaults)');
   assert.deepEqual(defaultSettings().win_back_rates, { idle: 0.1, leaking: 0.6 });
   const r = /** @type {any} */ (revealModel(db, id));
-  assert.deepEqual(r.assumption, { label: 'Assumption', text: 'We assume 10% of idle and 60% of leaking value is recoverable.', amount: 'about £15k', raw_total: '£154,500' });
-  assert.equal(r.realistic, 'Assumption: We assume 10% of idle and 60% of leaking value is recoverable. That is about £15k of the £154,500 found.');
+  assert.deepEqual(r.assumption, { label: 'Assumption', text: 'We assume 10% of stalled and 60% of leaking value is recoverable.', amount: 'about £15k', raw_total: '£154,500' });
+  assert.equal(r.realistic, 'Assumption: We assume 10% of stalled and 60% of leaking value is recoverable. That is about £15k of the £154,500 found.');
   assert.doesNotMatch(read('dashboard/static/app.js'), /normal share/);
   // Rates that change in settings change the words.
   const t = await small([{ id: 1, value: 3000, ...lost }]);
   saveSettings(t.db, { ...defaultSettings(), lost_reasons: { map: { Timing: 'timing' } }, win_back_rates: { idle: 0.25, leaking: 0.5 } }, '2026-12-15T08:00:00Z');
   const again = t.scan('2026-12-15');
-  assert.equal(/** @type {any} */ (revealModel(t.db, again)).assumption.text, 'We assume 25% of idle and 50% of leaking value is recoverable.');
+  assert.equal(/** @type {any} */ (revealModel(t.db, again)).assumption.text, 'We assume 25% of stalled and 50% of leaking value is recoverable.');
 });
 
 test('"in your currency", not "in £", in the README, package and welcome screen', () => {

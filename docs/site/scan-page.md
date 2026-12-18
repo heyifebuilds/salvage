@@ -66,7 +66,7 @@ Section heading, proposed change from the current "free for your agents":
 | --- | --- |
 | Label | DEMO SCAN · NORTHWIND LEDGER, A MADE-UP COMPANY |
 | Number | £[demo headline] |
-| Under it | <!-- m1 -->is idle in their CRM.<!-- /m1 --><!-- v2 -->is idle or leaking in their CRM.<!-- /v2 --> |
+| Under it | <!-- m1 -->is stalled in their CRM.<!-- /m1 --><!-- v2 -->is stalled or leaking in their CRM.<!-- /v2 --> |
 | Line 1 | 7 deals were lost for SSO. You shipped SSO in June. £64,000. |
 | Line 2 | 9 proposals have had no reply for 14+ days. £41,000. |
 | Line 3 | [third line from the shipped demo scan] |
@@ -92,7 +92,7 @@ Section heading, proposed change from the current "free for your agents":
 
 | Tag | Title | Copy |
 | --- | --- | --- |
-| Q1 | Quiet proposals | Proposals with no reply logged for 14 days or more. |
+| Q1 | Stalled proposals | Proposals with no reply logged for 14 days or more. |
 | L2 | Lost, now fixed | Deals lost for a feature you've shipped since. |
 | L1 | Lost on timing or budget | Deals lost 3 to 12 months ago because the timing or the budget was wrong. |
 | L3 | "Come back later" | Deals where someone said "try us in March", and March has been and gone. |

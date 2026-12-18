@@ -148,7 +148,7 @@ Some Attio teams run their pipeline as a list of companies with a status attribu
 
 ## Rules on Attio data
 
-### Q1 · Quiet proposal
+### Q1 · Stalled proposal
 
 - **Proposal stages:** `settings.stages.proposal` holds the mapped status ids, chosen in setup as for Pipedrive.
 - **Days quiet:** from `stage_change_time` (the stage `active_from`), as now.

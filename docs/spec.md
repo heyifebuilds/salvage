@@ -30,7 +30,7 @@ Nine rules, all plain code. M1 ships Q1, L1, L2 and L3. v2 adds C1, B1, B2, B3 a
 
 | ID | Leak | Logic (all must be true) | Data used | Default | £ value | Confidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| Q1 · M1 | Quiet proposal | Deal `status=open`. Stage is mapped to `proposal`. `stage_change_time` (add\_time if empty) 14+ days ago. No incoming email, note or done activity on the deal since that time. The rep's own outgoing email and tasks this app added don't stop it: they mark it Chased | v2 deals (`stage_change_time`, plus `include_fields` `last_incoming_mail_time`, `email_messages_count`), v2 activities (`deal_id`, `done`), v1 notes (`deal_id`, `add_time`). No mailMessages call (14 Dec: v1 deal routes are banned) | 14 days | Deal value | High if stage is mapped. Medium in email fallback mode ("no reply logged in Pipedrive", see Email and inbound) |
+| Q1 · M1 | Stalled proposal | Deal `status=open`. Stage is mapped to `proposal`. `stage_change_time` (add\_time if empty) 14+ days ago. No incoming email, note or done activity on the deal since that time. The rep's own outgoing email and tasks this app added don't stop it: they mark it Chased | v2 deals (`stage_change_time`, plus `include_fields` `last_incoming_mail_time`, `email_messages_count`), v2 activities (`deal_id`, `done`), v1 notes (`deal_id`, `add_time`). No mailMessages call (14 Dec: v1 deal routes are banned) | 14 days | Deal value | High if stage is mapped. Medium in email fallback mode ("no reply logged in Pipedrive", see Email and inbound) |
 | L1 · M1 | Lost on timing or budget | `status=lost`. `lost_time` 3 to 12 months ago. Lost reason maps to group `timing` or `budget` | v2 deals (`lost_reason`, `lost_time`) | 3 to 12 months | Deal value | High on recorded reason. Low on inferred reason |
 | L2 · M1 | Lost, now fixed | `status=lost`. `lost_time` within 24 months. Lost reason matches a changelog item shipped after `lost_time` (see Changelog matching) | v2 deals, notes, changelog | 24 months | Deal value | From the match: High, Medium or Low |
 | L3 · M1 | "Come back later" | A revisit date found in lost reason, notes or activity subjects is in the past. No activity on the deal or person since that date | v1 notes (`content`, HTML stripped), v2 activities (`subject`, unverified), v2 deals (`lost_reason`) | Any past date, look back 18 months | Deal value | High on explicit date ("March 2026"). Medium on relative date ("next quarter") |
@@ -392,7 +392,7 @@ Nine screens on `localhost` in v2 (Leak list and Deal detail count as one), in t
 | --- | --- | --- | --- | --- |
 | Welcome · M1 | What is this? | No data yet | Two paths: try the demo or connect Pipedrive. Pipedrive key steps inline. Stripe and changelog marked optional | Try the demo / Connect |
 | Quick setup · M1 | Is it reading my CRM right? | After a key | Backfill progress with records and tokens used. Then stage map, lost-reason groups, sellers, labels and up to 10 features, about 3 minutes | Approve and scan |
-| Reveal · M1 | How much is idle or leaking? | First scan only | Headline, 3 proof lines, What's holding this back | M1: See the 10 to reopen this week (Leak list, top 10). v2: Plan follow-ups for these 10 (10 tasks to the queue, no drafts). Get help |
+| Reveal · M1 | How much is stalled or leaking? | First scan only | Headline, 3 proof lines, What's holding this back | M1: See the 10 to reopen this week (Leak list, top 10). v2: Plan follow-ups for these 10 (10 tasks to the queue, no drafts). Get help |
 | Leak list · M1 | Which deals? | Any time | Big £ idle + leaking, expected value under it. One row per finding: rule, deal, £, confidence dot, age. v2 adds progress: in hand, chased, replied. Filter by rule, bucket and rep | Open a deal |
 | Deal detail · M1 (why-now, draft and actions: v2) | Is this one real? What do I say? | From a row | Timeline of stage changes, activities, notes. Evidence with the exact quote. Billing match. v2: why-now, draft with Copy, task preview | Not right? · v2: Add task, Edit, Skip (no deal notes, 14 Dec) |
 | Approval queue · v2 | What am I agreeing to? | Items waiting, or focus=queue | Settings rounds, Check these, Follow-ups by rep with dry-run previews, Done this week (see Approval experience) | Approve a round, a rep batch or one item. Reject. Undo. Copy a note for reps |
@@ -592,7 +592,7 @@ All words are built by code from the scan. Claude may reword the why-now on a de
 | Part | Copy |
 | --- | --- |
 | Label | FIRST SCAN · 14 DEC 2026 |
-| Headline | **£212,400 is idle or leaking in your CRM.** |
+| Headline | **£212,400 is stalled or leaking in your CRM.** |
 | Under it | £38,900 leaking now · £173,500 idle · from 61 leaks |
 | Realistic | If you win back a normal share: about £41k |
 | Line 1 | 7 deals were lost for SSO. You shipped SSO in June. £64,000. |
@@ -620,12 +620,12 @@ Never a dead end: every small or empty state ends on the next thing to connect.
 | Partial pipeline | Seeing deals from 2 of 6 reps. Use an admin's token to scan the whole team. |
 | No Stripe | Connect Stripe to check 38 won deals for payment. Takes 2 minutes, read-only. |
 | No changelog | Add your changelog to check 120 lost deals against what you've shipped since. |
-| Emails private | Your reps' emails are private, so "no reply" uses calls, notes and tasks only. Ask reps to share synced email in Pipedrive to make Quiet proposals sharper. |
+| Emails private | Your reps' emails are private, so "no reply" uses calls, notes and tasks only. Ask reps to share synced email in Pipedrive to make Stalled proposals sharper. |
 | Blank lost reasons | 84 lost deals have no reason. Let Claude suggest one from the notes. You approve each. |
 | Inbound not mapped | Tell us which sources are inbound to check how fast 60 new leads got a first touch. |
 | House rules | Any rules like "never contact within 6 months"? Add them so the scan respects them. |
 
-**Email fallback notice.** When Q1 is in fallback mode the founder sees it in 3 places: one amber line under the reveal headline ("Quiet proposals are based on logged activity only. Why?"), the coverage prompt above, and "no reply logged in Pipedrive" on each Q1 row. No pop-up. The "Why?" opens one sentence: "Pipedrive keeps each rep's email private unless they share it, so this app can't see replies."
+**Email fallback notice.** When Q1 is in fallback mode the founder sees it in 3 places: one amber line under the reveal headline ("Stalled proposals are based on logged activity only. Why?"), the coverage prompt above, and "no reply logged in Pipedrive" on each Q1 row. No pop-up. The "Why?" opens one sentence: "Pipedrive keeps each rep's email private unless they share it, so this app can't see replies."
 
 **Approval moment · v2**
 
