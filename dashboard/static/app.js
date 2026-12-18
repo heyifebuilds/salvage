@@ -491,7 +491,8 @@ const behind = (deals, count, r) => (deals.length
  * @param {any} x @param {any} r @param {any} why
  */
 function reviewRow(x, r, why) {
-  const det = h('div', { class: 'plate det inl hidden' });
+  const panelId = `rv-deal-${x.deal_id}-${Math.random().toString(36).slice(2, 8)}`;
+  const det = h('div', { class: 'plate det inl hidden', id: panelId });
   const rules = /** @type {string[]} */ (r.on_leak_list?.[x.deal_id] ?? []);
   const toggle = async () => {
     const opening = det.classList.contains('hidden');
@@ -501,7 +502,7 @@ function reviewRow(x, r, why) {
     det.classList.toggle('hidden', !opening);
   };
   // The deal name is the button; the row is a larger target for a pointer only, so links stay links.
-  const name = h('button', { type: 'button', class: 'dl', 'aria-expanded': 'false', onclick: (/** @type {Event} */ e) => { e.stopPropagation(); toggle(); } }, ut(x.title) || `Deal ${x.deal_id}`);
+  const name = h('button', { type: 'button', class: 'dl', 'aria-expanded': 'false', 'aria-controls': panelId, onclick: (/** @type {Event} */ e) => { e.stopPropagation(); toggle(); } }, ut(x.title) || `Deal ${x.deal_id}`);
   const row = h('div', { class: 'rrow', onclick: toggle },
     h('div', { class: 'd' }, name, h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
     h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
