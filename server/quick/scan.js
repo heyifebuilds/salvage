@@ -35,6 +35,8 @@ const WAITING_STAGE = /(?<![a-z])(proposals?|quot(?:e|es|ed|ations?)|contract(?:
  * @property {string | null} [stage_entered_at] ISO, when it entered its current stage
  * @property {string} created_at ISO
  * @property {string | null} [last_activity_at] ISO, latest done activity, call, meeting or note
+ * @property {string | null} [close_date] YYYY-MM-DD, the close date set on an open deal
+ * @property {string | null} [next_step_at] YYYY-MM-DD, the due date of the next open task, call or meeting; null when none is booked
  * @property {string | null} [last_email_in_at] ISO, latest email from the buyer
  * @property {string | null} [last_email_out_at] ISO, latest email from the rep
  * @property {string | null} [company]
@@ -184,6 +186,16 @@ export function quickCrm(input, o = {}) {
   const gaps = { no_created: 0, no_stage_time: 0, no_dates: 0, no_currency: 0, no_activity_time: 0, no_value: 0, lost_no_time: 0 };
   /** @type {Set<string>} */
   const repeated = new Set();
+  /** Open deals where Claude said whether a next step is booked (a null counts: it says none is). */
+  let nextKnown = 0;
+  /** The open deals that said whether a next step is booked, and the deals whose created date couldn't be read. */
+  /** @type {Set<number>} */
+  const nextKnownIds = new Set();
+  /** @type {Set<number>} */
+  const createdUnknown = new Set();
+  /** Owner display names by local id, as the CRM gave them (untrusted text). */
+  /** @type {Map<number, string>} */
+  const ownerNames = new Map();
 
   for (const d of deals) {
     const id = /** @type {number} */ (dealIds.get(String(d.id)));
@@ -223,6 +235,7 @@ export function quickCrm(input, o = {}) {
       lost_time: lostAt,
       won_time: status === 'won' ? at(d.won_at) : null,
       stage_change_time: stageAt,
+      expected_close_date: status === 'open' ? quickDay(d.close_date) : null,
       add_time: created ?? now,
       last_incoming_mail_time: inAt,
       last_outgoing_mail_time: outAt,
@@ -232,6 +245,13 @@ export function quickCrm(input, o = {}) {
     if (activityAt) {
       activities.push({ id: activities.length + 1, deal_id: id, person_id: null, org_id: null, subject: null, done: true, add_time: activityAt, marked_as_done_time: activityAt });
     }
+    // The next booked step stands in for an open task with a due date.
+    const nextDay = quickDay(d.next_step_at);
+    if (status === 'open' && nextDay) {
+      activities.push({ id: activities.length + 1, deal_id: id, person_id: null, org_id: null, subject: null, done: false, add_time: created ?? now, marked_as_done_time: null, due_date: nextDay });
+    }
+    if (status === 'open' && 'next_step_at' in d) { nextKnown += 1; nextKnownIds.add(id); }
+    if (!created) createdUnknown.add(id);
     for (const n of (d.notes ?? []).slice(0, QUICK_MAX_NOTES)) {
       const noteAt = n ? at(n.at) : null;
       if (!n || !noteAt || typeof n.text !== 'string') continue;
@@ -266,7 +286,21 @@ export function quickCrm(input, o = {}) {
   /** @type {import('../crm/model.js').Crm} */
   const crm = { deals: out, activities, notes, people: [], orgs };
   const waitingNames = stageNames.filter((s) => waiting.includes(key(s)));
-  return { crm, settings, refs, gaps, repeated: repeated.size, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
+  for (const d of deals) {
+    const oid = ownerIds.get(key(d.owner));
+    if (oid != null && !ownerNames.has(oid) && cleanUntrusted(String(d.owner), 120).trim()) ownerNames.set(oid, cleanUntrusted(String(d.owner), 120).trim());
+  }
+  /** Stage names by local id (untrusted text), for the review. */
+  const stages = stageNames.map((n) => ({ id: /** @type {number} */ (stageIds.get(key(n))), name: cleanUntrusted(n, 120), order_nr: null, pipeline_id: null }))
+    .filter((s, i, all) => all.findIndex((x) => x.id === s.id) === i);
+  return { crm, settings, refs, gaps, repeated: repeated.size, nextKnown, nextKnownIds, createdUnknown, ownerNames, stages, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
+}
+
+/** A plain YYYY-MM-DD date that exists, else null. Times are cut to their date. @param {unknown} v */
+export function quickDay(v) {
+  if (typeof v !== 'string') return null;
+  const m = /^(\d{4}-\d{2}-\d{2})/.exec(v.trim());
+  return m && isValidDate(m[1]) ? m[1] : null;
 }
 
 /** @param {unknown} tz */

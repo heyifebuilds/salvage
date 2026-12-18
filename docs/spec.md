@@ -262,7 +262,7 @@ One SQLite file in the data folder, owner-only permissions (see Trust and safety
 | --- | --- | --- |
 | `sync_runs` | id, source, started\_at, finished\_at, records, tokens\_used, error | Proof of what was pulled and when |
 | `deals` | `id, org_id, person_id, owner_id, pipeline_id, stage_id, status, value, currency, lost_reason, lost_time, won_time, close_time, stage_change_time, expected_close_date, add_time, update_time, origin, channel, channel_id, source_lead_id, label_ids, last_incoming_mail_time, last_outgoing_mail_time, email_messages_count, raw_json` | Latest copy of each deal |
-| `deal_snapshots` | snapshot\_date, deal\_id, status, stage\_id, value, lost\_reason | Our own daily history, since Pipedrive history is per deal only |
+| `deal_snapshots` | snapshot\_date, deal\_id, status, stage\_id, value, lost\_reason, expected\_close\_date, owner\_id | Our own daily history, since Pipedrive history is per deal only. The pipeline review compares two copies to find slipped close dates, stage moves, value and owner changes. Copies taken before close dates and owners were kept hold nulls, and the review says so |
 | `deal_events` | deal\_id, field, old, new, seen\_on | Changes found by comparing snapshots |
 | `activities` | `id, deal_id, lead_id, person_id, org_id, owner_id, type, subject, done, due_date, marked_as_done_time, add_time, update_time` | Touches and follow-ups |
 | `notes` | `id, deal_id, lead_id, person_id, org_id, content_text, add_time, update_time` | Text for reasons and revisit dates |
@@ -371,6 +371,16 @@ Where it can stall, and the fix:
 
 Claude writes the why-now and drafts through `propose_action` (v2). It never sends email. Why-now: 280 characters at most, names at least one evidence id from the finding, and any £ figure in it must equal the finding's value, else the item is blocked. Holdouts (v3) are picked by code, so Claude cannot pick which deals get a play.
 
+**Pipeline review · 0.1.5.** Three more read tools, for the weekly pipeline meeting. All counting is code in `server/review/review.js`; Claude writes the words around it.
+
+| Tool | Kind | Input | Output |
+| --- | --- | --- | --- |
+| `pipeline_review` | Read · full mode | view (all, stalled, changes, check, lost, board), dials, since or since\_days, from, to, target, min\_value, owner | Stalled deals with their reasons by owner, what changed since a date (with copies: slipped close dates, stage, value and owner moves), CRM check, lost reasons, board numbers. Every number lists its deals. Lists cut at 50 with the full count beside them; the board CSV comes from the dashboard, not the answer |
+| `quick_review` | Read · quick mode | deals Claude read through the CRM connector, as\_of, and the same asks | The same views from the deals passed in. No copies, so no slipped close dates |
+| `clients_overview` | Read · full mode | none | One row per client folder under SALVAGE\_CLIENTS\_DIR, each opened read only: stalled share, open pipeline, last 7 days, close date and next step gaps, last scan. Nothing added across clients |
+
+Stalled in the review means any of: a close date that has passed, nothing logged for 21+ days, too long in one stage, or no upcoming next step (only where the CRM says which deals have one). The leak list's Stalled bucket is narrower: proposals past the quiet days in settings. A deal can be on both.
+
 CRM and changelog text comes back in an `untrusted_text` field with its source id. Tool inputs are checked against strict schemas (no extra fields). List tools return at most 50 rows. There is no approve tool. See Trust and safety, Security.
 
 **Approval round-trip · v2.** An MCP server can't post into the chat, so Claude checks back instead of waiting.
@@ -400,6 +410,8 @@ Nine screens on `localhost` in v2 (Leak list and Deal detail count as one), in t
 | Weekly diff · v2 | Did it work? | Opens first after a new scan | Won or paid, back in play, replied, chased, in hand, new. Running total since the first scan. Stale warning after 10 days | Open new leaks / Plan follow-ups for the new ones |
 | Get help · M1 | Can I get help with this? | From reveal or weekly diff | What Michael can help with, and that Salvage sends nothing | Talk to Michael (opens the heyife.io form, nothing attached) |
 | Settings · v2 | What is it set to? | Any time | Settings in plain words, version list, rollback. Dashboard-only fields: skips, do-not-contact, footer, changelog source, write kinds. Keys connected (never shown). Monday reminder. Delete all data | Change dashboard-only fields here / Copy a request to say to Claude for the rest |
+
+**Pipeline review · 0.1.5.** One screen with five tabs, the same counting as `pipeline_review`: Stalled (by owner), What changed (7, 14 or 30 days), CRM check, Lost reasons, Board numbers (with a target for coverage and a CSV of every deal behind each number). Read only. A Clients screen shows when SALVAGE\_CLIENTS\_DIR is set: one row per client, each opened read only.
 
 One story, one question per screen: what is this, is it reading me right, how much, which deals, is this one real, what am I agreeing to, how do I make it truer, did it work, can I get help, what is it set to. Each screen ends on the next one's button. Holdouts and play results are v3 and appear on no v2 screen.
 

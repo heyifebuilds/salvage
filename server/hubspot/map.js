@@ -163,6 +163,8 @@ export function mapDeal(d, c) {
     won_time: status === 'won' ? closed : null,
     close_time: status === 'open' ? null : closed,
     stage_change_time: enteredStage,
+    // On an open deal, closedate is the close date the rep expects.
+    expected_close_date: status === 'open' ? iso(p.closedate)?.slice(0, 10) ?? null : null,
     add_time: added,
     update_time: iso(p.hs_lastmodifieddate) ?? iso(d.updatedAt),
     last_incoming_mail_time: mail?.lastIn ?? null,

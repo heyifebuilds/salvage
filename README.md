@@ -65,6 +65,9 @@ Then ask Claude: "Show me the Salvage demo", "Run a Salvage quick scan" (with yo
 | `get_scan_summary` | The headline amount, the count for each rule, the three lines that name your deals, the assumption beside the total, the tie-out check, and a Get help link (a plain link to heyife's contact page: nothing is sent) |
 | `list_leaks` | The deals behind each number, up to 50, each with a link to the deal in your CRM. Filter by rule, bucket or rep, with totals per rep |
 | `get_deal_context` | One deal and the records behind its finding |
+| `pipeline_review` | Full mode: the weekly pipeline review from your last scan. Stalled deals and why, by owner; what changed since a day, close dates that slipped included (Salvage keeps a daily copy of each deal to tell); a CRM check; lost deals by reason; or board numbers for a period with a CSV of the deals behind them |
+| `quick_review` | Quick mode: the same review from the deals Claude read through the CRM you already connected. Slipped close dates need full mode. Reads, sends and saves nothing |
+| `clients_overview` | For fractional leaders: one row per client, from each client's last scan, read only. Set `SALVAGE_CLIENTS_DIR` to a folder that holds one Salvage data folder per client |
 | `open_dashboard` | A fresh link to the local dashboard |
 | `ping` | Checks Salvage is running |
 

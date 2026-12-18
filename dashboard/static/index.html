@@ -11,7 +11,7 @@
   <div class="app">
     <header class="hd">
       <a class="lg" href="#reveal"><img src="/salvage.svg" width="88" height="22" alt="Salvage"></a><span class="sl"></span>
-      <a class="back hidden" id="back" href="#reveal">Back to the report</a>
+      <nav class="tabs hidden" id="nav" aria-label="Salvage"><a href="#reveal" data-k="reveal">Report</a><a href="#leaks" data-k="leaks">Leak list</a><a href="#review" data-k="review">Pipeline review</a><a href="#clients" data-k="clients" id="navc2" class="hidden">Clients</a><a href="#queue" data-k="queue" id="navq2" class="hidden">Follow-ups</a></nav>
       <span class="sync ml" id="sync"></span>
     </header>
     <div class="demo hidden" id="demo"><span class="ml">Demo company. Made-up data.</span><span>Northwind Ledger</span><a href="#welcome" id="tryyours">Now try yours</a></div>
@@ -19,7 +19,7 @@
     <main class="body" id="main" aria-live="polite"></main>
     <footer class="afoot">
       <span class="ml">Salvage by heyife · runs on your machine</span>
-      <a href="#welcome">Start</a><a href="#reveal">Report</a><a href="#leaks">Leak list</a><a href="#queue" id="navq" class="hidden">Follow-ups</a><a href="#help">Get help</a><a href="#delete">Delete all data</a>
+      <a href="#welcome">Start</a><a href="#reveal">Report</a><a href="#leaks">Leak list</a><a href="#review">Pipeline review</a><a href="#clients" id="navc" class="hidden">Clients</a><a href="#queue" id="navq" class="hidden">Follow-ups</a><a href="#help">Get help</a><a href="#delete">Delete all data</a>
     </footer>
   </div>
   <script src="/app.js" type="module"></script>

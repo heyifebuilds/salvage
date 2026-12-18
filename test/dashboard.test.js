@@ -381,3 +381,44 @@ test('tools: strict inputs, 50-row cap, demo flagged, run_scan with no token say
   assert.equal(typeof c.deal.owner.untrusted_text, 'string');
   assert.equal(typeof c.deal.stage.untrusted_text, 'string');
 });
+
+test('pipeline review: every view from the demo, bad asks refused, CSV safe to open', async (t) => {
+  const s = await served();
+  t.after(s.close);
+  await s.post('/api/view', { view: 'demo' });
+  const r = await s.get('/api/review');
+  assert.equal(r.demo, true);
+  assert.equal(r.mode, 'full');
+  assert.ok(r.stalled.count > 0 && r.stalled.rows[0].title.untrusted_text);
+  assert.equal(r.stalled.rules.no_activity_days, 21);
+  assert.equal(r.changes.basis, 'copy');
+  assert.ok(r.check.checks.length >= 7);
+  assert.ok(r.lost.rows.length > 0);
+  assert.equal(r.board, undefined);
+  assert.equal(r.board_csv, undefined);
+  assert.ok(r.owners.every((/** @type {any} */ o) => typeof o.name.untrusted_text === 'string'));
+  // The review knows which of its deals the leak list holds, so the two link to each other.
+  const leakDeals = Object.keys(r.on_leak_list);
+  assert.ok(leakDeals.length > 0);
+  assert.ok(Object.values(r.on_leak_list).flat().every((/** @type {any} */ x) => /^[A-Z]\d$/.test(x)));
+  assert.ok(r.stalled.rows.some((/** @type {any} */ x) => leakDeals.includes(String(x.deal_id))), 'some stalled deals are on the leak list too');
+  // One owner, picked by the server before the list is cut; "none" means no owner.
+  const one = r.stalled.owners.find((/** @type {any} */ o) => o.owner_id != null);
+  const mine = await s.get(`/api/review?owner=${one.owner_id}`);
+  assert.equal(mine.stalled.rows.length, one.count);
+  assert.ok(mine.stalled.rows.every((/** @type {any} */ x) => x.owner_id === one.owner_id));
+  const b = await s.get('/api/review?view=board&from=2026-09-01&to=2026-12-14&target=200000');
+  assert.equal(b.board.from, '2026-09-01');
+  assert.ok(b.board.metrics.some((/** @type {any} */ m) => m.key === 'coverage'));
+  const bad = await fetch(`${s.origin}/api/review?view=board&from=2027-01-01`, { headers: { cookie: s.cookie } });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).errors.join(' '), /from can't be after 2026-12-14/);
+  const odd = await fetch(`${s.origin}/api/review?view=nope`, { headers: { cookie: s.cookie } });
+  assert.equal(odd.status, 400);
+  const csv = await fetch(`${s.origin}/api/review.csv?from=2026-09-01&to=2026-12-14`, { headers: { cookie: s.cookie } });
+  assert.equal(csv.status, 200);
+  assert.match(String(csv.headers.get('content-disposition')), /attachment; filename="salvage-board-2026-09-01-to-2026-12-14\.csv"/);
+  const body = await csv.text();
+  assert.match(body, /^metric,deal_id,deal,owner,stage,value,currency,counted,link\r\n/);
+  assert.doesNotMatch(body, /(^|,)[=+\-@]/m, 'no cell starts with a formula character');
+});

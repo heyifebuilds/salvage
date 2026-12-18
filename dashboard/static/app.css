@@ -317,7 +317,8 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
   .det{position:static}
   .hd{gap:12px;padding:0 16px}.sync .src{display:none}.back{font-size:0;gap:0}.back svg{width:14px;height:14px}
   .pl{grid-template-columns:18px 30px minmax(0,1fr);grid-template-areas:"m r t" ". . v"}
-  .pl > svg:last-child{display:none}
+  .pl > svg:last-child,.pl > span[aria-hidden]:last-child{display:none}
+  .pl > .num{grid-column:3}
   .rep .tasks li{grid-template-columns:16px minmax(0,1fr) 70px}.rep .tasks li span{display:none}
   .done li{grid-template-columns:16px minmax(0,1fr) auto}.done li .ml{display:none}
 }
@@ -349,3 +350,71 @@ a.inq{text-decoration:none}a.inq:hover{color:var(--head);border-color:var(--sil)
 .qi ul.warn{margin:0;padding-left:18px;color:var(--body);font-size:13.5px}
 .qi .confirm{margin:0;font-weight:500;color:var(--head)}
 .qi .meta{display:flex;gap:10px;align-items:center;margin-top:6px;color:var(--mute)}
+
+/* pipeline review */
+.rvw{display:grid;gap:22px;max-width:1080px}
+.rvh{display:grid;gap:14px}
+.rvh .num.b{font-size:clamp(36px,6vw,56px);letter-spacing:-.05em;line-height:1}
+.rvh .h{margin:0}
+.rvb{display:grid;gap:16px}
+.rrow,.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.rrow:last-child,.crow:last-child{border-bottom:0}
+.rrow .d,.crow .d{display:grid;gap:3px}
+.rrow .d > span:not(.dl),.crow .d .small{font-size:12.5px;color:var(--mute)}
+.rrow .v,.crow .v{font:500 15px/1.3 var(--mono);color:var(--head);text-align:right}
+.crow .d b{font:500 15px/1.3 var(--sans);color:var(--head);display:flex;gap:8px;align-items:center}
+.dl{font:500 15px/1.3 var(--sans);color:var(--head);text-decoration:none;overflow-wrap:anywhere}
+a.dl:hover{text-decoration:underline;text-underline-offset:3px}
+.dl span{color:var(--mute);font-size:12px}
+.why{grid-column:1/-1;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.why li{font-size:12.5px;color:var(--body);border:1px solid var(--line2);border-radius:99px;padding:4px 10px}
+.bar2{grid-column:1/-1;height:4px;background:var(--s2);border-radius:2px;overflow:hidden}
+.bar2 i{display:block;height:100%;background:var(--sil)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.tile{padding:16px;display:grid;gap:6px;align-content:start}
+.num.t{font-size:clamp(20px,6vw,28px);overflow-wrap:anywhere;letter-spacing:-.04em;line-height:1.1}
+.bh{grid-column:1/-1;font-size:13px}
+.bh summary{cursor:pointer;color:var(--sil);font-weight:500;padding:4px 0}
+.bh ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:0}
+.bh li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.bh li .small{grid-column:1;font-size:12px}
+.bh li .num{grid-row:1;grid-column:2;font-size:13px}
+.bh .dl{font-size:13.5px}
+.tgt{display:flex;gap:6px;align-items:center;flex-basis:100%}
+.tgt .sel{background-image:none;padding-right:12px;flex:0 1 220px;width:220px}
+@media (max-width:640px){
+  .tiles{grid-template-columns:1fr 1fr}
+  .tgt .sel{flex:1 1 auto;width:auto}
+}
+
+/* review joined to the rest */
+.tabs{display:flex;gap:4px;align-items:center;margin-left:8px}
+.tabs a{font:500 13.5px/1 var(--sans);color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:6px;white-space:nowrap}
+.tabs a:hover{color:var(--head)}
+.tabs a[aria-current]{color:var(--head);background:var(--s2);box-shadow:inset 0 -2px 0 var(--head)}
+.rgrp{border-bottom:1px solid var(--line)}
+.rgrp:last-child{border-bottom:0}
+.rgrp .rrow{border-bottom:0;cursor:pointer;position:relative;transition:background .2s}
+.rgrp .rrow:hover{background:#131316}
+.rgrp .rrow.on{background:var(--s2)}
+.rgrp .rrow.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--head);clip-path:polygon(0 4px,100% 0,100% 100%,0 calc(100% - 4px))}
+.rrow .dl{font:500 15px/1.25 var(--sans);color:var(--head)}
+.rrow button.dl{background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+.rrow button.dl:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:2px}
+.rrow .act{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.rrow .act .out{margin-left:auto}
+.rrow .act a.rc{text-decoration:none}
+.det.inl{position:static;margin:0 16px 16px;padding:18px}
+.thisweek{display:grid;gap:12px}
+.thisweek .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.thisweek a.tile{text-decoration:none;color:inherit}
+@media (max-width:640px){
+  .hd{flex-wrap:wrap;height:auto;padding:12px 16px 0;row-gap:6px}
+  .tabs{order:3;width:100%;margin:0 -6px;overflow-x:auto;scrollbar-width:none}
+  .tabs a{padding:10px}
+  .thisweek .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .det.inl{margin:0 8px 12px;padding:14px}
+}
+.tl .ml{white-space:nowrap}
+/* under a review row the row already names the deal and its value */
+.det.inl .t .h,.det.inl .t > .num{display:none}

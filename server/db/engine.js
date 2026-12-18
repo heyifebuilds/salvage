@@ -99,6 +99,50 @@ export async function openDb(path = ':memory:') {
 }
 
 /**
+ * Open a database file to read only: another data folder's, for the clients overview. Nothing is
+ * ever written to it. node:sqlite opens it read-only; sql.js reads the bytes and never saves.
+ * @param {string} path
+ * @returns {Promise<Db>}
+ */
+export async function openDbReadOnly(path) {
+  const engine = await probeEngine();
+  const refuse = () => { throw Object.assign(new Error('read only'), { code: 'read_only' }); };
+  if (engine === 'node:sqlite') {
+    const { DatabaseSync } = await import('node:sqlite');
+    const raw = new DatabaseSync(path, { readOnly: true });
+    return {
+      engine,
+      exec: refuse,
+      all: (sql, params = []) => /** @type {Record<string, unknown>[]} */ (raw.prepare(sql).all(.../** @type {any[]} */ (params))),
+      run: refuse,
+      tx: (fn) => fn(),
+      close: () => raw.close(),
+    };
+  }
+  // @ts-expect-error sql.js ships no type declarations
+  const { default: initSqlJs } = await import('sql.js');
+  const SQL = await initSqlJs();
+  const raw = new SQL.Database(readFileSync(path));
+  return {
+    engine,
+    exec: refuse,
+    all: (sql, params = []) => {
+      // sql.js would run a write in memory: refuse anything but a read, as node:sqlite does.
+      if (!/^\s*(SELECT|WITH)\b/i.test(sql)) refuse();
+      const stmt = raw.prepare(sql);
+      stmt.bind(/** @type {any} */ (params));
+      const rows = [];
+      while (stmt.step()) rows.push(stmt.getAsObject());
+      stmt.free();
+      return rows;
+    },
+    run: refuse,
+    tx: (fn) => fn(),
+    close: () => raw.close(),
+  };
+}
+
+/**
  * @template T
  * @param {{ exec: (sql: string) => unknown }} raw
  * @param {() => T} fn

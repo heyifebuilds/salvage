@@ -19,6 +19,7 @@
  * @property {string | null} lost_time
  * @property {string | null} won_time
  * @property {string | null} stage_change_time when it entered its current stage
+ * @property {string | null} [expected_close_date] YYYY-MM-DD, the close date the rep set on an open deal
  * @property {string} add_time
  * @property {string | null} [last_incoming_mail_time] latest email from the buyer, if the CRM logs email
  * @property {string | null} [last_outgoing_mail_time] latest email from the rep

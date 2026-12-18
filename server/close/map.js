@@ -239,6 +239,7 @@ export function mapDeal(o, c) {
     lost_time: lostTime,
     won_time: wonTime,
     stage_change_time: stageChange,
+    expected_close_date: status === 'open' ? dateOnly(o.date_won) : null,
     add_time: addTime,
     update_time: updateTime,
     last_incoming_mail_time: mail?.last_in ?? null,

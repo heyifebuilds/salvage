@@ -41,7 +41,8 @@ async function loadState() {
   document.getElementById('cloud')?.classList.toggle('hidden', !state.cloud_warning);
   const ct = document.getElementById('cloudtext');
   if (ct) ct.textContent = state.cloud_warning ?? '';
-  document.getElementById('navq')?.classList.toggle('hidden', !state.writes || state.demo);
+  for (const id of ['navq', 'navq2']) document.getElementById(id)?.classList.toggle('hidden', !state.writes || state.demo);
+  for (const id of ['navc', 'navc2']) document.getElementById(id)?.classList.toggle('hidden', !state.clients);
   const sync = /** @type {HTMLElement} */ (document.getElementById('sync'));
   sync.textContent = state.demo ? 'Demo' : state.sync.running ? `Reading ${state.crm}…` : state.has_real_scan ? state.crm : '';
 }
@@ -218,6 +219,8 @@ async function reveal() {
     rv.append(h('div', { class: 'proof' }, r.lines.map((/** @type {any} */ l) => h('a', { class: 'pl sheen', href: `#leaks?rule=${l.rule_id}` }, mark(['B1', 'B3'].includes(l.rule_id) ? 'leaking' : 'idle'), h('span', { class: 'rc' }, l.rule_id), h('span', {}, l.text, h('small', { class: 'pn' }, `${l.deals.map((/** @type {any} */ d) => ut(d.title)).join(', ')}${l.more ? `, and ${l.more} more` : ''}`)), h('span', { class: 'num' }, l.money), h('span', { 'aria-hidden': 'true' }, '→')))));
     rv.append(h('div', { class: 'cta' }, h('a', { class: 'fbtn sheen', href: '#leaks?top=10' }, r.button), h('a', { class: 'fbtn ghost sheen', href: '#leaks' }, `See all ${r.under.split('from ')[1]?.split(' ')[0] ?? ''}`)));
   }
+  const week = await thisWeek();
+  if (week) rv.append(week);
   const notes = [...r.coverage.map((/** @type {any} */ c) => c.text), r.could_not_check, r.since_last].filter(Boolean);
   if (notes.length) rv.append(h('ul', { class: 'cov' }, notes.map((/** @type {string} */ t) => h('li', {}, t))));
   rv.append(h('div', { class: 'hold' },
@@ -229,6 +232,27 @@ async function reveal() {
     h('span', { class: 'foot' }, r.footer),
     h('span', { class: 'foot' }, r.tie_out)));
   return rv;
+}
+
+/** The pipeline review's week on the report: four numbers, each opening its tab. Quiet if it can't be counted. */
+async function thisWeek() {
+  /** @type {any} */
+  let r;
+  try { r = await api('/api/review?view=all'); } catch { return null; }
+  const s = r.stalled; const c = r.changes; const k = c.from_copy; const chk = r.check;
+  const cnt = (/** @type {any} */ x) => x.count ?? x.length;
+  const gap = chk.checks.filter((/** @type {any} */ x) => x.of > 0 && !x.key.startsWith('lost_')).sort((/** @type {any} */ a, /** @type {any} */ b) => b.share - a.share)[0];
+  const tile = (/** @type {string} */ tab, /** @type {string} */ label, /** @type {string} */ big, /** @type {string} */ small) => h('a', { class: 'plate tile sheen', href: `#review?tab=${tab}` }, h('span', { class: 'ml' }, label), h('div', { class: 'num t' }, big), h('span', { class: 'small' }, small));
+  return h('div', { class: 'thisweek' },
+    h('div', { class: 'hr' }, h('i'), h('s')),
+    h('span', { class: 'ml' }, 'This week'),
+    h('h3', { class: 'h' }, 'Your pipeline review'),
+    h('div', { class: 'tiles' },
+      tile('stalled', 'Stalled', units(s.value, r.currency), `${pl(s.count, 'deal', 'deals')} of ${s.open.count} open`),
+      tile('changes', 'Last 7 days', `${cnt(c.won)} won`, `${cnt(c.new_deals)} new · ${cnt(c.lost)} lost`),
+      k ? tile('changes', 'Close dates slipped', String(k.slipped_total ?? k.slipped.length), `since ${niceDay(k.baseline)}`) : tile('changes', 'Close dates passed', String(cnt(c.close_date_passed)), 'open deals'),
+      gap ? tile('check', 'CRM check', pct(gap.share), `of open deals: ${(CHECK_NAMES[gap.key] ?? gap.key).toLowerCase()}`) : tile('check', 'CRM check', '0', 'gaps')),
+    h('div', { class: 'btns' }, h('a', { class: 'fbtn ghost sm sheen', href: '#review' }, 'Open the pipeline review'), h('a', { class: 'fbtn ghost sm sheen', href: '#review?tab=board' }, 'Board numbers')));
 }
 
 /** @param {URLSearchParams} q */
@@ -282,6 +306,7 @@ async function leaks(q) {
       h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence, s.currency)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
         h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} if ${Math.round(s.win_back_rates.idle * 1000) / 10}% of stalled and ${Math.round(s.win_back_rates.leaking * 1000) / 10}% of leaking is recoverable (assumption)${q.get('top') ? ' · top 10' : ''}`),
         data.per_rep.length > 1 && h('div', { class: 'small' }, `By rep: ${data.per_rep.slice(0, 6).map((/** @type {any} */ p) => `${p.rep ? ut(p.rep) : 'No owner'} ${p.money} (${p.count})`).join(' · ')}`),
+        h('p', { class: 'small' }, 'These are the deals worth chasing now. For every open deal by owner, what changed and the board numbers, ', h('a', { href: '#review' }, 'open the pipeline review'), '.'),
         h('p', { class: 'small disc' }, data.disclaimer)),
       h('div', { class: 'filt' },
         fbtn('All', !q.get('rule') && !q.get('bucket'), () => go({ rule: '', bucket: '' })),
@@ -427,6 +452,239 @@ async function del() {
     msg);
 }
 
+// ---------- pipeline review ----------
+
+/** Whole units (the review's values are not pence), the same as moneyUnits in server/money/format.js. */
+const units = (/** @type {number} */ v, /** @type {string} */ currency) => money(Math.round(v * 100), currency);
+const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const niceDay = (/** @type {string | null} */ d) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? dayFmt.format(new Date(`${d}T12:00:00Z`)) : '');
+const pl = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ many) => `${n} ${n === 1 ? one : many}`;
+const pct = (/** @type {number} */ x) => `${Math.round(x * 100)}%`;
+const REVIEW_TABS = [['stalled', 'Stalled'], ['changes', 'What changed'], ['check', 'CRM check'], ['lost', 'Lost reasons'], ['board', 'Board numbers']];
+const CHECK_NAMES = /** @type {Record<string, string>} */ ({
+  no_close_date: 'No close date', close_date_passed: 'Close date passed', no_value: 'No value', no_owner: 'No owner',
+  no_activity: 'Nothing logged lately', no_next_step: 'No upcoming next step booked', lost_reason_blank: 'Lost with no reason', lost_reason_vague: 'Lost with a vague reason',
+});
+/** Why a deal is on the stalled list, in words. @param {any} x @param {any} stage */
+function whyWords(x, stage) {
+  const n = x.numbers;
+  if (x.rule === 'close_date_passed') return `Close date passed ${pl(n.days_overdue, 'day', 'days')} ago (${niceDay(n.close_date)})`;
+  if (x.rule === 'no_activity') return n.last_touch ? `Nothing logged for ${n.days} days` : `Nothing logged since it was created ${n.days} days ago`;
+  if (x.rule === 'long_in_stage') return `In ${stage ? ut(stage) : 'its stage'} for ${n.days} days (limit ${n.limit})`;
+  if (x.rule === 'no_next_step') return 'No upcoming next step booked';
+  return x.rule;
+}
+/** A deal name that opens the deal in the CRM when there's a link. @param {any} d @param {string} crm */
+const dealLink = (d, crm) => (d.crm_url
+  ? h('a', { class: 'dl', href: d.crm_url, target: '_blank', rel: 'noopener noreferrer', title: `Open in ${crm}` }, ut(d.title) || `Deal ${d.deal_id}`, h('span', { 'aria-hidden': 'true' }, ' ↗'))
+  : h('span', { class: 'dl' }, ut(d.title) || `Deal ${d.deal_id}`));
+/** The deals behind a number, folded away until asked for. @param {any[]} deals @param {number} count @param {any} r */
+const behind = (deals, count, r) => (deals.length
+  ? h('details', { class: 'bh' }, h('summary', {}, `The ${pl(count, 'deal', 'deals')} behind this`),
+    h('ul', {}, deals.map((d) => h('li', {}, dealLink(d, r.crm), h('span', { class: 'small' }, [ut(d.owner), ut(d.stage)].filter(Boolean).join(' · ')), d.value != null && h('span', { class: 'num' }, units(d.value, d.counted ? r.currency : d.currency))))),
+    count > deals.length && h('p', { class: 'small' }, `And ${count - deals.length} more.`))
+  : null);
+
+/**
+ * A review row that opens the same deal panel as the leak list, under the row so it works on a
+ * phone too. Deals the leak list also holds carry its rule chip, which links across.
+ * @param {any} x @param {any} r @param {any} why
+ */
+function reviewRow(x, r, why) {
+  const panelId = `rv-deal-${x.deal_id}-${Math.random().toString(36).slice(2, 8)}`;
+  const det = h('div', { class: 'plate det inl hidden', id: panelId });
+  const rules = /** @type {string[]} */ (r.on_leak_list?.[x.deal_id] ?? []);
+  const toggle = async () => {
+    const opening = det.classList.contains('hidden');
+    row.classList.toggle('on', opening);
+    name.setAttribute('aria-expanded', String(opening));
+    if (opening && !det.childElementCount) det.replaceChildren(...(await dealDetail(x.deal_id)));
+    det.classList.toggle('hidden', !opening);
+  };
+  // The deal name is the button; the row is a larger target for a pointer only, so links stay links.
+  const name = h('button', { type: 'button', class: 'dl', 'aria-expanded': 'false', 'aria-controls': panelId, onclick: (/** @type {Event} */ e) => { e.stopPropagation(); toggle(); } }, ut(x.title) || `Deal ${x.deal_id}`);
+  const row = h('div', { class: 'rrow', onclick: toggle },
+    h('div', { class: 'd' }, name, h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
+    h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
+    why,
+    h('div', { class: 'act' },
+      rules.map((rid) => h('a', { class: 'rc', href: `#leaks?rule=${rid}`, title: 'Also on the leak list', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, rid)),
+      rules.length ? h('span', { class: 'small' }, 'on the leak list') : null,
+      x.crm_url
+        ? h('a', { class: 'out', href: x.crm_url, target: '_blank', rel: 'noopener noreferrer', onclick: (/** @type {Event} */ e) => e.stopPropagation() }, `Open in ${r.crm} ↗`)
+        : h('span', { class: 'out', title: state.demo ? 'The demo company is not in a real CRM' : 'No link for this deal' }, `Open in ${r.crm}`)));
+  return h('div', { class: 'rgrp' }, row, det);
+}
+
+/** @param {URLSearchParams} q */
+async function reviewScreen(q) {
+  await loadState();
+  if (state.scan_id == null) return h('div', { class: 'empty' }, h('h2', { class: 'h' }, 'No scan yet.'), h('a', { class: 'fbtn sheen', href: '#welcome' }, 'Start'));
+  const tab = REVIEW_TABS.some(([k]) => k === q.get('tab')) ? /** @type {string} */ (q.get('tab')) : 'stalled';
+  const ask = new URLSearchParams({ view: tab === 'board' ? 'board' : 'all' });
+  for (const k of ['since_days', 'from', 'to', 'target', 'owner']) if (q.get(k)) ask.set(k, /** @type {string} */ (q.get(k)));
+  /** @type {any} */
+  let r;
+  try {
+    r = await api(`/api/review?${ask}`);
+  } catch (e) {
+    const err = /** @type {any} */ (e);
+    if (err.status !== 400) throw e;
+    return h('div', { class: 'empty' }, h('h2', { class: 'h' }, 'Salvage can’t answer that.'), h('p', { class: 'lead' }, (err.data?.errors ?? []).join('. ')), h('a', { class: 'fbtn sheen', href: '#review' }, 'Back to the review'));
+  }
+  const go = (/** @type {Record<string, string>} */ change) => {
+    const n = new URLSearchParams(q);
+    for (const [k, v] of Object.entries(change)) v ? n.set(k, v) : n.delete(k);
+    location.hash = `#review?${n}`;
+  };
+  const tabs = h('nav', { class: 'filt', 'aria-label': 'Pipeline review' }, REVIEW_TABS.map(([k, label]) => h('button', { type: 'button', class: k === tab ? 'on' : '', 'aria-pressed': String(k === tab), onclick: () => go({ tab: k }) }, label)));
+  const s = r.stalled;
+  const head = h('div', { class: 'rvh' },
+    h('span', { class: 'ml' }, `Pipeline review · ${niceDay(r.as_of)}`),
+    s ? h('div', {}, h('div', { class: 'num b' }, units(s.value, r.currency)), h('p', { class: 'small' }, `of ${units(s.open.value, r.currency)} open pipeline looks stalled: ${pl(s.count, 'deal', 'deals')} of ${s.open.count}.`))
+      : h('div', {}, h('h2', { class: 'h' }, 'Board numbers'), h('p', { class: 'small' }, `${niceDay(r.board.from)} to ${niceDay(r.board.to)}, counted from ${r.crm}. Not a forecast.`)),
+    tabs);
+  const body = tab === 'stalled' ? stalledPane(r, q, go) : tab === 'changes' ? changesPane(r, q, go) : tab === 'check' ? checkPane(r) : tab === 'lost' ? lostPane(r) : boardPane(r, q, go);
+  return h('div', { class: 'rvw' }, head, body, h('p', { class: 'small disc' }, `Counted by Salvage from ${r.crm}, read only. Each number lists the deals behind it. Deal and owner names are as your CRM has them.`));
+}
+
+/** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
+function stalledPane(r, q, go) {
+  const s = r.stalled;
+  // Salvage picks one owner's deals before it cuts the list, so the filter is asked of the server.
+  const owner = q.get('owner');
+  const rows = s.rows;
+  const shown = s.rows_total ?? rows.length;
+  const key = (/** @type {any} */ o) => (o.owner_id == null ? 'none' : String(o.owner_id));
+  const chips = h('div', { class: 'filt' },
+    h('button', { type: 'button', class: owner ? '' : 'on', 'aria-pressed': String(!owner), onclick: () => go({ owner: '' }) }, 'Everyone'),
+    s.owners.map((/** @type {any} */ o) => h('button', { type: 'button', class: key(o) === owner ? 'on' : '', 'aria-pressed': String(key(o) === owner), onclick: () => go({ owner: key(o) }) },
+      `${o.owner_id == null ? 'No owner' : ut(o.owner) || `User ${o.owner_id}`} · ${o.count} · ${o.value || !o.other_currency ? units(o.value, r.currency) : 'in another currency'}`)));
+  const list = h('div', { class: 'list' },
+    rows.length ? rows.map((/** @type {any} */ x) => reviewRow(x, r, h('ul', { class: 'why' }, x.reasons.map((/** @type {any} */ w) => h('li', {}, whyWords(w, x.stage))))))
+      : h('p', { class: 'small', style: { padding: '16px' } }, s.count ? 'Nothing stalled for this owner.' : 'Nothing looks stalled.'));
+  return h('div', { class: 'rvb' }, s.owners.length > 1 && chips, list,
+    shown > rows.length && h('p', { class: 'small' }, `Showing the ${rows.length} biggest of ${shown}.`),
+    h('p', { class: 'small' }, `Stalled here means any of: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, or ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from}).${s.rules.next_step_known ? ' A missing next step is noted on a listed deal, never lists one alone.' : ' Next steps aren’t checked: no open tasks came through from the CRM.'} The leak list is narrower: it counts the deals worth chasing now, and marks the ones below with its rule.`));
+}
+
+/** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
+function changesPane(r, q, go) {
+  const c = r.changes;
+  /** How many, read from the full count when the list was cut. @param {any} o @param {string} k */
+  const all = (o, k) => o[`${k}_total`] ?? o[k].length;
+  const k = c.from_copy;
+  const days = q.get('since_days') ?? '7';
+  const pick = h('div', { class: 'filt' }, h('span', { class: 'ml' }, 'Since'), ['7', '14', '30'].map((d) => h('button', { type: 'button', class: d === days ? 'on' : '', 'aria-pressed': String(d === days), onclick: () => go({ since_days: d }) }, `${d} days`)), h('span', { class: 'small' }, niceDay(c.since)));
+  const tile = (/** @type {string} */ label, /** @type {any} */ x, /** @type {number} */ n, /** @type {boolean} */ showValue = true) => h('div', { class: 'plate tile' }, h('span', { class: 'ml' }, label), h('div', { class: 'num t' }, String(n)), showValue && x.value != null && h('span', { class: 'small' }, units(x.value, r.currency)), behind(x.deals ?? x, n, r));
+  const cnt = (/** @type {any} */ x) => x.count ?? x.length;
+  const tiles = h('div', { class: 'tiles' },
+    tile('New deals', c.new_deals, cnt(c.new_deals)), tile('Won', c.won, cnt(c.won)), tile('Lost', c.lost, cnt(c.lost)),
+    k ? tile('Close dates slipped', k.slipped, all(k, 'slipped'), false) : tile('Changed stage', c.stage_changed, cnt(c.stage_changed)),
+    tile('Close dates passed', c.close_date_passed, cnt(c.close_date_passed)));
+  const slipped = k && k.slipped.length ? h('div', { class: 'list' },
+    h('div', { class: 'lgh' }, h('b', {}, 'Close dates that slipped'), h('span', { class: 'ml' }, `vs Salvage’s copy from ${niceDay(k.baseline)}`)),
+    k.slipped.map((/** @type {any} */ x) => reviewRow(x, r, h('ul', { class: 'why' }, h('li', {}, `${niceDay(x.from)} → ${niceDay(x.to)}, ${pl(x.days, 'day', 'days')} later`), x.slips > 1 && h('li', {}, `Slipped ${x.slips} times since Salvage started keeping copies`)))),
+    all(k, 'slipped') > k.slipped.length && h('p', { class: 'small', style: { padding: '12px 16px' } }, `Showing the ${k.slipped.length} biggest of ${all(k, 'slipped')}.`)) : null;
+  const more = k ? [
+    k.pulled_in.length && `${pl(all(k, 'pulled_in'), 'close date', 'close dates')} pulled in`,
+    k.stage_forward.length && `${pl(all(k, 'stage_forward'), 'deal', 'deals')} moved forward a stage`,
+    k.stage_backward.length && `${pl(all(k, 'stage_backward'), 'deal', 'deals')} moved back a stage`,
+    k.stage_moved?.length && `${pl(all(k, 'stage_moved'), 'deal', 'deals')} changed stage or pipeline`,
+    k.value_up.deals.length && `${pl(all(k.value_up, 'deals'), 'value', 'values')} went up, ${units(k.value_up.change, r.currency)} in all`,
+    k.value_down.deals.length && `${pl(all(k.value_down, 'deals'), 'value', 'values')} went down, ${units(-k.value_down.change, r.currency)} in all`,
+    k.owner_changed.length && `${pl(all(k, 'owner_changed'), 'deal', 'deals')} changed owner`,
+  ].filter(Boolean) : [];
+  const note = k ? (k.has_close_dates === false ? h('p', { class: 'small' }, `Salvage’s copy from ${niceDay(k.baseline)} was taken before it kept close dates, so slipped close dates show from the next scan on.`) : null) : h('p', { class: 'small' }, c.first_copy && c.copies_from <= r.as_of ? `Slipped close dates show for a start day from ${niceDay(c.copies_from)} on: Salvage’s first copy of your deals is from ${niceDay(c.first_copy)}. Pick a shorter period, or check again after the next scan.` : 'Slipped close dates show from the next scan: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
+  return h('div', { class: 'rvb' }, pick, tiles, slipped, more.length ? h('ul', { class: 'cov' }, more.map((t) => h('li', {}, t))) : null, note);
+}
+
+/** @param {any} r */
+function checkPane(r) {
+  const k = r.check;
+  const rows = k.checks.filter((/** @type {any} */ x) => x.of > 0);
+  return h('div', { class: 'rvb' },
+    h('p', { class: 'small' }, `How much of ${r.crm} can be trusted. Open deals: ${k.open}. Lost in the last 12 months: ${k.lost_last_12_months}.`),
+    h('div', { class: 'list' }, rows.map((/** @type {any} */ x) => {
+      const bar = h('i');
+      bar.style.width = `${Math.round(x.share * 100)}%`;
+      return h('div', { class: 'crow' },
+        h('div', { class: 'd' }, h('b', {}, CHECK_NAMES[x.key] ?? x.key), h('span', { class: 'small' }, `${x.count} of ${x.of}${x.key === 'no_activity' ? `, ${k.no_activity_days}+ days` : ''}${x.count && !x.key.startsWith('lost_') && x.key !== 'no_value' ? ` · ${x.value ? units(x.value, r.currency) : x.other_currency ? 'in another currency' : 'no value'}` : ''}`)),
+        h('span', { class: 'v num' }, pct(x.share)),
+        h('div', { class: 'bar2' }, bar),
+        behind(x.deals, x.count, r));
+    })),
+    k.owners.some((/** @type {any} */ o) => Object.keys(o.gaps).length) && h('div', { class: 'list' },
+      h('div', { class: 'lgh' }, h('b', {}, 'Gaps by owner'), h('span', { class: 'ml' }, 'open deals')),
+      k.owners.filter((/** @type {any} */ o) => Object.keys(o.gaps).length).map((/** @type {any} */ o) => h('div', { class: 'crow' },
+        h('div', { class: 'd' }, h('b', {}, o.owner ? ut(o.owner) : 'No owner'), h('span', { class: 'small' }, Object.entries(o.gaps).map(([g, n]) => `${(CHECK_NAMES[g] ?? g).toLowerCase()} ${n}`).join(' · '))),
+        h('span', { class: 'v num' }, `${o.open} open`)))),
+    !k.next_step_known && h('p', { class: 'small' }, 'Next steps aren’t checked: no open tasks came through from the CRM.'));
+}
+
+/** @param {any} r */
+function lostPane(r) {
+  const l = r.lost;
+  const top = Math.max(1, ...l.rows.map((/** @type {any} */ x) => x.value));
+  return h('div', { class: 'rvb' },
+    h('p', { class: 'small' }, `${pl(l.count, 'deal', 'deals')} lost in the last ${l.months} months, ${units(l.value, r.currency)}, by reason.`),
+    h('div', { class: 'list' }, l.rows.map((/** @type {any} */ x) => {
+      const bar = h('i');
+      bar.style.width = `${Math.round((x.value / top) * 100)}%`;
+      return h('div', { class: 'crow' },
+        h('div', { class: 'd' }, h('b', {}, x.blank ? 'No reason given' : ut(x.reason), x.vague && h('span', { class: 'rc' }, 'vague')), h('span', { class: 'small' }, `${pl(x.count, 'deal', 'deals')}${x.median_months_ago == null ? '' : x.median_months_ago === 0 ? ' · lost this month' : ` · typically ${pl(x.median_months_ago, 'month', 'months')} ago`}`)),
+        h('span', { class: 'v num' }, units(x.value, r.currency)),
+        h('div', { class: 'bar2' }, bar),
+        behind(x.deals, x.count, r));
+    })),
+    h('p', { class: 'small' }, 'To try one again, open a new deal. Reopening the old one takes its lost reason out of your reports.'));
+}
+
+/** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
+function boardPane(r, q, go) {
+  const b = r.board;
+  const show = (/** @type {any} */ x) => (x.value == null ? 'n/a' : ['win_rate', 'win_rate_by_value'].includes(x.key) ? pct(x.value) : x.key === 'sales_cycle' ? `${x.value} days` : x.key === 'coverage' ? `${x.value}x` : units(x.value, r.currency));
+  const target = /** @type {HTMLInputElement} */ (h('input', { class: 'sel', type: 'number', min: '1', step: 'any', inputmode: 'decimal', placeholder: 'Target, next 90 days', 'aria-label': 'Target for the next 90 days', value: q.get('target') ?? '' }));
+  const csv = new URLSearchParams({ from: b.from, to: b.to });
+  if (q.get('target')) csv.set('target', /** @type {string} */ (q.get('target')));
+  const periods = [['30', 'Last 30 days'], ['90', 'Last 90 days'], ['180', 'Last 180 days']];
+  const cur = q.get('days') ?? '90';
+  const asOf = r.as_of;
+  const back = (/** @type {number} */ n) => { const d = new Date(`${asOf}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - (n - 1)); return d.toISOString().slice(0, 10); };
+  return h('div', { class: 'rvb' },
+    h('div', { class: 'filt' }, periods.map(([d, label]) => h('button', { type: 'button', class: d === cur ? 'on' : '', 'aria-pressed': String(d === cur), onclick: () => go({ days: d, from: back(Number(d)), to: asOf }) }, label)),
+      h('form', { class: 'tgt', onsubmit: (/** @type {Event} */ e) => { e.preventDefault(); go({ target: target.value && Number(target.value) > 0 ? String(Number(target.value)) : '' }); } }, target, h('button', { type: 'submit', class: 'fbtn ghost sm sheen' }, 'Set'))),
+    h('div', { class: 'tiles' }, b.metrics.map((/** @type {any} */ x) => h('div', { class: 'plate tile' },
+      h('span', { class: 'ml' }, x.label), h('div', { class: 'num t' }, show(x)), h('span', { class: 'small' }, x.definition),
+      behind(x.deals, x.deals.length ? x.count : 0, r)))),
+    !b.metrics.some((/** @type {any} */ x) => x.key === 'coverage') && h('p', { class: 'small' }, 'Add a target to see coverage. Salvage never guesses one.'),
+    b.win_rate_by_owner.length > 1 && h('ul', { class: 'cov' }, b.win_rate_by_owner.map((/** @type {any} */ o) => h('li', {}, `${o.owner ? ut(o.owner) : 'No owner'}: ${pct(o.rate)} won (${o.won} of ${o.won + o.lost})`))),
+    h('div', { class: 'cta' }, h('a', { class: 'fbtn sheen', href: `/api/review.csv?${csv}`, download: '' }, 'Download the deals as CSV')));
+}
+
+async function clientsScreen() {
+  if (!state.clients) return h('div', { class: 'empty' }, h('h2', { class: 'h' }, 'One view of every client.'), h('p', { class: 'lead' }, 'Keep one folder per client inside one parent folder, use each as that client’s Salvage data folder, and set SALVAGE_CLIENTS_DIR to the parent folder in Claude Desktop’s Salvage settings.'));
+  const o = await api('/api/clients');
+  const STATE = /** @type {Record<string, string>} */ ({ no_scan: 'No scan yet', needs_update: 'Open Salvage on this folder once to update it', unreadable: 'Couldn’t read this folder' });
+  return h('div', { class: 'rvw' },
+    h('div', { class: 'rvh' }, h('span', { class: 'ml' }, `Clients · ${o.clients.length}`), h('h2', { class: 'h' }, 'Every client, one row each.'),
+      h('p', { class: 'small' }, 'Biggest share of stalled pipeline first. Each in its own currency: nothing is added across clients.')),
+    o.clients.length ? h('div', { class: 'list' }, o.clients.map((/** @type {any} */ c) => c.state !== 'ok'
+      ? h('div', { class: 'crow' }, h('div', { class: 'd' }, h('b', {}, c.client), h('span', { class: 'small' }, STATE[c.state] ?? c.state)))
+      : h('div', { class: 'crow' },
+        h('div', { class: 'd' }, h('b', {}, c.client, c.demo && h('span', { class: 'rc' }, 'demo, made up')), h('span', { class: 'small' }, `${c.crm} · ${pl(c.stalled.count, 'deal', 'deals')} stalled of ${c.open.count} open · scanned ${niceDay(c.as_of)}${c.days_since_scan > 7 ? `, ${c.days_since_scan} days ago` : ''}`)),
+        h('span', { class: 'v num' }, units(c.stalled.value, c.currency)),
+        (() => { const bar = h('i'); bar.style.width = `${Math.round(c.stalled.share * 100)}%`; return h('div', { class: 'bar2' }, bar); })(),
+        h('ul', { class: 'why' },
+          h('li', {}, `${pct(c.stalled.share)} of ${units(c.open.value, c.currency)} stalled`),
+          h('li', {}, `Last 7 days: ${[`${c.week.new_deals} new`, `${c.week.won} won`, `${c.week.lost} lost`, c.week.slipped == null ? null : `${c.week.slipped} slipped`].filter(Boolean).join(', ')}`),
+          h('li', {}, `No close date ${pct(c.check.no_close_date)}`),
+          c.check.no_next_step != null && h('li', {}, `No next step ${pct(c.check.no_next_step)}`)))))
+      : h('p', { class: 'small' }, 'No client folders with Salvage data yet.'),
+    o.more > 0 && h('p', { class: 'small' }, `And ${o.more} more folders: Salvage reads the first 50.`),
+    h('p', { class: 'small disc' }, 'Each row is that client’s last scan, read only. For one client’s detail, open Salvage on that client’s folder.'));
+}
+
 // ---------- router ----------
 
 async function route() {
@@ -435,8 +693,14 @@ async function route() {
   try {
     await loadState();
     const screen = name || (state.has_real_scan ? 'reveal' : 'welcome');
-    document.getElementById('back')?.classList.toggle('hidden', !['leaks', 'help', 'queue'].includes(screen));
-    const view = screen === 'setup' ? await setup() : screen === 'reveal' ? await reveal() : screen === 'leaks' ? await leaks(q)
+    // One row of sections once there is a scan, so the report, the leak list and the review read as one tool.
+    const nav = document.getElementById('nav');
+    nav?.classList.toggle('hidden', state.scan_id == null || !['reveal', 'leaks', 'help', 'queue', 'review', 'clients'].includes(screen));
+    for (const a of nav?.querySelectorAll('a') ?? []) {
+      if (/** @type {HTMLElement} */ (a).dataset.k === screen) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    }
+    const view = screen === 'setup' ? await setup() : screen === 'reveal' ? await reveal() : screen === 'leaks' ? await leaks(q) : screen === 'review' ? await reviewScreen(q) : screen === 'clients' ? await clientsScreen()
       : screen === 'help' ? await getHelp() : screen === 'delete' ? await del() : screen === 'queue' && state.writes ? await queueScreen() : await welcome();
     main.replaceChildren(view);
   } catch (e) {

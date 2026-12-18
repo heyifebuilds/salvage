@@ -14,6 +14,9 @@ const ADDED = [
   ['actions', 'deal_basis', 'TEXT'],
   ['people', 'country', 'TEXT'],
   ['orgs', 'country', 'TEXT'],
+  // Pipeline review (0.1.6): the close date and owner in each day's snapshot, to see slips and moves.
+  ['deal_snapshots', 'expected_close_date', 'TEXT'],
+  ['deal_snapshots', 'owner_id', 'INTEGER'],
   // The deal's own page in CRMs whose links can't be built from the id (HubSpot, Attio, Close).
   ['deals', 'url', 'TEXT'],
 ];
@@ -105,6 +108,7 @@ export function loadCrm(db) {
       stage_change_time: /** @type {any} */ (r.stage_change_time), add_time: String(r.add_time),
       last_incoming_mail_time: /** @type {any} */ (r.last_incoming_mail_time), last_outgoing_mail_time: /** @type {any} */ (r.last_outgoing_mail_time),
       email_messages_count: num(r.email_messages_count), is_archived: Boolean(r.is_archived), is_deleted: Boolean(r.is_deleted),
+      ...(r.expected_close_date != null ? { expected_close_date: String(r.expected_close_date) } : {}),
       ...customFields(r.raw_json),
     })),
     activities: db.all('SELECT * FROM activities ORDER BY id').map((r) => ({
@@ -161,8 +165,8 @@ export function saveScan(db, scan, runAt, meta = {}) {
  * @param {import('./engine.js').Db} db @param {string} day YYYY-MM-DD
  */
 export function snapshotDeals(db, day) {
-  db.run(`INSERT OR REPLACE INTO deal_snapshots (snapshot_date, deal_id, status, stage_id, value, lost_reason)
-    SELECT ?, id, status, stage_id, value, lost_reason FROM deals`, [day]);
+  db.run(`INSERT OR REPLACE INTO deal_snapshots (snapshot_date, deal_id, status, stage_id, value, lost_reason, expected_close_date, owner_id)
+    SELECT ?, id, status, stage_id, value, lost_reason, expected_close_date, owner_id FROM deals WHERE is_deleted = 0`, [day]);
 }
 
 /**
