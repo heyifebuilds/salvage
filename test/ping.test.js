@@ -30,11 +30,18 @@ for (const [label, env, want] of [
     t.after(() => client.close());
 
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((x) => x.name).sort(), ['get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'run_scan']);
-    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context']) {
+    assert.deepEqual(tools.map((x) => x.name).sort(), ['get_deal_context', 'get_scan_summary', 'list_leaks', 'open_dashboard', 'ping', 'quick_scan', 'run_scan']);
+    for (const name of ['ping', 'open_dashboard', 'get_scan_summary', 'list_leaks', 'get_deal_context', 'quick_scan']) {
       assert.equal(tools.find((x) => x.name === name)?.annotations?.readOnlyHint, true, name);
     }
     for (const tool of tools) assert.ok(tool.outputSchema, `${tool.name} has an output schema`);
+
+    // Quick mode end to end: deals in, a stalled proposal out, nothing saved.
+    const q = await client.callTool({ name: 'quick_scan', arguments: { crm: 'HubSpot', as_of: '2026-12-18', deals: [
+      { id: '9', title: 'Acme', status: 'open', value: 5000, currency: 'GBP', stage: 'Proposal', stage_entered_at: '2026-10-01T09:00:00Z', created_at: '2026-09-01T09:00:00Z' },
+    ] } });
+    assert.equal(/** @type {any} */ (q.structuredContent).rows[0].rule_id, 'Q1');
+    assert.match(/** @type {any} */ (q.content)[0].text, /Quick scan of 1 deal from HubSpot/);
 
     const res = await client.callTool({ name: 'ping', arguments: {} });
     const s = /** @type {any} */ (res.structuredContent);

@@ -26,6 +26,7 @@
   "tools": [
     { "name": "ping", "description": "Check Salvage is running: Node version, database engine and dashboard link." },
     { "name": "run_scan", "description": "Read your CRM into the local database and run the scan. Writes only to the local file." },
+    { "name": "quick_scan", "description": "Quick mode: scan deals Claude has read through the CRM connector you already use. No key, no setup. Reads, sends and saves nothing." },
     { "name": "open_dashboard", "description": "A fresh link to the local dashboard." },
     { "name": "get_scan_summary", "description": "Headline amount, counts per rule, the three proof lines naming their deals, the recovery assumption, the tie-out check and a Get help link." },
     { "name": "list_leaks", "description": "Findings from the latest scan, at most 50, each with a link to the deal in the CRM. Filter by rule, bucket or rep; totals per rep." },
