@@ -27,7 +27,7 @@ test('clients overview: a row per client, never written to, odd folders said pla
   const before = readFileSync(join(dir, 'Northwind | Ltd', 'salvage.sqlite'));
   const mtime = statSync(join(dir, 'Northwind | Ltd', 'salvage.sqlite')).mtimeMs;
 
-  const o = await clientsOverview(dir, { today: '2026-12-18' });
+  const o = await clientsOverview(dir, { now: '2026-12-18T12:00:00Z' });
   assert.deepEqual(o.clients.map((c) => [c.client, c.state]), [['Northwind | Ltd', 'ok'], ['Acme', 'no_scan'], ['Broken', 'unreadable']]);
   const nw = o.clients[0];
   assert.equal(nw.currency, 'GBP');
@@ -40,9 +40,9 @@ test('clients overview: a row per client, never written to, odd folders said pla
 
   const said = clientsText(o).join('\n');
   assert.match(said, /^\*\*3 clients\*\*/);
-  assert.ok(said.includes('| Northwind \\| Ltd | Pipedrive | £43,000 (17%), 10 deals | £259,900, 60 | 0 new, 2 won, 0 lost, 12 slipped |'), said);
-  assert.match(said, /\| Acme \| \| No scan yet \|/);
-  assert.match(said, /\| Broken \| \| Couldn’t read this folder \|/);
+  assert.ok(said.includes('| "Northwind \\| Ltd" | Pipedrive | £43,000 (17%), 10 deals | £259,900, 60 | 0 new, 2 won, 0 lost, 12 slipped | 15% | 37% | 14 Dec 2026 |'), said);
+  assert.match(said, /\| "Acme" \| \| No scan yet \|/);
+  assert.match(said, /\| "Broken" \| \| Couldn’t read this folder \|/);
 });
 
 test('clients overview: the read-only database refuses writes', async (t) => {
@@ -58,7 +58,7 @@ test('clients overview: the read-only database refuses writes', async (t) => {
 });
 
 test('clients overview: a missing parent folder gives no rows, not an error', async () => {
-  const o = await clientsOverview(join(tmpdir(), 'salvage-nowhere-xyz'), { today: '2026-12-18' });
+  const o = await clientsOverview(join(tmpdir(), 'salvage-nowhere-xyz'), { now: '2026-12-18T12:00:00Z' });
   assert.deepEqual(o.clients, []);
   assert.match(clientsText(o)[0], /^No client folders/);
 });

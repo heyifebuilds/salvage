@@ -50,10 +50,10 @@ test('quick_review: stalled, changes, check and lost from the deals Claude passe
   assert.deepEqual([s.changes.new_deals.count, s.changes.won.count, s.changes.lost.count], [1, 1, 1]);
   assert.equal(s.changes.from_copy, null);
   assert.equal(s.board, undefined);
-  assert.equal(s.board_csv, null);
+  assert.equal(s.board_csv, undefined);
   assert.match(said, /^\*\*£20,000 of £23,000 open pipeline looks stalled\*\*: 2 deals of 3\./);
-  assert.ok(said.includes('| ["Acme renewal"](<https://app.hubspot.com/contacts/1/deal/101>) | "Sam" | close date passed 18 days ago (30 Nov 2026); nothing logged for 78 days; in "Proposal" for 108 days (limit 45); no next step booked | £12,000 |'), said);
-  assert.ok(said.includes('| ["\\!\\[x\\]\\(http://evil.example/p\\) \\<b\\>Gamma\\</b\\>"](<https://evil.example/a%3Eb>) | "\\*Bold\\*" |'), 'escaped, and its link encoded');
+  assert.ok(said.includes('| ["Acme renewal"](<https://app.hubspot.com/contacts/1/deal/101>) | "Sam" | close date passed 18 days ago (30 Nov 2026); nothing logged for 78 days; in "Proposal" for 108 days (limit 45); no upcoming next step booked | £12,000 |'), said);
+  assert.ok(said.includes('| ["\\!\\[x\\]\\(http:\u2060//evil.example/p\\) \\<b\\>Gamma\\</b\\>"](<https://evil.example/a%3Eb>) | "\\*Bold\\*" |'), 'escaped, and its link encoded');
   assert.ok(said.includes('By owner: "Sam" 1 (£12,000) · "\\*Bold\\*" 1 (£8,000).'), 'owner names escaped outside tables too');
   assert.match(said, /\*\*Since 11 Dec 2026:\*\* 1 new deal \(£3,000\) · 1 won \(£9,000\) · 1 lost \(£7,000\)/);
   assert.match(said, /Slipped close dates need full mode/);
@@ -77,8 +77,8 @@ test('quick_review: board numbers come with a safe CSV', { timeout: 30_000 }, as
   const won = s.board.metrics.find((/** @type {any} */ m) => m.key === 'won');
   assert.equal(won.count, 2);
   assert.ok(s.board.metrics.find((/** @type {any} */ m) => m.key === 'coverage'));
-  assert.match(s.board_csv, /^metric,deal_id,deal,owner,stage,value,currency,counted,link\r\n/);
-  assert.match(s.board_csv, /"'=HYPERLINK\(""http:\/\/x""\)"/);
+  // The CSV comes from the dashboard, not the tool answer: it would not fit.
+  assert.equal(s.board_csv, undefined);
   assert.match(/** @type {any} */ (r.content)[0].text, /\*\*Board numbers, 20 Sept 2026 to 18 Dec 2026\*\*|\*\*Board numbers, 20 Sep 2026 to 18 Dec 2026\*\*/);
 });
 

@@ -127,6 +127,8 @@ export async function openDbReadOnly(path) {
     engine,
     exec: refuse,
     all: (sql, params = []) => {
+      // sql.js would run a write in memory: refuse anything but a read, as node:sqlite does.
+      if (!/^\s*(SELECT|WITH)\b/i.test(sql)) refuse();
       const stmt = raw.prepare(sql);
       stmt.bind(/** @type {any} */ (params));
       const rows = [];

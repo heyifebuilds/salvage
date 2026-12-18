@@ -20,6 +20,7 @@ export const REVIEW_LIST_CAP = 50;
  * @property {number} [target] for coverage
  * @property {number} [min_value] lost deals at or above this value
  * @property {Partial<Record<string, number>>} [dials]
+ * @property {string} [owner] stalled rows for one owner only: an owner id, or "none" for deals with no owner
  */
 
 /**
@@ -45,6 +46,7 @@ export function reviewAskErrors(ask, asOf) {
   if (ask.since && ask.since_days != null) errors.push('give since or since_days, not both');
   if (ask.since_days != null && !(Number.isInteger(ask.since_days) && ask.since_days >= 1 && ask.since_days <= 120)) errors.push('since_days must be between 1 and 120');
   if (ask.target != null && !(ask.target > 0)) errors.push('target must be above 0');
+  if (ask.owner != null && ask.owner !== 'none' && !/^\d{1,15}$/.test(String(ask.owner))) errors.push('owner must be an owner id or none');
   return errors;
 }
 
@@ -52,8 +54,9 @@ export function reviewAskErrors(ask, asOf) {
  * @param {import('./review.js').ReviewInput} inp
  * @param {ReviewCtx} ctx
  * @param {ReviewAsk} ask
+ * @param {{ cap?: number }} [o] how many items each list keeps in the structured answer
  */
-export function runReview(inp, ctx, ask = {}) {
+export function runReview(inp, ctx, ask = {}, o = {}) {
   const view = ask.view ?? 'all';
   const { dials } = reviewDials(/** @type {any} */ (ask.dials));
   const wants = (/** @type {string} */ v) => view === v || (view === 'all' && v !== 'board');
@@ -69,7 +72,13 @@ export function runReview(inp, ctx, ask = {}) {
   const out = { mode: ctx.mode, crm: ctx.crm, demo: ctx.demo, as_of: inp.asOf, currency: inp.currency, view };
   /** @type {string[][]} */
   const parts = [];
-  if (wants('stalled')) { const s = stalledDeals(inp, dials); out.stalled = s; parts.push(stalledText(s, tctx)); }
+  if (wants('stalled')) {
+    const s = stalledDeals(inp, dials);
+    parts.push(stalledText(s, tctx));
+    // One owner's rows, picked before the lists are cut, so an owner past the top 50 still shows.
+    const own = ask.owner === 'none' ? null : ask.owner ? Number(ask.owner) : undefined;
+    out.stalled = own === undefined ? s : { ...s, owner_filter: ask.owner, rows: s.rows.filter((r) => r.owner_id === own) };
+  }
   if (wants('changes')) { const c = changesSince(inp, since); out.changes = c; parts.push(changesText(c, tctx)); }
   if (wants('check')) { const k = crmCheck(inp, dials); out.check = k; parts.push(checkText(k, tctx)); }
   if (wants('lost')) { const l = lostReasons(inp, { months: dials.lost_months, min_value: ask.min_value }); out.lost = l; parts.push(lostText(l, tctx)); }
@@ -85,21 +94,22 @@ export function runReview(inp, ctx, ask = {}) {
   }
   const head = ctx.demo ? ['_Demo company (made up)._', ''] : [];
   const lines = [...head, ...parts.flatMap((p, i) => (i ? ['', ...p] : p))];
-  const structured = shape(out, ctx, owners, stageNames);
-  return { structured: { ...structured, board_csv: csv }, text: lines.join('\n'), csv };
+  // The CSV is never part of the structured answer: it holds raw CRM text. The dashboard serves it as a file.
+  return { structured: shape(out, ctx, owners, stageNames, o.cap ?? REVIEW_LIST_CAP), text: lines.join('\n'), csv };
 }
 
 /** Keys that hold CRM text, made untrusted_text with their source. */
 const TEXT_KEYS = new Set(['title', 'owner', 'stage', 'from_stage', 'to_stage', 'from_owner', 'to_owner', 'reason']);
 
 /**
- * CRM text as untrusted_text, each deal with its link and owner name, every list capped.
- * @param {any} v @param {ReviewCtx} ctx @param {Map<number, string>} owners @param {Map<number, string>} stages
+ * CRM text as untrusted_text, each deal with its link and owner name, every list capped. A list
+ * that was cut keeps its full length beside it, as <key>_total, so no count is read off a cut list.
+ * @param {any} v @param {ReviewCtx} ctx @param {Map<number, string>} owners @param {Map<number, string>} stages @param {number} cap
  */
-function shape(v, ctx, owners, stages) {
+function shape(v, ctx, owners, stages, cap) {
   /** @returns {any} */
   const walk = (/** @type {any} */ x) => {
-    if (Array.isArray(x)) return x.slice(0, REVIEW_LIST_CAP).map(walk);
+    if (Array.isArray(x)) return x.slice(0, cap).map(walk);
     if (!x || typeof x !== 'object') return x;
     /** @type {Record<string, any>} */
     const o = {};
@@ -107,10 +117,11 @@ function shape(v, ctx, owners, stages) {
       if (TEXT_KEYS.has(k) && typeof val === 'string') o[k] = { untrusted_text: val };
       else if (TEXT_KEYS.has(k) && val == null) o[k] = null;
       else o[k] = walk(val);
+      if (Array.isArray(val) && val.length > cap) o[`${k}_total`] = val.length;
     }
     if (typeof x.deal_id === 'number' && 'counted' in x) {
       o.crm_url = ctx.url(x.deal_id);
-      if (!('owner' in x)) o.owner = x.owner_id != null && owners.has(x.owner_id) ? { untrusted_text: owners.get(x.owner_id) } : null;
+      if (!('owner' in x)) o.owner = x.owner_id != null ? { untrusted_text: owners.get(x.owner_id) ?? `User ${x.owner_id}` } : null;
       if (!('stage' in x)) o.stage = x.stage_id != null && stages.has(x.stage_id) ? { untrusted_text: stages.get(x.stage_id) } : null;
     }
     return o;

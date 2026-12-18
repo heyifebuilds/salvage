@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { openDbReadOnly } from '../db/engine.js';
 import { reviewFromDb } from './load.js';
 import { stalledDeals, changesSince, crmCheck, REVIEW_DEFAULTS } from './review.js';
-import { addDays } from '../util/dates.js';
+import { addDays, localDate } from '../util/dates.js';
 
 export const CLIENTS_MAX = 50;
 
@@ -29,7 +29,7 @@ export const CLIENTS_MAX = 50;
 
 /**
  * @param {string} dir the parent folder
- * @param {{ today: string }} o YYYY-MM-DD
+ * @param {{ now: string }} o ISO time; each client's today is taken in its own time zone
  * @returns {Promise<{ dir: string, clients: ClientRow[], more: number }>}
  */
 export async function clientsOverview(dir, o) {
@@ -46,14 +46,14 @@ export async function clientsOverview(dir, o) {
   }
   /** @type {ClientRow[]} */
   const clients = [];
-  for (const name of names.slice(0, CLIENTS_MAX)) clients.push(await oneClient(name, join(dir, name, 'salvage.sqlite'), o.today));
+  for (const name of names.slice(0, CLIENTS_MAX)) clients.push(await oneClient(name, join(dir, name, 'salvage.sqlite'), o.now));
   // Biggest stalled share first: the client that needs a call this week is at the top.
   clients.sort((a, b) => (b.stalled?.share ?? -1) - (a.stalled?.share ?? -1) || a.client.localeCompare(b.client));
   return { dir, clients, more: Math.max(0, names.length - CLIENTS_MAX) };
 }
 
-/** @param {string} name @param {string} path @param {string} today @returns {Promise<ClientRow>} */
-async function oneClient(name, path, today) {
+/** @param {string} name @param {string} path @param {string} now @returns {Promise<ClientRow>} */
+async function oneClient(name, path, now) {
   /** @type {ClientRow} */
   const row = { client: name, state: 'unreadable', crm: null, as_of: null, days_since_scan: null, currency: null, open: null, stalled: null, week: null, check: null };
   let db = null;
@@ -73,6 +73,7 @@ async function oneClient(name, path, today) {
     const c = changesSince(inp, addDays(inp.asOf, -7));
     const k = crmCheck(inp, REVIEW_DEFAULTS);
     const share = (/** @type {string} */ key) => k.checks.find((x) => x.key === key)?.share ?? 0;
+    const today = localDate(now, inp.timeZone);
     const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${inp.asOf}T00:00:00Z`)) / 86_400_000);
     return {
       client: name,

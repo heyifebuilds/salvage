@@ -2,14 +2,23 @@
 // deal. CRM text (deal and owner names) is quoted and escaped so it can't make a link, image or format.
 
 import { moneyUnits } from '../money/format.js';
+import { cleanUntrusted } from '../util/untrusted.js';
 
 /** CRM text in a Markdown table: escape everything that could make a link, image, HTML or format. @param {string} t */
 export const cell = (t) => t.replace(/[\\`*_[\]()!<>#|~]/g, (c) => `\\${c}`);
 /** One line, in quotes, so CRM text can't pass for Salvage's own words. @param {unknown} t */
 export const quoted = (t) => JSON.stringify(String(t ?? '').replace(/\s+/g, ' ').trim());
 
-/** CRM text anywhere in the Markdown: quoted and escaped. @param {unknown} t */
-export const crmText = (t) => cell(quoted(t));
+/**
+ * Break the patterns GFM turns into links on its own (www., scheme://, name@host) with a word joiner,
+ * which shows nothing. Backslashes can't do it: the autolink runs after escapes are read.
+ * @param {string} t
+ */
+export const noAutolink = (t) => t.replace(/(www)\./gi, '$1\u2060.').replace(/:\/\//g, ':\u2060//').replace(/@/g, '\u2060@');
+/** CRM text anywhere in the Markdown: cleaned, capped, quoted, escaped and never a link. @param {unknown} t */
+export const crmText = (t) => noAutolink(cell(quoted(cleanUntrusted(t, 200))));
+/** An owner: their name as CRM text, "User 12" when the CRM gave no name, "No owner" when there is none. @param {number | null} id @param {string | null | undefined} name */
+export const ownerText = (id, name) => (id == null ? 'No owner' : crmText(name ?? `User ${id}`));
 
 const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 /** "1 Dec 2026" from 2026-12-01. @param {string | null | undefined} d */
@@ -26,7 +35,7 @@ export function reasonWords(r, stage) {
     case 'close_date_passed': return `close date passed ${plural(n.days_overdue, 'day', 'days')} ago (${niceDay(n.close_date)})`;
     case 'no_activity': return n.last_touch ? `nothing logged for ${n.days} days` : `nothing logged since it was created ${n.days} days ago`;
     case 'long_in_stage': return `${stage ? `in ${crmText(stage)}` : 'in its stage'} for ${n.days} days (limit ${n.limit})`;
-    case 'no_next_step': return 'no next step booked';
+    case 'no_next_step': return 'no upcoming next step booked';
     default: return r.rule;
   }
 }
@@ -38,7 +47,7 @@ export const CHECK_WORDS = /** @type {Record<string, string>} */ ({
   no_value: 'Open deals with no value',
   no_owner: 'Open deals with no owner',
   no_activity: 'Open deals with nothing logged lately',
-  no_next_step: 'Open deals with no next step booked',
+  no_next_step: 'Open deals with no upcoming next step booked',
   lost_reason_blank: 'Lost deals (last 12 months) with no reason',
   lost_reason_vague: 'Lost deals (last 12 months) with a vague reason',
 });
@@ -66,6 +75,9 @@ const valueCell = (d, c) => (d.value == null ? '' : `${moneyUnits(d.value, d.cou
 /** @param {number} v @param {TextCtx} c */
 const m = (v, c) => moneyUnits(v, c.currency);
 
+/** The note for deals in another currency, when there are any. @param {number} n */
+const otherNote = (n) => (n ? `${plural(n, 'deal is', 'deals are')} in another currency: listed, not added up.` : null);
+
 /** @param {ReturnType<typeof import('./review.js').stalledDeals>} s @param {TextCtx} c @param {number} [rows] */
 export function stalledText(s, c, rows = 10) {
   if (!s.count) return [`**Nothing looks stalled** in ${s.open.count} open ${s.open.count === 1 ? 'deal' : 'deals'}.`];
@@ -74,11 +86,12 @@ export function stalledText(s, c, rows = 10) {
     '',
     '| Deal | Owner | Why | Value |',
     '| --- | --- | --- | --- |',
-    ...s.rows.slice(0, rows).map((r) => `| ${dealCell(r, c)} | ${c.owner(r.owner_id) == null ? 'No owner' : crmText(c.owner(r.owner_id))} | ${r.reasons.map((x) => reasonWords(x, r.stage)).join('; ')} | ${valueCell(r, c)} |`),
+    ...s.rows.slice(0, rows).map((r) => `| ${dealCell(r, c)} | ${ownerText(r.owner_id, c.owner(r.owner_id))} | ${r.reasons.map((x) => reasonWords(x, r.stage)).join('; ')} | ${valueCell(r, c)} |`),
   ];
   if (s.rows.length > rows) out.push('', `And ${s.rows.length - rows} more.`);
-  out.push('', `By owner: ${s.owners.slice(0, 8).map((o) => `${o.owner == null ? 'No owner' : crmText(o.owner)} ${o.count} (${m(o.value, c)})`).join(' · ')}.`);
-  if (s.other_currency) out.push(`${plural(s.other_currency, 'deal is', 'deals are')} in another currency: listed, not added up.`);
+  out.push('', `By owner: ${s.owners.slice(0, 8).map((o) => `${ownerText(o.owner_id, o.owner)} ${o.count} (${m(o.value, c)})`).join(' · ')}.`);
+  const oc = otherNote(s.other_currency);
+  if (oc) out.push(oc);
   out.push(`Rules: nothing logged for ${s.rules.no_activity_days}+ days · close date passed · in one stage ${s.rules.stage_limit_days}+ days (${s.rules.stage_limit_from})${s.rules.next_step_known ? '' : ' · next steps not checked: no open tasks came through'}.`);
   return out;
 }
@@ -93,6 +106,8 @@ export function changesText(ch, c) {
     ch.close_date_passed.count ? plural(ch.close_date_passed.count, 'close date passed', 'close dates passed') : null,
   ].filter(Boolean);
   const out = [`**Since ${niceDay(ch.since)}:** ${parts.length ? parts.join(' · ') : ch.from_copy ? 'no deals new, won or lost' : 'nothing new, won, lost or moved'}.`];
+  const oc = otherNote(ch.new_deals.other_currency + ch.won.other_currency + ch.lost.other_currency);
+  if (oc) out.push(oc);
   const k = ch.from_copy;
   if (k) {
     const lines = [];
@@ -105,12 +120,14 @@ export function changesText(ch, c) {
       k.pulled_in.length ? plural(k.pulled_in.length, 'close date pulled in', 'close dates pulled in') : null,
       k.stage_forward.length ? plural(k.stage_forward.length, 'deal moved forward', 'deals moved forward') : null,
       k.stage_backward.length ? plural(k.stage_backward.length, 'deal moved back a stage', 'deals moved back a stage') : null,
+      k.stage_moved.length ? plural(k.stage_moved.length, 'deal changed stage or pipeline', 'deals changed stage or pipeline') : null,
       k.value_up.deals.length ? `${plural(k.value_up.deals.length, 'value went up', 'values went up')} (${m(k.value_up.change, c)} more)` : null,
       k.value_down.deals.length ? `${plural(k.value_down.deals.length, 'value went down', 'values went down')} (${m(-k.value_down.change, c)} less)` : null,
       k.owner_changed.length ? plural(k.owner_changed.length, 'deal changed owner', 'deals changed owner') : null,
     ].filter(Boolean);
     if (extra.length) lines.push('', `Also: ${extra.join(' · ')}.`);
-    if (!k.slipped.length && !extra.length) lines.push(`No close date, stage or value changed since Salvage’s copy from ${niceDay(k.baseline)}.`);
+    if (!k.has_close_dates) lines.push(`Salvage’s copy from ${niceDay(k.baseline)} was taken before it kept close dates, so slipped close dates show from the next scan on.`);
+    else if (!k.slipped.length && !extra.length) lines.push(`No close date, stage or value changed since Salvage’s copy from ${niceDay(k.baseline)}.`);
     out.push(...lines);
   } else if (c.quick) {
     out.push('Slipped close dates need full mode: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
@@ -133,7 +150,9 @@ export function checkText(k, c) {
     ...rows.map((x) => `| ${CHECK_WORDS[x.key] ?? x.key}${x.key === 'no_activity' ? ` (${k.no_activity_days}+ days)` : ''} | ${x.count} of ${x.of} | ${pct(x.share)} | ${x.key.startsWith('lost_') || x.key === 'no_value' || !x.count ? '' : m(x.value, c)} |`),
   ];
   const gappy = k.owners.filter((o) => Object.keys(o.gaps).length).slice(0, 6);
-  if (gappy.length) out.push('', `Most gaps by owner: ${gappy.map((o) => `${o.owner == null ? 'No owner' : crmText(o.owner)} ${Object.values(o.gaps).reduce((s, n) => s + n, 0)} across ${o.open} open`).join(' · ')}.`);
+  if (gappy.length) out.push('', `Most gaps by owner: ${gappy.map((o) => `${ownerText(o.owner_id, o.owner)} ${Object.values(o.gaps).reduce((s, n) => s + n, 0)} across ${o.open} open`).join(' · ')}.`);
+  const oc = otherNote(k.checks.filter((x) => !x.key.startsWith('lost_')).reduce((n, x) => Math.max(n, x.other_currency), 0));
+  if (oc) out.push(oc);
   if (!k.next_step_known) out.push('Next steps not checked: no open tasks came through from the CRM.');
   return out;
 }
@@ -149,6 +168,8 @@ export function lostText(l, c) {
     ...l.rows.slice(0, 12).map((r) => `| ${r.blank ? 'No reason given' : `${crmText(r.reason)}${r.vague ? ' (vague)' : ''}`} | ${r.count} | ${m(r.value, c)} | ${r.median_months_ago == null ? '' : r.median_months_ago === 0 ? 'this month' : `${plural(r.median_months_ago, 'month', 'months')} ago`} |`),
   ];
   if (l.rows.length > 12) out.push('', `And ${l.rows.length - 12} more reasons.`);
+  const oc = otherNote(l.other_currency);
+  if (oc) out.push('', oc);
   out.push('', 'To try one again, open a new deal. Reopening the old one takes its lost reason out of your reports.');
   return out;
 }
@@ -170,7 +191,7 @@ export function boardText(b, c) {
     ...b.metrics.map((x) => `| ${x.label} | ${show(x)} | ${x.count} | ${cell(x.definition)} |`),
   ];
   if (b.lost_reasons.length) out.push('', `Top lost reasons: ${b.lost_reasons.slice(0, 5).map((r) => `${r.reason == null ? 'No reason given' : crmText(r.reason)} ${r.count}`).join(' · ')}.`);
-  if (b.win_rate_by_owner.length > 1) out.push(`Win rate by owner: ${b.win_rate_by_owner.slice(0, 8).map((o) => `${o.owner == null ? 'No owner' : crmText(o.owner)} ${pct(o.rate)} (${o.won} of ${o.won + o.lost})`).join(' · ')}.`);
+  if (b.win_rate_by_owner.length > 1) out.push(`Win rate by owner: ${b.win_rate_by_owner.slice(0, 8).map((o) => `${ownerText(o.owner_id, o.owner)} ${pct(o.rate)} (${o.won} of ${o.won + o.lost})`).join(' · ')}.`);
   if (b.other_currency) out.push(`${plural(b.other_currency, 'deal is', 'deals are')} in another currency: counted in the deal numbers, not in the money.`);
   return out;
 }
@@ -185,7 +206,7 @@ export function clientsText(o) {
     '| Client | CRM | Stalled | Open | Last 7 days | No close date | No next step | Last scan |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
     ...o.clients.map((c) => {
-      const name = cell(c.client);
+      const name = crmText(c.client);
       if (c.state !== 'ok') return `| ${name} | | ${c.state === 'no_scan' ? 'No scan yet' : c.state === 'needs_update' ? 'Open Salvage on this folder once to update it' : 'Couldn’t read this folder'} | | | | | |`;
       const cur = /** @type {string} */ (c.currency);
       const s = /** @type {NonNullable<typeof c.stalled>} */ (c.stalled);

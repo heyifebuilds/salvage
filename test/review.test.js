@@ -50,7 +50,7 @@ test('stalled: each deal names the rules that fired and the numbers behind them'
 test('stalled: a missing next step alone never lists a deal, and is not claimed when the CRM has no tasks', () => {
   const crm = { deals: [deal({ id: 1, stage_change_time: '2026-12-10T10:00:00Z', add_time: '2026-12-01T10:00:00Z' })], activities: [activity({ id: 1, deal_id: 1, marked_as_done_time: '2026-12-12T10:00:00Z' })] };
   assert.equal(stalledDeals(inp(crm)).count, 0);
-  const old = { deals: [deal({ id: 1, add_time: '2026-09-01T10:00:00Z' })] };
+  const old = { deals: [deal({ id: 1, add_time: '2026-11-01T10:00:00Z', stage_change_time: '2026-11-20T10:00:00Z' })] };
   const r = stalledDeals(inp(old));
   assert.deepEqual(r.rows[0].reasons.map((x) => x.rule), ['no_activity']);
   assert.equal(r.rules.next_step_known, false);
@@ -224,6 +224,54 @@ test('lost reason words: blank and vague', () => {
 });
 
 test('notes and emails count as a touch', () => {
-  const crm = { deals: [deal({ id: 1, add_time: '2026-09-01T10:00:00Z', last_incoming_mail_time: '2026-12-12T10:00:00Z' }), deal({ id: 2, add_time: '2026-09-01T10:00:00Z' })], notes: [note({ id: 1, deal_id: 2, add_time: '2026-12-11T10:00:00Z', content: 'x' })] };
+  const crm = { deals: [deal({ id: 1, add_time: '2026-09-01T10:00:00Z', stage_change_time: '2026-12-01T10:00:00Z', last_incoming_mail_time: '2026-12-12T10:00:00Z' }), deal({ id: 2, add_time: '2026-09-01T10:00:00Z', stage_change_time: '2026-12-01T10:00:00Z' })], notes: [note({ id: 1, deal_id: 2, add_time: '2026-12-11T10:00:00Z', content: 'x' })] };
   assert.equal(stalledDeals(inp(crm)).count, 0);
+});
+
+test('stalled: a deal still in its first stage counts from when it was created', () => {
+  const crm = { deals: [deal({ id: 1, add_time: '2026-03-01T10:00:00Z', stage_change_time: null })], activities: [activity({ id: 1, deal_id: 1, marked_as_done_time: '2026-12-13T10:00:00Z' })] };
+  const r = stalledDeals(inp(crm));
+  assert.deepEqual(r.rows[0].reasons.map((x) => x.rule), ['long_in_stage']);
+  assert.equal(r.rows[0].reasons[0].numbers.days, 288);
+});
+
+test('a deal with no created date is never new, never aged, and never crashes', () => {
+  const crm = { deals: [deal({ id: 1, add_time: 'null', stage_change_time: null })] };
+  assert.equal(stalledDeals(inp(crm)).count, 0);
+  assert.equal(changesSince(inp(crm), '2026-12-07').new_deals.count, 0);
+  assert.equal(boardNumbers(inp(crm), { from: '2026-09-01', to: AS_OF }).metrics[0].count, 0);
+  assert.equal(crmCheck(inp(crm)).checks.find((x) => x.key === 'no_activity')?.count, 0);
+  const q = { deals: [deal({ id: 2, add_time: '2026-12-14T08:00:00Z' })] };
+  assert.equal(changesSince(inp(q, { createdUnknown: new Set([2]) }), '2026-12-07').new_deals.count, 0);
+});
+
+test('next steps are judged only on deals that said whether one is booked', () => {
+  const crm = { deals: [1, 2, 3].map((id) => deal({ id, add_time: '2026-09-01T10:00:00Z', stage_change_time: '2026-12-01T10:00:00Z' })) };
+  const k = crmCheck(inp(crm, { nextStepKnownFor: new Set([1]) }));
+  const ns = k.checks.find((x) => x.key === 'no_next_step');
+  assert.deepEqual([ns?.count, ns?.of], [1, 1]);
+  const s = stalledDeals(inp(crm, { nextStepKnownFor: new Set([1]) }));
+  assert.deepEqual(s.rows.map((r) => [r.deal_id, r.reasons.some((x) => x.rule === 'no_next_step')]), [[1, true], [2, false], [3, false]]);
+});
+
+test('a move to another pipeline is not called forward, and an old copy without close dates says so', () => {
+  const two = [...stages, { id: 9, name: 'Other', order_nr: 1, pipeline_id: 2 }];
+  const crm = { deals: [deal({ id: 1, stage_id: 9, add_time: '2026-11-01T10:00:00Z', stage_change_time: '2026-12-10T10:00:00Z', expected_close_date: '2027-01-10' })] };
+  const snaps = [{ snapshot_date: '2026-12-06', deal_id: 1, status: 'open', stage_id: 2, value: 5000, expected_close_date: null, owner_id: 1 }];
+  const c = changesSince(inp(crm, { stages: two, snapshots: snaps }), '2026-12-07');
+  assert.equal(c.from_copy.stage_forward.length, 0);
+  assert.equal(c.from_copy.stage_moved.length, 1);
+  assert.equal(c.from_copy.has_close_dates, false);
+});
+
+test('board: a deal in another currency is counted once, and the CSV keeps numbers as numbers', () => {
+  const crm = { deals: [deal({ id: 1, value: -5, currency: 'USD', status: 'won', add_time: '2026-10-01T10:00:00Z', won_time: '2026-11-01T10:00:00Z' })] };
+  const b = boardNumbers(inp(crm), { from: '2026-09-01', to: AS_OF });
+  assert.equal(b.other_currency, 1);
+  assert.match(boardCsv(b), /,-5,USD,/);
+});
+
+test('lost reasons: min_value applies to the base currency only', () => {
+  const crm = { deals: [deal({ id: 1, status: 'lost', value: 200000, currency: 'JPY', lost_time: '2026-10-01T10:00:00Z' }), deal({ id: 2, status: 'lost', value: 2500, lost_time: '2026-10-01T10:00:00Z' })] };
+  assert.deepEqual(lostReasons(inp(crm), { min_value: 2000 }).rows.flatMap((r) => r.deals.map((d) => d.deal_id)), [2]);
 });

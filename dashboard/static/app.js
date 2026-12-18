@@ -439,7 +439,7 @@ const pct = (/** @type {number} */ x) => `${Math.round(x * 100)}%`;
 const REVIEW_TABS = [['stalled', 'Stalled'], ['changes', 'What changed'], ['check', 'CRM check'], ['lost', 'Lost reasons'], ['board', 'Board numbers']];
 const CHECK_NAMES = /** @type {Record<string, string>} */ ({
   no_close_date: 'No close date', close_date_passed: 'Close date passed', no_value: 'No value', no_owner: 'No owner',
-  no_activity: 'Nothing logged lately', no_next_step: 'No next step booked', lost_reason_blank: 'Lost with no reason', lost_reason_vague: 'Lost with a vague reason',
+  no_activity: 'Nothing logged lately', no_next_step: 'No upcoming next step booked', lost_reason_blank: 'Lost with no reason', lost_reason_vague: 'Lost with a vague reason',
 });
 /** Why a deal is on the stalled list, in words. @param {any} x @param {any} stage */
 function whyWords(x, stage) {
@@ -447,7 +447,7 @@ function whyWords(x, stage) {
   if (x.rule === 'close_date_passed') return `Close date passed ${pl(n.days_overdue, 'day', 'days')} ago (${niceDay(n.close_date)})`;
   if (x.rule === 'no_activity') return n.last_touch ? `Nothing logged for ${n.days} days` : `Nothing logged since it was created ${n.days} days ago`;
   if (x.rule === 'long_in_stage') return `In ${stage ? ut(stage) : 'its stage'} for ${n.days} days (limit ${n.limit})`;
-  if (x.rule === 'no_next_step') return 'No next step booked';
+  if (x.rule === 'no_next_step') return 'No upcoming next step booked';
   return x.rule;
 }
 /** A deal name that opens the deal in the CRM when there's a link. @param {any} d @param {string} crm */
@@ -467,7 +467,7 @@ async function reviewScreen(q) {
   if (state.scan_id == null) return h('div', { class: 'empty' }, h('h2', { class: 'h' }, 'No scan yet.'), h('a', { class: 'fbtn sheen', href: '#welcome' }, 'Start'));
   const tab = REVIEW_TABS.some(([k]) => k === q.get('tab')) ? /** @type {string} */ (q.get('tab')) : 'stalled';
   const ask = new URLSearchParams({ view: tab === 'board' ? 'board' : 'all' });
-  for (const k of ['since_days', 'from', 'to', 'target']) if (q.get(k)) ask.set(k, /** @type {string} */ (q.get(k)));
+  for (const k of ['since_days', 'from', 'to', 'target', 'owner']) if (q.get(k)) ask.set(k, /** @type {string} */ (q.get(k)));
   /** @type {any} */
   let r;
   try {
@@ -496,11 +496,14 @@ async function reviewScreen(q) {
 /** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
 function stalledPane(r, q, go) {
   const s = r.stalled;
+  // Salvage picks one owner's deals before it cuts the list, so the filter is asked of the server.
   const owner = q.get('owner');
-  const rows = s.rows.filter((/** @type {any} */ x) => !owner || String(x.owner_id) === owner);
+  const rows = s.rows;
+  const shown = s.rows_total ?? rows.length;
+  const key = (/** @type {any} */ o) => (o.owner_id == null ? 'none' : String(o.owner_id));
   const chips = h('div', { class: 'filt' },
     h('button', { type: 'button', class: owner ? '' : 'on', 'aria-pressed': String(!owner), onclick: () => go({ owner: '' }) }, 'Everyone'),
-    s.owners.map((/** @type {any} */ o) => h('button', { type: 'button', class: String(o.owner_id) === owner ? 'on' : '', 'aria-pressed': String(String(o.owner_id) === owner), onclick: () => go({ owner: o.owner_id == null ? '' : String(o.owner_id) }) },
+    s.owners.map((/** @type {any} */ o) => h('button', { type: 'button', class: key(o) === owner ? 'on' : '', 'aria-pressed': String(key(o) === owner), onclick: () => go({ owner: key(o) }) },
       `${o.owner ? ut(o.owner) : 'No owner'} · ${o.count} · ${units(o.value, r.currency)}`)));
   const list = h('div', { class: 'list' },
     rows.length ? rows.map((/** @type {any} */ x) => h('div', { class: 'rrow' },
@@ -509,36 +512,41 @@ function stalledPane(r, q, go) {
       h('ul', { class: 'why' }, x.reasons.map((/** @type {any} */ w) => h('li', {}, whyWords(w, x.stage))))))
       : h('p', { class: 'small', style: { padding: '16px' } }, s.count ? 'Nothing stalled for this owner.' : 'Nothing looks stalled.'));
   return h('div', { class: 'rvb' }, s.owners.length > 1 && chips, list,
-    s.count > s.rows.length && h('p', { class: 'small' }, `Showing the ${s.rows.length} biggest of ${s.count}.`),
+    shown > rows.length && h('p', { class: 'small' }, `Showing the ${rows.length} biggest of ${shown}.`),
     h('p', { class: 'small' }, `Stalled means: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, or ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from}).${s.rules.next_step_known ? '' : ' Next steps aren’t checked: no open tasks came through from the CRM.'}`));
 }
 
 /** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
 function changesPane(r, q, go) {
   const c = r.changes;
+  /** How many, read from the full count when the list was cut. @param {any} o @param {string} k */
+  const all = (o, k) => o[`${k}_total`] ?? o[k].length;
   const k = c.from_copy;
   const days = q.get('since_days') ?? '7';
   const pick = h('div', { class: 'filt' }, h('span', { class: 'ml' }, 'Since'), ['7', '14', '30'].map((d) => h('button', { type: 'button', class: d === days ? 'on' : '', 'aria-pressed': String(d === days), onclick: () => go({ since_days: d }) }, `${d} days`)), h('span', { class: 'small' }, niceDay(c.since)));
-  const tile = (/** @type {string} */ label, /** @type {any} */ x, /** @type {boolean} */ showValue = true) => h('div', { class: 'plate tile' }, h('span', { class: 'ml' }, label), h('div', { class: 'num t' }, String(x.count ?? x.length)), showValue && x.value != null && h('span', { class: 'small' }, units(x.value, r.currency)), behind(x.deals ?? x, x.count ?? x.length, r));
+  const tile = (/** @type {string} */ label, /** @type {any} */ x, /** @type {number} */ n, /** @type {boolean} */ showValue = true) => h('div', { class: 'plate tile' }, h('span', { class: 'ml' }, label), h('div', { class: 'num t' }, String(n)), showValue && x.value != null && h('span', { class: 'small' }, units(x.value, r.currency)), behind(x.deals ?? x, n, r));
+  const cnt = (/** @type {any} */ x) => x.count ?? x.length;
   const tiles = h('div', { class: 'tiles' },
-    tile('New deals', c.new_deals), tile('Won', c.won), tile('Lost', c.lost),
-    k ? tile('Close dates slipped', k.slipped, false) : tile('Changed stage', c.stage_changed),
-    tile('Close dates passed', c.close_date_passed));
+    tile('New deals', c.new_deals, cnt(c.new_deals)), tile('Won', c.won, cnt(c.won)), tile('Lost', c.lost, cnt(c.lost)),
+    k ? tile('Close dates slipped', k.slipped, all(k, 'slipped'), false) : tile('Changed stage', c.stage_changed, cnt(c.stage_changed)),
+    tile('Close dates passed', c.close_date_passed, cnt(c.close_date_passed)));
   const slipped = k && k.slipped.length ? h('div', { class: 'list' },
     h('div', { class: 'lgh' }, h('b', {}, 'Close dates that slipped'), h('span', { class: 'ml' }, `vs Salvage’s copy from ${niceDay(k.baseline)}`)),
     k.slipped.map((/** @type {any} */ x) => h('div', { class: 'rrow' },
       h('div', { class: 'd' }, dealLink(x, r.crm), h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
       h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
-      h('ul', { class: 'why' }, h('li', {}, `${niceDay(x.from)} → ${niceDay(x.to)}, ${pl(x.days, 'day', 'days')} later`), x.slips > 1 && h('li', {}, `Slipped ${x.slips} times since Salvage started keeping copies`))))) : null;
+      h('ul', { class: 'why' }, h('li', {}, `${niceDay(x.from)} → ${niceDay(x.to)}, ${pl(x.days, 'day', 'days')} later`), x.slips > 1 && h('li', {}, `Slipped ${x.slips} times since Salvage started keeping copies`)))),
+    all(k, 'slipped') > k.slipped.length && h('p', { class: 'small', style: { padding: '12px 16px' } }, `Showing the ${k.slipped.length} biggest of ${all(k, 'slipped')}.`)) : null;
   const more = k ? [
-    k.pulled_in.length && `${pl(k.pulled_in.length, 'close date', 'close dates')} pulled in`,
-    k.stage_forward.length && `${pl(k.stage_forward.length, 'deal', 'deals')} moved forward a stage`,
-    k.stage_backward.length && `${pl(k.stage_backward.length, 'deal', 'deals')} moved back a stage`,
-    k.value_up.deals.length && `${pl(k.value_up.deals.length, 'value', 'values')} went up, ${units(k.value_up.change, r.currency)} in all`,
-    k.value_down.deals.length && `${pl(k.value_down.deals.length, 'value', 'values')} went down, ${units(-k.value_down.change, r.currency)} in all`,
-    k.owner_changed.length && `${pl(k.owner_changed.length, 'deal', 'deals')} changed owner`,
+    k.pulled_in.length && `${pl(all(k, 'pulled_in'), 'close date', 'close dates')} pulled in`,
+    k.stage_forward.length && `${pl(all(k, 'stage_forward'), 'deal', 'deals')} moved forward a stage`,
+    k.stage_backward.length && `${pl(all(k, 'stage_backward'), 'deal', 'deals')} moved back a stage`,
+    k.stage_moved?.length && `${pl(all(k, 'stage_moved'), 'deal', 'deals')} changed stage or pipeline`,
+    k.value_up.deals.length && `${pl(all(k.value_up, 'deals'), 'value', 'values')} went up, ${units(k.value_up.change, r.currency)} in all`,
+    k.value_down.deals.length && `${pl(all(k.value_down, 'deals'), 'value', 'values')} went down, ${units(-k.value_down.change, r.currency)} in all`,
+    k.owner_changed.length && `${pl(all(k, 'owner_changed'), 'deal', 'deals')} changed owner`,
   ].filter(Boolean) : [];
-  const note = k ? null : h('p', { class: 'small' }, c.first_copy ? `Slipped close dates show from ${niceDay(c.first_copy)}: Salvage’s first copy of your deals. Pick a shorter period, or check again after the next scan.` : 'Slipped close dates show from the next scan: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
+  const note = k ? (k.has_close_dates === false ? h('p', { class: 'small' }, `Salvage’s copy from ${niceDay(k.baseline)} was taken before it kept close dates, so slipped close dates show from the next scan on.`) : null) : h('p', { class: 'small' }, c.first_copy ? `Slipped close dates show from ${niceDay(c.first_copy)}: Salvage’s first copy of your deals. Pick a shorter period, or check again after the next scan.` : 'Slipped close dates show from the next scan: Salvage keeps a copy of each deal every scan, so it can tell when a date moves.');
   return h('div', { class: 'rvb' }, pick, tiles, slipped, more.length ? h('ul', { class: 'cov' }, more.map((t) => h('li', {}, t))) : null, note);
 }
 

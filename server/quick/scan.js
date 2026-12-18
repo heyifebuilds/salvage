@@ -188,6 +188,11 @@ export function quickCrm(input, o = {}) {
   const repeated = new Set();
   /** Open deals where Claude said whether a next step is booked (a null counts: it says none is). */
   let nextKnown = 0;
+  /** The open deals that said whether a next step is booked, and the deals whose created date couldn't be read. */
+  /** @type {Set<number>} */
+  const nextKnownIds = new Set();
+  /** @type {Set<number>} */
+  const createdUnknown = new Set();
   /** Owner display names by local id, as the CRM gave them (untrusted text). */
   /** @type {Map<number, string>} */
   const ownerNames = new Map();
@@ -245,7 +250,8 @@ export function quickCrm(input, o = {}) {
     if (status === 'open' && nextDay) {
       activities.push({ id: activities.length + 1, deal_id: id, person_id: null, org_id: null, subject: null, done: false, add_time: created ?? now, marked_as_done_time: null, due_date: nextDay });
     }
-    if (status === 'open' && 'next_step_at' in d) nextKnown += 1;
+    if (status === 'open' && 'next_step_at' in d) { nextKnown += 1; nextKnownIds.add(id); }
+    if (!created) createdUnknown.add(id);
     for (const n of (d.notes ?? []).slice(0, QUICK_MAX_NOTES)) {
       const noteAt = n ? at(n.at) : null;
       if (!n || !noteAt || typeof n.text !== 'string') continue;
@@ -287,7 +293,7 @@ export function quickCrm(input, o = {}) {
   /** Stage names by local id (untrusted text), for the review. */
   const stages = stageNames.map((n) => ({ id: /** @type {number} */ (stageIds.get(key(n))), name: cleanUntrusted(n, 120), order_nr: null, pipeline_id: null }))
     .filter((s, i, all) => all.findIndex((x) => x.id === s.id) === i);
-  return { crm, settings, refs, gaps, repeated: repeated.size, nextKnown, ownerNames, stages, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
+  return { crm, settings, refs, gaps, repeated: repeated.size, nextKnown, nextKnownIds, createdUnknown, ownerNames, stages, zoneOk: tz === input.time_zone || input.time_zone == null, waitingNames, truncated: Math.max(0, input.deals.length - QUICK_MAX_DEALS) };
 }
 
 /** A plain YYYY-MM-DD date that exists, else null. Times are cut to their date. @param {unknown} v */

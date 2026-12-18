@@ -209,7 +209,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
     if (path === '/api/clients') {
       // Every client's last scan, read only, one row each. Folder names are the leader's own.
       if (!app.clientsDir) return json(res, 404, { error: 'not_set_up' });
-      return json(res, 200, await clientsOverview(app.clientsDir, { today: app.now().slice(0, 10) }));
+      return json(res, 200, await clientsOverview(app.clientsDir, { now: app.now() }));
     }
     if (path === '/api/review' || path === '/api/review.csv') {
       // The pipeline review, from the local database: the same counting as the pipeline_review tool.
@@ -220,7 +220,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
       if (!(/** @type {readonly string[]} */ (REVIEW_VIEWS)).includes(view)) return json(res, 400, { error: 'bad_view' });
       const num = (/** @type {string} */ k) => (q.get(k) ? Number(q.get(k)) : undefined);
       /** @type {any} */
-      const ask = { view, since: q.get('since') || undefined, since_days: num('since_days'), from: q.get('from') || undefined, to: q.get('to') || undefined, target: num('target'), min_value: num('min_value') };
+      const ask = { view, since: q.get('since') || undefined, since_days: num('since_days'), from: q.get('from') || undefined, to: q.get('to') || undefined, target: num('target'), min_value: num('min_value'), owner: q.get('owner') || undefined };
       const errors = reviewAskErrors(ask, loaded.input.asOf);
       if (errors.length) return json(res, 400, { error: 'bad_ask', errors });
       const r = runReview(loaded.input, { mode: 'full', crm: loaded.crm, demo: loaded.demo, url: loaded.url }, ask);
@@ -229,7 +229,7 @@ export async function startDashboard({ app, status, clock = Date.now }) {
         return void res.end(r.csv ?? '');
       }
       const owners = [...(loaded.input.owners ?? new Map())].map(([id, name]) => ({ id, name: { untrusted_text: name } }));
-      return json(res, 200, sanitiseUntrusted({ ...r.structured, board_csv: undefined, owners }));
+      return json(res, 200, sanitiseUntrusted({ ...r.structured, owners }));
     }
     if (path === '/api/setup') return json(res, 200, { ...setupProposal(app.real), groups: LOST_GROUPS, sync: app.sync, sync_done: app.syncDone() });
     if (path === '/api/ledger.csv') {

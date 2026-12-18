@@ -8,9 +8,14 @@
 // Money is summed only in the base currency: deals in another currency are listed and counted apart.
 
 import { daysBetween, addDays, addMonths, localDate, isValidDate } from '../util/dates.js';
+import { cleanUntrusted } from '../util/untrusted.js';
 
 /** @typedef {import('../crm/model.js').Deal} Deal */
 /** @typedef {import('../crm/model.js').Crm} Crm */
+
+const DAY_FMT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+/** "16 Sept 2026" from 2026-09-16, for the definitions people read. @param {string} d */
+const nice = (d) => DAY_FMT.format(new Date(`${d}T12:00:00Z`));
 
 /** The review's own dials and their limits. A value outside the limits is refused, not bent. */
 export const REVIEW_DEFAULTS = Object.freeze({
@@ -69,6 +74,8 @@ export function reviewDials(given = {}) {
  * @property {Map<number, string>} [owners] owner id to name (CRM text: untrusted)
  * @property {Snapshot[]} [snapshots] the local daily copies, any order (full mode only)
  * @property {boolean} [nextStepsKnown] false when the CRM gave no open tasks at all, so "no next step" can't be told
+ * @property {Set<number>} [nextStepKnownFor] quick mode: only these deals said whether a next step is booked
+ * @property {Set<number>} [createdUnknown] quick mode: deals whose created date couldn't be read
  */
 
 /** @typedef {{ snapshot_date: string, deal_id: number, status: string | null, stage_id: number | null, value: number | null, expected_close_date: string | null, owner_id: number | null, lost_reason?: string | null }} Snapshot */
@@ -81,7 +88,9 @@ export function reviewDials(given = {}) {
  */
 function prepare(inp) {
   const tz = inp.timeZone;
-  const day = (/** @type {string | null | undefined} */ iso) => (iso ? localDate(iso, tz) : null);
+  const day = (/** @type {string | null | undefined} */ iso) => (iso && Number.isFinite(Date.parse(iso)) ? localDate(iso, tz) : null);
+  /** The day a deal was created, or null when it can't be known. @param {Deal} d */
+  const created = (d) => (inp.createdUnknown?.has(d.id) ? null : day(d.add_time));
   const live = inp.crm.deals.filter((d) => !d.is_deleted && !(d.is_archived && d.status === 'open'));
   const open = live.filter((d) => d.status === 'open');
   /** Latest touch on each deal: a done activity, a note, or an email either way. */
@@ -109,11 +118,13 @@ function prepare(inp) {
     if (!prev || due < prev) nextStep.set(a.deal_id, due);
   }
   const nextKnown = inp.nextStepsKnown ?? anyOpenTask;
+  /** Whether this deal's next step can be told. @param {number} id */
+  const knows = (id) => (inp.nextStepKnownFor ? inp.nextStepKnownFor.has(id) : nextKnown);
   const stageById = new Map((inp.stages ?? []).map((s) => [s.id, s]));
   const counted = (/** @type {Deal} */ d) => (d.currency ?? inp.currency) === inp.currency;
   /** @returns {DealRef} */
   const ref = (/** @type {Deal} */ d) => ({ deal_id: d.id, title: d.title ?? null, owner_id: d.owner_id, stage_id: d.stage_id, value: d.value, currency: d.currency ?? inp.currency, counted: counted(d) });
-  return { tz, day, live, open, lastTouch, nextStep, nextKnown, stageById, counted, ref };
+  return { tz, day, created, live, open, lastTouch, nextStep, nextKnown, knows, stageById, counted, ref };
 }
 
 /** Sum of values in the base currency, and how many deals were left out for another currency. @param {Deal[]} ds @param {(d: Deal) => boolean} counted */
@@ -144,7 +155,7 @@ function usualCycle(p, asOf) {
   const from = addMonths(asOf, -12);
   const days = p.live
     .filter((d) => d.status === 'won' && d.won_time)
-    .map((d) => ({ won: p.day(d.won_time), add: p.day(d.add_time) }))
+    .map((d) => ({ won: p.day(d.won_time), add: p.created(d) }))
     .filter((x) => x.won && x.add && x.won >= from && x.won <= asOf)
     .map((x) => daysBetween(/** @type {string} */ (x.add), /** @type {string} */ (x.won)))
     .filter((n) => n >= 0);
@@ -168,15 +179,17 @@ export function stalledDeals(inp, dials = REVIEW_DEFAULTS) {
     if (close && close < inp.asOf) reasons.push({ rule: 'close_date_passed', numbers: { close_date: close, days_overdue: daysBetween(close, inp.asOf) } });
     const last = p.lastTouch.get(d.id);
     const lastDay = last ? p.day(last) : null;
-    const sinceTouch = lastDay ? daysBetween(lastDay, inp.asOf) : daysBetween(/** @type {string} */ (p.day(d.add_time)), inp.asOf);
-    if (sinceTouch >= dials.no_activity_days) reasons.push({ rule: 'no_activity', numbers: { days: sinceTouch, last_touch: lastDay } });
-    const stageDay = p.day(d.stage_change_time);
+    const fromDay = lastDay ?? p.created(d);
+    const sinceTouch = fromDay ? daysBetween(fromDay, inp.asOf) : null;
+    if (sinceTouch != null && sinceTouch >= dials.no_activity_days) reasons.push({ rule: 'no_activity', numbers: { days: sinceTouch, last_touch: lastDay } });
+    // A deal still in its first stage has no stage change: it has been there since it was created.
+    const stageDay = p.day(d.stage_change_time) ?? p.created(d);
     if (stageDay) {
       const inStage = daysBetween(stageDay, inp.asOf);
       if (inStage >= stageLimit) reasons.push({ rule: 'long_in_stage', numbers: { days: inStage, limit: stageLimit, usual_cycle_days: cycle?.days ?? null } });
     }
     if (!reasons.length) continue;
-    if (p.nextKnown && !p.nextStep.has(d.id)) reasons.push({ rule: 'no_next_step', numbers: {} });
+    if (p.knows(d.id) && !p.nextStep.has(d.id)) reasons.push({ rule: 'no_next_step', numbers: {} });
     rows.push({ ...p.ref(d), stage: p.stageById.get(/** @type {number} */ (d.stage_id))?.name ?? null, reasons });
   }
   rows.sort((a, b) => (b.counted ? b.value ?? 0 : -1) - (a.counted ? a.value ?? 0 : -1) || a.deal_id - b.deal_id);
@@ -226,7 +239,7 @@ function baselineAt(snaps, day) {
 export function changesSince(inp, since) {
   const p = prepare(inp);
   const inRange = (/** @type {string | null} */ day) => Boolean(day && day > since && day <= inp.asOf);
-  const created = p.live.filter((d) => inRange(p.day(d.add_time)));
+  const created = p.live.filter((d) => inRange(p.created(d)));
   const createdIds = new Set(created.map((d) => d.id));
   const won = p.live.filter((d) => d.status === 'won' && inRange(p.day(d.won_time)));
   const lost = p.live.filter((d) => d.status === 'lost' && inRange(p.day(d.lost_time)));
@@ -238,6 +251,10 @@ export function changesSince(inp, since) {
   let fromCopy = null;
   if (base) {
     const before = new Map(snaps.filter((s) => s.snapshot_date === base).map((s) => [s.deal_id, s]));
+    // Copies from before Salvage kept close dates and owners hold none: say so, never "nothing changed".
+    const baseOpen = [...before.values()].filter((b) => b.status === 'open');
+    const hasClose = baseOpen.some((b) => b.expected_close_date);
+    const hasOwner = baseOpen.some((b) => b.owner_id != null);
     const order = (/** @type {number | null} */ id) => (id == null ? null : p.stageById.get(id)?.order_nr ?? null);
     const pipe = (/** @type {number | null} */ id) => (id == null ? null : p.stageById.get(id)?.pipeline_id ?? null);
     // Slips per deal across every copy, in date order: each later close date counts once.
@@ -262,6 +279,7 @@ export function changesSince(inp, since) {
     /** @type {any[]} */ const slipped = [];
     /** @type {any[]} */ const pulledIn = [];
     /** @type {any[]} */ const forward = [];
+    /** @type {any[]} */ const moved = [];
     /** @type {any[]} */ const backward = [];
     /** @type {any[]} */ const valueUp = [];
     /** @type {any[]} */ const valueDown = [];
@@ -280,7 +298,7 @@ export function changesSince(inp, since) {
         const item = { ...p.ref(d), from_stage: p.stageById.get(b.stage_id)?.name ?? null, to_stage: p.stageById.get(d.stage_id)?.name ?? null };
         // Only stages in the same pipeline with an order can be called forward or back.
         if (o1 != null && o2 != null && pipe(b.stage_id) === pipe(d.stage_id)) (o2 > o1 ? forward : backward).push(item);
-        else forward.push({ ...item, direction_unknown: true });
+        else moved.push(item);
       }
       if (b.value != null && d.value != null && b.value !== d.value && d.status !== 'lost') {
         const item = { ...p.ref(d), from: b.value, to: d.value };
@@ -292,7 +310,8 @@ export function changesSince(inp, since) {
     const sumMove = (/** @type {{ from: number, to: number, counted: boolean }[]} */ xs) => Math.round(xs.filter((x) => x.counted).reduce((s, x) => s + (x.to - x.from), 0) * 100) / 100;
     fromCopy = {
       baseline: base,
-      slipped, pulled_in: pulledIn, stage_forward: forward, stage_backward: backward,
+      has_close_dates: hasClose, has_owners: hasOwner,
+      slipped, pulled_in: pulledIn, stage_forward: forward, stage_backward: backward, stage_moved: moved,
       value_up: { deals: valueUp, change: sumMove(valueUp) }, value_down: { deals: valueDown, change: sumMove(valueDown) },
       owner_changed: ownerChanged,
     };
@@ -322,17 +341,19 @@ export function crmCheck(inp, dials = REVIEW_DEFAULTS) {
     const t = total(hit, p.counted);
     return { key, count: hit.length, of: pool.length, share: pool.length ? Math.round((hit.length / pool.length) * 1000) / 1000 : 0, value: t.value, other_currency: t.other_currency, deals: hit.map(p.ref) };
   };
-  const touchedDays = (/** @type {Deal} */ d) => {
+  /** Days since the last touch, or since created; null when neither is known. @param {Deal} d */
+  const touchedDays = (d) => {
     const last = p.lastTouch.get(d.id);
-    return daysBetween(/** @type {string} */ (p.day(last ?? d.add_time)), inp.asOf);
+    const from = last ? p.day(last) : p.created(d);
+    return from ? daysBetween(from, inp.asOf) : null;
   };
   const checks = [
     check('no_close_date', p.open, (d) => !d.expected_close_date),
     check('close_date_passed', p.open, (d) => Boolean(d.expected_close_date && d.expected_close_date < inp.asOf)),
     check('no_value', p.open, (d) => !(typeof d.value === 'number' && d.value > 0)),
     check('no_owner', p.open, (d) => d.owner_id == null),
-    check('no_activity', p.open, (d) => touchedDays(d) >= dials.no_activity_days),
-    ...(p.nextKnown ? [check('no_next_step', p.open, (d) => !p.nextStep.has(d.id))] : []),
+    check('no_activity', p.open, (d) => (touchedDays(d) ?? 0) >= dials.no_activity_days),
+    ...(p.open.some((d) => p.knows(d.id)) ? [check('no_next_step', p.open.filter((d) => p.knows(d.id)), (d) => !p.nextStep.has(d.id))] : []),
     check('lost_reason_blank', lost, (d) => blankReason(d.lost_reason)),
     check('lost_reason_vague', lost, (d) => !blankReason(d.lost_reason) && vagueReason(d.lost_reason)),
   ];
@@ -353,7 +374,7 @@ export function crmCheck(inp, dials = REVIEW_DEFAULTS) {
   }
   const owners = [...per].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? null : null, open: e.open, gaps: e.gaps }))
     .sort((a, b) => Object.values(b.gaps).reduce((s, n) => s + n, 0) - Object.values(a.gaps).reduce((s, n) => s + n, 0));
-  return { open: p.open.length, lost_last_12_months: lost.length, next_step_known: p.nextKnown, no_activity_days: dials.no_activity_days, checks, owners };
+  return { open: p.open.length, lost_last_12_months: lost.length, next_step_known: p.open.some((d) => p.knows(d.id)), no_activity_days: dials.no_activity_days, checks, owners };
 }
 
 /**
@@ -365,7 +386,7 @@ export function lostReasons(inp, o = {}) {
   const p = prepare(inp);
   const months = o.months ?? REVIEW_DEFAULTS.lost_months;
   const from = addMonths(inp.asOf, -months);
-  const lost = p.live.filter((d) => d.status === 'lost' && (p.day(d.lost_time) ?? '') >= from && (p.day(d.lost_time) ?? '') <= inp.asOf && (o.min_value == null || (d.value ?? 0) >= o.min_value));
+  const lost = p.live.filter((d) => d.status === 'lost' && (p.day(d.lost_time) ?? '') >= from && (p.day(d.lost_time) ?? '') <= inp.asOf && (o.min_value == null || (p.counted(d) && (d.value ?? 0) >= o.min_value)));
   /** @type {Map<string, { reason: string | null, deals: Deal[] }>} */
   const groups = new Map();
   for (const d of lost) {
@@ -391,14 +412,14 @@ export function lostReasons(inp, o = {}) {
 export function boardNumbers(inp, period) {
   const p = prepare(inp);
   const inP = (/** @type {string | null} */ day) => Boolean(day && day >= period.from && day <= period.to);
-  const created = p.live.filter((d) => inP(p.day(d.add_time)));
+  const created = p.live.filter((d) => inP(p.created(d)));
   const won = p.live.filter((d) => d.status === 'won' && inP(p.day(d.won_time)));
   const lost = p.live.filter((d) => d.status === 'lost' && inP(p.day(d.lost_time)));
   const tw = total(won, p.counted);
   const tl = total(lost, p.counted);
   const tc = total(created, p.counted);
   const decided = won.length + lost.length;
-  const cycles = won.map((d) => daysBetween(/** @type {string} */ (p.day(d.add_time)), /** @type {string} */ (p.day(d.won_time)))).filter((n) => n >= 0);
+  const cycles = won.map((d) => { const a = p.created(d); const w = p.day(d.won_time); return a && w ? daysBetween(a, w) : -1; }).filter((n) => n >= 0);
   const horizon = period.horizon_days ?? 90;
   const horizonEnd = addDays(inp.asOf, horizon);
   const dueSoon = p.open.filter((d) => d.expected_close_date && d.expected_close_date >= inp.asOf && d.expected_close_date <= horizonEnd);
@@ -421,18 +442,19 @@ export function boardNumbers(inp, period) {
     perOwner.set(d.owner_id, e);
   }
   const metrics = [
-    { key: 'pipeline_created', label: 'Pipeline created', value: tc.value, count: created.length, definition: `Deals created between ${period.from} and ${period.to}, at their value now.`, deals: created.map(p.ref) },
-    { key: 'won', label: 'Won', value: tw.value, count: won.length, definition: `Deals marked won between ${period.from} and ${period.to}.`, deals: won.map(p.ref) },
-    { key: 'lost', label: 'Lost', value: tl.value, count: lost.length, definition: `Deals marked lost between ${period.from} and ${period.to}.`, deals: lost.map(p.ref) },
+    { key: 'pipeline_created', label: 'Pipeline created', value: tc.value, count: created.length, definition: `Deals created from ${nice(period.from)} to ${nice(period.to)}, at their value now.`, deals: created.map(p.ref) },
+    { key: 'won', label: 'Won', value: tw.value, count: won.length, definition: `Deals marked won from ${nice(period.from)} to ${nice(period.to)}.`, deals: won.map(p.ref) },
+    { key: 'lost', label: 'Lost', value: tl.value, count: lost.length, definition: `Deals marked lost from ${nice(period.from)} to ${nice(period.to)}.`, deals: lost.map(p.ref) },
     { key: 'win_rate', label: 'Win rate', value: decided ? Math.round((won.length / decided) * 1000) / 1000 : null, count: decided, definition: 'Won ÷ (won + lost), by number of deals, for deals decided in the period. Open deals are left out.', deals: [...won, ...lost].map(p.ref) },
     { key: 'win_rate_by_value', label: 'Win rate by value', value: tw.value + tl.value ? Math.round((tw.value / (tw.value + tl.value)) * 1000) / 1000 : null, count: decided, definition: `Won value ÷ (won + lost value), in ${inp.currency} only.`, deals: [] },
     { key: 'sales_cycle', label: 'Median days to win', value: median(cycles), count: cycles.length, definition: 'Days from created to won, middle value, for deals won in the period.', deals: won.map(p.ref) },
-    { key: 'open_due', label: `Open pipeline closing in the next ${horizon} days`, value: td.value, count: dueSoon.length, definition: `Open deals with a close date from ${inp.asOf} to ${horizonEnd}, at full value (not weighted).`, deals: dueSoon.map(p.ref) },
+    { key: 'open_due', label: `Open pipeline closing in the next ${horizon} days`, value: td.value, count: dueSoon.length, definition: `Open deals with a close date from ${nice(inp.asOf)} to ${nice(horizonEnd)}, at full value (not weighted).`, deals: dueSoon.map(p.ref) },
     ...(period.target ? [{ key: 'coverage', label: 'Coverage', value: Math.round((td.value / period.target) * 100) / 100, count: dueSoon.length, definition: `Open pipeline closing in the next ${horizon} days ÷ the target you gave (${period.target}).`, deals: [] }] : []),
   ];
   return {
     from: period.from, to: period.to, currency: inp.currency,
-    other_currency: tc.other_currency + tw.other_currency + tl.other_currency + td.other_currency,
+    // Each deal once, however many numbers it is in.
+    other_currency: new Set([...created, ...won, ...lost, ...dueSoon].filter((d) => !p.counted(d) && d.value).map((d) => d.id)).size,
     metrics,
     lost_reasons: [...reasons.values()].sort((a, b) => b.count - a.count || b.value - a.value).slice(0, 8),
     win_rate_by_owner: [...perOwner].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? null : null, won: e.won, lost: e.lost, rate: Math.round((e.won / (e.won + e.lost)) * 1000) / 1000 })).sort((a, b) => b.won + b.lost - (a.won + a.lost)),
@@ -446,16 +468,17 @@ export function boardNumbers(inp, period) {
  * @param {{ owners?: Map<number, string>, stages?: Map<number, string>, url?: (id: number) => string | null }} [o]
  */
 export function boardCsv(b, o = {}) {
+  /** Text from the CRM is guarded; numbers are written as numbers. */
   const cell = (/** @type {unknown} */ v) => {
-    let s = v == null ? '' : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    let s = v == null ? '' : typeof v === 'number' ? String(v) : cleanUntrusted(v);
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const head = ['metric', 'deal_id', 'deal', 'owner', 'stage', 'value', 'currency', 'counted', 'link'];
   const lines = [head.join(',')];
   for (const m of b.metrics) {
     for (const d of m.deals) {
-      lines.push([m.key, d.deal_id, d.title, d.owner_id != null ? o.owners?.get(d.owner_id) ?? '' : '', d.stage_id != null ? o.stages?.get(d.stage_id) ?? '' : '', d.value ?? '', d.currency ?? '', d.counted ? 'yes' : 'no', o.url?.(d.deal_id) ?? ''].map(cell).join(','));
+      lines.push([m.key, d.deal_id, d.title, d.owner_id != null ? o.owners?.get(d.owner_id) ?? `User ${d.owner_id}` : '', d.stage_id != null ? o.stages?.get(d.stage_id) ?? '' : '', d.value ?? '', d.currency ?? '', d.counted ? 'yes' : 'no', o.url?.(d.deal_id) ?? ''].map(cell).join(','));
     }
   }
   return `${lines.join('\r\n')}\r\n`;
