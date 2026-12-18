@@ -306,6 +306,7 @@ async function leaks(q) {
       h('div', {}, h('div', { class: 'num b' }, money(s.headline.total_pence, s.currency)), split(s.headline.leaking_pence, s.headline.idle_pence, '7px'),
         h('div', { class: 'ml', style: { marginTop: '8px' } }, `${s.headline.counted_findings} leaks · about ${money(s.headline.expected_pence, s.currency)} if ${Math.round(s.win_back_rates.idle * 1000) / 10}% of stalled and ${Math.round(s.win_back_rates.leaking * 1000) / 10}% of leaking is recoverable (assumption)${q.get('top') ? ' · top 10' : ''}`),
         data.per_rep.length > 1 && h('div', { class: 'small' }, `By rep: ${data.per_rep.slice(0, 6).map((/** @type {any} */ p) => `${p.rep ? ut(p.rep) : 'No owner'} ${p.money} (${p.count})`).join(' · ')}`),
+        h('p', { class: 'small' }, 'These are the deals worth chasing now. For every open deal by owner, what changed and the board numbers, ', h('a', { href: '#review' }, 'open the pipeline review'), '.'),
         h('p', { class: 'small disc' }, data.disclaimer)),
       h('div', { class: 'filt' },
         fbtn('All', !q.get('rule') && !q.get('bucket'), () => go({ rule: '', bucket: '' })),
@@ -495,12 +496,14 @@ function reviewRow(x, r, why) {
   const toggle = async () => {
     const opening = det.classList.contains('hidden');
     row.classList.toggle('on', opening);
-    row.setAttribute('aria-expanded', String(opening));
+    name.setAttribute('aria-expanded', String(opening));
     if (opening && !det.childElementCount) det.replaceChildren(...(await dealDetail(x.deal_id)));
     det.classList.toggle('hidden', !opening);
   };
-  const row = h('div', { class: 'rrow', tabindex: '0', role: 'button', 'aria-expanded': 'false', onclick: toggle, onkeydown: (/** @type {KeyboardEvent} */ e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } } },
-    h('div', { class: 'd' }, h('b', { class: 'dl' }, ut(x.title) || `Deal ${x.deal_id}`), h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
+  // The deal name is the button; the row is a larger target for a pointer only, so links stay links.
+  const name = h('button', { type: 'button', class: 'dl', 'aria-expanded': 'false', onclick: (/** @type {Event} */ e) => { e.stopPropagation(); toggle(); } }, ut(x.title) || `Deal ${x.deal_id}`);
+  const row = h('div', { class: 'rrow', onclick: toggle },
+    h('div', { class: 'd' }, name, h('span', {}, [ut(x.owner) || 'No owner', ut(x.stage)].filter(Boolean).join(' · '))),
     h('span', { class: 'v num' }, x.value == null ? '' : units(x.value, x.counted ? r.currency : x.currency)),
     why,
     h('div', { class: 'act' },
@@ -533,7 +536,7 @@ async function reviewScreen(q) {
     for (const [k, v] of Object.entries(change)) v ? n.set(k, v) : n.delete(k);
     location.hash = `#review?${n}`;
   };
-  const tabs = h('div', { class: 'filt', role: 'tablist' }, REVIEW_TABS.map(([k, label]) => h('button', { type: 'button', role: 'tab', class: k === tab ? 'on' : '', 'aria-selected': String(k === tab), onclick: () => go({ tab: k }) }, label)));
+  const tabs = h('nav', { class: 'filt', 'aria-label': 'Pipeline review' }, REVIEW_TABS.map(([k, label]) => h('button', { type: 'button', class: k === tab ? 'on' : '', 'aria-pressed': String(k === tab), onclick: () => go({ tab: k }) }, label)));
   const s = r.stalled;
   const head = h('div', { class: 'rvh' },
     h('span', { class: 'ml' }, `Pipeline review · ${niceDay(r.as_of)}`),
@@ -561,7 +564,7 @@ function stalledPane(r, q, go) {
       : h('p', { class: 'small', style: { padding: '16px' } }, s.count ? 'Nothing stalled for this owner.' : 'Nothing looks stalled.'));
   return h('div', { class: 'rvb' }, s.owners.length > 1 && chips, list,
     shown > rows.length && h('p', { class: 'small' }, `Showing the ${rows.length} biggest of ${shown}.`),
-    h('p', { class: 'small' }, `Stalled here means any of: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from})${s.rules.next_step_known ? ', or no upcoming next step' : ''}.${s.rules.next_step_known ? '' : ' Next steps aren’t checked: no open tasks came through from the CRM.'} The leak list is narrower: it counts the deals worth chasing now, and marks the ones below with its rule.`));
+    h('p', { class: 'small' }, `Stalled here means any of: nothing logged for ${s.rules.no_activity_days}+ days, a close date that has passed, or ${s.rules.stage_limit_days}+ days in one stage (${s.rules.stage_limit_from}).${s.rules.next_step_known ? ' A missing next step is noted on a listed deal, never lists one alone.' : ' Next steps aren’t checked: no open tasks came through from the CRM.'} The leak list is narrower: it counts the deals worth chasing now, and marks the ones below with its rule.`));
 }
 
 /** @param {any} r @param {URLSearchParams} q @param {(c: Record<string, string>) => void} go */
@@ -605,7 +608,7 @@ function checkPane(r) {
       const bar = h('i');
       bar.style.width = `${Math.round(x.share * 100)}%`;
       return h('div', { class: 'crow' },
-        h('div', { class: 'd' }, h('b', {}, CHECK_NAMES[x.key] ?? x.key), h('span', { class: 'small' }, `${x.count} of ${x.of}${x.key === 'no_activity' ? `, ${k.no_activity_days}+ days` : ''}${x.count && !x.key.startsWith('lost_') && x.key !== 'no_value' ? ` · ${units(x.value, r.currency)}` : ''}`)),
+        h('div', { class: 'd' }, h('b', {}, CHECK_NAMES[x.key] ?? x.key), h('span', { class: 'small' }, `${x.count} of ${x.of}${x.key === 'no_activity' ? `, ${k.no_activity_days}+ days` : ''}${x.count && !x.key.startsWith('lost_') && x.key !== 'no_value' ? ` · ${x.count === x.other_currency ? 'in another currency' : units(x.value, r.currency)}` : ''}`)),
         h('span', { class: 'v num' }, pct(x.share)),
         h('div', { class: 'bar2' }, bar),
         behind(x.deals, x.count, r));
@@ -668,7 +671,7 @@ async function clientsScreen() {
     o.clients.length ? h('div', { class: 'list' }, o.clients.map((/** @type {any} */ c) => c.state !== 'ok'
       ? h('div', { class: 'crow' }, h('div', { class: 'd' }, h('b', {}, c.client), h('span', { class: 'small' }, STATE[c.state] ?? c.state)))
       : h('div', { class: 'crow' },
-        h('div', { class: 'd' }, h('b', {}, c.client), h('span', { class: 'small' }, `${c.crm} · ${pl(c.stalled.count, 'deal', 'deals')} stalled of ${c.open.count} open · scanned ${niceDay(c.as_of)}${c.days_since_scan > 7 ? `, ${c.days_since_scan} days ago` : ''}`)),
+        h('div', { class: 'd' }, h('b', {}, c.client, c.demo && h('span', { class: 'rc' }, 'demo, made up')), h('span', { class: 'small' }, `${c.crm} · ${pl(c.stalled.count, 'deal', 'deals')} stalled of ${c.open.count} open · scanned ${niceDay(c.as_of)}${c.days_since_scan > 7 ? `, ${c.days_since_scan} days ago` : ''}`)),
         h('span', { class: 'v num' }, units(c.stalled.value, c.currency)),
         (() => { const bar = h('i'); bar.style.width = `${Math.round(c.stalled.share * 100)}%`; return h('div', { class: 'bar2' }, bar); })(),
         h('ul', { class: 'why' },

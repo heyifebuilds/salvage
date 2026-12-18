@@ -18,6 +18,7 @@ export const CLIENTS_MAX = 50;
  * @property {string} client the folder's name
  * @property {'ok' | 'no_scan' | 'needs_update' | 'unreadable'} state
  * @property {string | null} crm
+ * @property {boolean} [demo] the made-up demo company, not a client
  * @property {string | null} as_of
  * @property {number | null} days_since_scan
  * @property {string | null} currency
@@ -70,7 +71,7 @@ async function oneClient(name, path, now) {
     if (!loaded) return { ...row, state: 'no_scan' };
     const inp = loaded.input;
     const s = stalledDeals(inp, REVIEW_DEFAULTS);
-    const c = changesSince(inp, addDays(inp.asOf, -7));
+    const c = changesSince(inp, addDays(inp.asOf, -6)); // the last 7 days, the scan day included
     const k = crmCheck(inp, REVIEW_DEFAULTS);
     const share = (/** @type {string} */ key) => k.checks.find((x) => x.key === key)?.share ?? 0;
     const today = localDate(now, inp.timeZone);
@@ -79,6 +80,7 @@ async function oneClient(name, path, now) {
       client: name,
       state: 'ok',
       crm: loaded.crm,
+      demo: loaded.demo,
       as_of: inp.asOf,
       days_since_scan: Number.isFinite(days) ? Math.max(0, days) : null,
       currency: inp.currency,

@@ -203,7 +203,7 @@ export function stalledDeals(inp, dials = REVIEW_DEFAULTS) {
   const dealsById = new Map(p.open.map((d) => [d.id, d]));
   const owners = [...byOwner].map(([owner_id, list]) => {
     const t = total(list.map((r) => /** @type {Deal} */ (dealsById.get(r.deal_id))), p.counted);
-    return { owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? null : null, count: list.length, value: t.value, other_currency: t.other_currency, deal_ids: list.map((r) => r.deal_id) };
+    return { owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, count: list.length, value: t.value, other_currency: t.other_currency, deal_ids: list.map((r) => r.deal_id) };
   }).sort((a, b) => b.value - a.value || b.count - a.count);
   const all = total(rows.map((r) => /** @type {Deal} */ (dealsById.get(r.deal_id))), p.counted);
   const openTotal = total(p.open, p.counted);
@@ -238,13 +238,14 @@ function baselineAt(snaps, day) {
  */
 export function changesSince(inp, since) {
   const p = prepare(inp);
-  const inRange = (/** @type {string | null} */ day) => Boolean(day && day > since && day <= inp.asOf);
+  // From the start of the since day, that day included, to the scan day.
+  const inRange = (/** @type {string | null} */ day) => Boolean(day && day >= since && day <= inp.asOf);
   const created = p.live.filter((d) => inRange(p.created(d)));
   const createdIds = new Set(created.map((d) => d.id));
   const won = p.live.filter((d) => d.status === 'won' && inRange(p.day(d.won_time)));
   const lost = p.live.filter((d) => d.status === 'lost' && inRange(p.day(d.lost_time)));
   const moved = p.open.filter((d) => !createdIds.has(d.id) && inRange(p.day(d.stage_change_time)));
-  const closePassed = p.open.filter((d) => d.expected_close_date && d.expected_close_date > since && d.expected_close_date < inp.asOf);
+  const closePassed = p.open.filter((d) => d.expected_close_date && d.expected_close_date >= since && d.expected_close_date < inp.asOf);
   const snaps = inp.snapshots ?? [];
   const base = baselineAt(snaps, since);
   /** @type {any} */
@@ -372,7 +373,7 @@ export function crmCheck(inp, dials = REVIEW_DEFAULTS) {
     e.open += 1;
     per.set(d.owner_id, e);
   }
-  const owners = [...per].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? null : null, open: e.open, gaps: e.gaps }))
+  const owners = [...per].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, open: e.open, gaps: e.gaps }))
     .sort((a, b) => Object.values(b.gaps).reduce((s, n) => s + n, 0) - Object.values(a.gaps).reduce((s, n) => s + n, 0));
   return { open: p.open.length, lost_last_12_months: lost.length, next_step_known: p.open.some((d) => p.knows(d.id)), no_activity_days: dials.no_activity_days, checks, owners };
 }
@@ -419,9 +420,11 @@ export function boardNumbers(inp, period) {
   const tl = total(lost, p.counted);
   const tc = total(created, p.counted);
   const decided = won.length + lost.length;
-  const cycles = won.map((d) => { const a = p.created(d); const w = p.day(d.won_time); return a && w ? daysBetween(a, w) : -1; }).filter((n) => n >= 0);
+  const cycleOf = (/** @type {Deal} */ d) => { const a = p.created(d); const w = p.day(d.won_time); return a && w ? daysBetween(a, w) : -1; };
+  const cycleDeals = won.filter((d) => cycleOf(d) >= 0);
+  const cycles = cycleDeals.map(cycleOf);
   const horizon = period.horizon_days ?? 90;
-  const horizonEnd = addDays(inp.asOf, horizon);
+  const horizonEnd = addDays(inp.asOf, horizon - 1); // today counts as one of the days
   const dueSoon = p.open.filter((d) => d.expected_close_date && d.expected_close_date >= inp.asOf && d.expected_close_date <= horizonEnd);
   const td = total(dueSoon, p.counted);
   /** @type {Map<string, { reason: string | null, count: number, value: number }>} */
@@ -447,7 +450,7 @@ export function boardNumbers(inp, period) {
     { key: 'lost', label: 'Lost', value: tl.value, count: lost.length, definition: `Deals marked lost from ${nice(period.from)} to ${nice(period.to)}.`, deals: lost.map(p.ref) },
     { key: 'win_rate', label: 'Win rate', value: decided ? Math.round((won.length / decided) * 1000) / 1000 : null, count: decided, definition: 'Won ÷ (won + lost), by number of deals, for deals decided in the period. Open deals are left out.', deals: [...won, ...lost].map(p.ref) },
     { key: 'win_rate_by_value', label: 'Win rate by value', value: tw.value + tl.value ? Math.round((tw.value / (tw.value + tl.value)) * 1000) / 1000 : null, count: decided, definition: `Won value ÷ (won + lost value), in ${inp.currency} only.`, deals: [] },
-    { key: 'sales_cycle', label: 'Median days to win', value: median(cycles), count: cycles.length, definition: 'Days from created to won, middle value, for deals won in the period.', deals: won.map(p.ref) },
+    { key: 'sales_cycle', label: 'Median days to win', value: median(cycles), count: cycles.length, definition: 'Days from created to won, middle value, for deals won in the period whose created date is known.', deals: cycleDeals.map(p.ref) },
     { key: 'open_due', label: `Open pipeline closing in the next ${horizon} days`, value: td.value, count: dueSoon.length, definition: `Open deals with a close date from ${nice(inp.asOf)} to ${nice(horizonEnd)}, at full value (not weighted).`, deals: dueSoon.map(p.ref) },
     ...(period.target ? [{ key: 'coverage', label: 'Coverage', value: Math.round((td.value / period.target) * 100) / 100, count: dueSoon.length, definition: `Open pipeline closing in the next ${horizon} days ÷ the target you gave (${period.target}).`, deals: [] }] : []),
   ];
@@ -457,7 +460,7 @@ export function boardNumbers(inp, period) {
     other_currency: new Set([...created, ...won, ...lost, ...dueSoon].filter((d) => !p.counted(d) && d.value).map((d) => d.id)).size,
     metrics,
     lost_reasons: [...reasons.values()].sort((a, b) => b.count - a.count || b.value - a.value).slice(0, 8),
-    win_rate_by_owner: [...perOwner].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? null : null, won: e.won, lost: e.lost, rate: Math.round((e.won / (e.won + e.lost)) * 1000) / 1000 })).sort((a, b) => b.won + b.lost - (a.won + a.lost)),
+    win_rate_by_owner: [...perOwner].map(([owner_id, e]) => ({ owner_id, owner: owner_id != null ? inp.owners?.get(owner_id) ?? `User ${owner_id}` : null, won: e.won, lost: e.lost, rate: Math.round((e.won / (e.won + e.lost)) * 1000) / 1000 })).sort((a, b) => b.won + b.lost - (a.won + a.lost)),
   };
 }
 

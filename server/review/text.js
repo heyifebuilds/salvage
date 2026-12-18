@@ -7,7 +7,7 @@ import { cleanUntrusted } from '../util/untrusted.js';
 /** CRM text in a Markdown table: escape everything that could make a link, image, HTML or format. @param {string} t */
 export const cell = (t) => t.replace(/[\\`*_[\]()!<>#|~]/g, (c) => `\\${c}`);
 /** One line, in quotes, so CRM text can't pass for Salvage's own words. @param {unknown} t */
-export const quoted = (t) => JSON.stringify(String(t ?? '').replace(/\s+/g, ' ').trim());
+export const quoted = (t) => `"${String(t ?? '').replace(/\s+/g, ' ').trim()}"`;
 
 /**
  * Break the patterns GFM turns into links on its own (www., scheme://, name@host) with a word joiner,
@@ -92,7 +92,7 @@ export function stalledText(s, c, rows = 10) {
   out.push('', `By owner: ${s.owners.slice(0, 8).map((o) => `${ownerText(o.owner_id, o.owner)} ${o.count} (${m(o.value, c)})`).join(' · ')}.`);
   const oc = otherNote(s.other_currency);
   if (oc) out.push(oc);
-  out.push(`Rules: nothing logged for ${s.rules.no_activity_days}+ days · close date passed · in one stage ${s.rules.stage_limit_days}+ days (${s.rules.stage_limit_from})${s.rules.next_step_known ? '' : ' · next steps not checked: no open tasks came through'}.`);
+  out.push(`Rules: nothing logged for ${s.rules.no_activity_days}+ days · close date passed · in one stage ${s.rules.stage_limit_days}+ days (${s.rules.stage_limit_from})${s.rules.next_step_known ? '' : ' · next steps not checked: no open tasks came through'}. A missing next step is noted on a listed deal, never lists one alone.`);
   return out;
 }
 
@@ -147,7 +147,7 @@ export function checkText(k, c) {
     '',
     '| Check | Deals | Share | Value |',
     '| --- | --- | --- | --- |',
-    ...rows.map((x) => `| ${CHECK_WORDS[x.key] ?? x.key}${x.key === 'no_activity' ? ` (${k.no_activity_days}+ days)` : ''} | ${x.count} of ${x.of} | ${pct(x.share)} | ${x.key.startsWith('lost_') || x.key === 'no_value' || !x.count ? '' : m(x.value, c)} |`),
+    ...rows.map((x) => `| ${CHECK_WORDS[x.key] ?? x.key}${x.key === 'no_activity' ? ` (${k.no_activity_days}+ days)` : ''} | ${x.count} of ${x.of} | ${pct(x.share)} | ${x.key.startsWith('lost_') || x.key === 'no_value' || !x.count ? '' : x.count === x.other_currency ? 'in another currency' : m(x.value, c)} |`),
   ];
   const gappy = k.owners.filter((o) => Object.keys(o.gaps).length).slice(0, 6);
   if (gappy.length) out.push('', `Most gaps by owner: ${gappy.map((o) => `${ownerText(o.owner_id, o.owner)} ${Object.values(o.gaps).reduce((s, n) => s + n, 0)} across ${o.open} open`).join(' · ')}.`);
@@ -214,7 +214,7 @@ export function clientsText(o) {
       const w = /** @type {NonNullable<typeof c.week>} */ (c.week);
       const k = /** @type {NonNullable<typeof c.check>} */ (c.check);
       const week = [`${w.new_deals} new`, `${w.won} won`, `${w.lost} lost`, w.slipped == null ? null : `${w.slipped} slipped`].filter(Boolean).join(', ');
-      return `| ${name} | ${c.crm} | ${moneyUnits(s.value, cur)} (${pct(s.share)}), ${plural(s.count, 'deal', 'deals')} | ${moneyUnits(op.value, cur)}, ${op.count} | ${week} | ${pct(k.no_close_date)} | ${k.no_next_step == null ? 'not known' : pct(k.no_next_step)} | ${niceDay(c.as_of)}${c.days_since_scan != null && c.days_since_scan > 7 ? ` (${c.days_since_scan} days ago)` : ''} |`;
+      return `| ${name}${c.demo ? ' (demo company, made up)' : ''} | ${c.crm} | ${moneyUnits(s.value, cur)} (${pct(s.share)}), ${plural(s.count, 'deal', 'deals')} | ${moneyUnits(op.value, cur)}, ${op.count} | ${week} | ${pct(k.no_close_date)} | ${k.no_next_step == null ? 'not known' : pct(k.no_next_step)} | ${niceDay(c.as_of)}${c.days_since_scan != null && c.days_since_scan > 7 ? ` (${c.days_since_scan} days ago)` : ''} |`;
     }),
   ];
   if (o.more) out.push('', `And ${o.more} more folders, not read: Salvage reads the first 50.`);

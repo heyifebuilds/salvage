@@ -374,7 +374,7 @@ export function registerTools(server, app, dashboard) {
     const errs = reviewAskErrors(/** @type {any} */ (input), asOf);
     if (errs.length) return { content: text(`Not run: ${errs.join('; ')}. Ask the user for values inside the limits.`), isError: true };
     const crm = cleanUntrusted(input.crm || '', 40).replace(/[^\p{L}\p{N} .&'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim() || 'your CRM';
-    const inp = { crm: m.crm, asOf, timeZone: m.settings.time_zone, currency: m.settings.base_currency, stages: m.stages, owners: m.ownerNames, nextStepKnownFor: m.nextKnownIds, createdUnknown: m.createdUnknown };
+    const inp = { crm: m.crm, asOf, timeZone: m.settings.time_zone, currency: m.settings.base_currency, stages: m.stages, owners: m.ownerNames, nextStepKnownFor: m.nextKnownIds, nextStepsKnown: m.nextKnownIds.size > 0, createdUnknown: m.createdUnknown };
     log('tool.quick_review', { deals: m.crm.deals.length, view: input.view ?? 'all' });
     const out = reviewResult((cap) => runReview(inp, { mode: 'quick', crm, demo: false, url: (id) => m.refs.get(id)?.url ?? null }, /** @type {any} */ (input), { cap }));
     if (m.truncated) out.content[0].text = `Read the first ${QUICK_MAX_DEALS} deals only; ${m.truncated} more were left out.\n\n${out.content[0].text}`;

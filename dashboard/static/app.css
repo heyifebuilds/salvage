@@ -399,6 +399,8 @@ a.dl:hover{text-decoration:underline;text-underline-offset:3px}
 .rgrp .rrow.on{background:var(--s2)}
 .rgrp .rrow.on::after{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;background:var(--head);clip-path:polygon(0 4px,100% 0,100% 100%,0 calc(100% - 4px))}
 .rrow .dl{font:500 15px/1.25 var(--sans);color:var(--head)}
+.rrow button.dl{background:none;border:0;padding:0;margin:0;text-align:left;cursor:pointer}
+.rrow button.dl:focus-visible{outline:2px solid var(--head);outline-offset:3px;border-radius:2px}
 .rrow .act{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
 .rrow .act .out{margin-left:auto}
 .rrow .act a.rc{text-decoration:none}

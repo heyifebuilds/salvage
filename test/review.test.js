@@ -275,3 +275,38 @@ test('lost reasons: min_value applies to the base currency only', () => {
   const crm = { deals: [deal({ id: 1, status: 'lost', value: 200000, currency: 'JPY', lost_time: '2026-10-01T10:00:00Z' }), deal({ id: 2, status: 'lost', value: 2500, lost_time: '2026-10-01T10:00:00Z' })] };
   assert.deepEqual(lostReasons(inp(crm), { min_value: 2000 }).rows.flatMap((r) => r.deals.map((d) => d.deal_id)), [2]);
 });
+
+test('changes: the since day counts, and the board horizon is exactly its days', () => {
+  const crm = {
+    deals: [
+      deal({ id: 1, status: 'won', value: 4000, add_time: '2026-10-01T10:00:00Z', won_time: '2026-12-07T10:00:00Z' }),
+      deal({ id: 2, status: 'won', value: 1000, add_time: '2026-10-01T10:00:00Z', won_time: '2026-12-06T10:00:00Z' }),
+      deal({ id: 3, value: 2000, add_time: '2026-10-01T10:00:00Z', expected_close_date: '2027-03-13' }),
+      deal({ id: 4, value: 3000, add_time: '2026-10-01T10:00:00Z', expected_close_date: '2027-03-14' }),
+    ],
+  };
+  const c = changesSince(inp(crm), '2026-12-07');
+  assert.deepEqual(c.won.deals.map((d) => d.deal_id), [1], 'won on the since day counts; the day before does not');
+  const b = boardNumbers(inp(crm), { from: '2026-09-16', to: AS_OF });
+  const due = b.metrics.find((m) => m.key === 'open_due');
+  assert.deepEqual(due?.deals.map((d) => d.deal_id), [3], '90 days from 14 Dec 2026 ends on 13 Mar 2027');
+  assert.match(String(due?.definition), /to 13 Mar 2027/);
+});
+
+test('owners with an id but no name read "User N" everywhere, never "No owner"', () => {
+  const crm = { deals: [deal({ id: 1, owner_id: 5, add_time: '2026-09-01T10:00:00Z', stage_change_time: '2026-09-02T10:00:00Z' }), deal({ id: 2, owner_id: null, add_time: '2026-09-01T10:00:00Z', stage_change_time: '2026-09-02T10:00:00Z' })] };
+  const s = stalledDeals(inp(crm));
+  assert.deepEqual(new Map(s.owners.map((o) => [o.owner_id, o.owner])), new Map([[5, 'User 5'], [null, null]]));
+  assert.ok(crmCheck(inp(crm)).owners.some((o) => o.owner_id === 5 && o.owner === 'User 5'));
+});
+
+test('board: the median days to win lists only the deals it was worked out from', () => {
+  const crm = { deals: [
+    deal({ id: 1, status: 'won', add_time: '2026-11-01T10:00:00Z', won_time: '2026-12-01T10:00:00Z' }),
+    deal({ id: 2, status: 'won', add_time: '2026-11-01T10:00:00Z', won_time: '2026-12-02T10:00:00Z' }),
+  ] };
+  const b = boardNumbers(inp(crm, { createdUnknown: new Set([2]) }), { from: '2026-09-16', to: AS_OF });
+  const cyc = b.metrics.find((m) => m.key === 'sales_cycle');
+  assert.equal(cyc?.count, 1);
+  assert.deepEqual(cyc?.deals.map((d) => d.deal_id), [1]);
+});

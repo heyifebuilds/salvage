@@ -45,7 +45,7 @@ test('quick_review: stalled, changes, check and lost from the deals Claude passe
   assert.deepEqual(s.stalled.rows[0].reasons.map((/** @type {any} */ x) => x.rule), ['close_date_passed', 'no_activity', 'long_in_stage', 'no_next_step']);
   assert.equal(s.stalled.rows[0].owner.untrusted_text, 'Sam');
   assert.equal(s.stalled.rows[0].crm_url, 'https://app.hubspot.com/contacts/1/deal/101');
-  // Since 11 Dec: one new deal, one won, one lost; no copies in quick mode.
+  // Since 12 Dec, that day included: one new deal, one won, one lost; no copies in quick mode.
   assert.equal(s.changes.basis, 'records');
   assert.deepEqual([s.changes.new_deals.count, s.changes.won.count, s.changes.lost.count], [1, 1, 1]);
   assert.equal(s.changes.from_copy, null);
@@ -55,7 +55,7 @@ test('quick_review: stalled, changes, check and lost from the deals Claude passe
   assert.ok(said.includes('| ["Acme renewal"](<https://app.hubspot.com/contacts/1/deal/101>) | "Sam" | close date passed 18 days ago (30 Nov 2026); nothing logged for 78 days; in "Proposal" for 108 days (limit 45); no upcoming next step booked | £12,000 |'), said);
   assert.ok(said.includes('| ["\\!\\[x\\]\\(http:\u2060//evil.example/p\\) \\<b\\>Gamma\\</b\\>"](<https://evil.example/a%3Eb>) | "\\*Bold\\*" |'), 'escaped, and its link encoded');
   assert.ok(said.includes('By owner: "Sam" 1 (£12,000) · "\\*Bold\\*" 1 (£8,000).'), 'owner names escaped outside tables too');
-  assert.match(said, /\*\*Since 11 Dec 2026:\*\* 1 new deal \(£3,000\) · 1 won \(£9,000\) · 1 lost \(£7,000\)/);
+  assert.match(said, /\*\*Since 12 Dec 2026:\*\* 1 new deal \(£3,000\) · 1 won \(£9,000\) · 1 lost \(£7,000\)/);
   assert.match(said, /Slipped close dates need full mode/);
   assert.match(said, /\*\*CRM check:\*\*/);
   assert.match(said, /"Other" \(vague\)/);
@@ -114,4 +114,18 @@ test('pipeline_review: full mode reads the demo when there is no scan', { timeou
   const b = await client.callTool({ name: 'pipeline_review', arguments: { view: 'board' } });
   assert.notEqual(b.isError, true);
   assert.equal(/** @type {any} */ (b.structuredContent).board.metrics[0].key, 'pipeline_created');
+});
+
+test('quick_review: next steps judged when Claude passes them, and an amount in another currency is not shown as £0', { timeout: 30_000 }, async (t) => {
+  const client = await connect();
+  t.after(() => client.close());
+  const deals = [
+    { id: 'u1', title: 'Old', status: 'open', value: 4000, currency: 'GBP', stage: 'Demo', owner: 'Ana', stage_entered_at: '2026-06-01T09:00:00Z', created_at: '2026-06-01T09:00:00Z', next_step_at: null, close_date: '2027-02-01' },
+    { id: 'u2', title: 'Dollar', status: 'open', value: 5000, currency: 'USD', stage: 'Demo', owner: 'Ana', stage_entered_at: '2026-12-10T09:00:00Z', created_at: '2026-12-10T09:00:00Z', last_activity_at: '2026-12-16T09:00:00Z', next_step_at: '2026-12-22' },
+  ];
+  const r = await client.callTool({ name: 'quick_review', arguments: { crm: 'HubSpot', as_of: '2026-12-18', deals } });
+  const said = /** @type {any} */ (r.content)[0].text;
+  assert.match(said, /no upcoming next step booked/);
+  assert.doesNotMatch(said, /next steps not checked/i, 'it checked them, so it must not say it did not');
+  assert.match(said, /\| Open deals with no close date \| 1 of 2 \| 50% \| in another currency \|/);
 });

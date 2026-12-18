@@ -66,7 +66,8 @@ export function runReview(inp, ctx, ask = {}, o = {}) {
     crm: ctx.crm, currency: inp.currency, demo: ctx.demo, quick: ctx.mode === 'quick', url: ctx.url,
     owner: (/** @type {number | null} */ id) => (id == null ? null : owners.get(id) ?? null), stageNames,
   };
-  const since = ask.since ?? addDays(inp.asOf, -(ask.since_days ?? dials.since_days));
+  // The last N days, the scan day included: 7 days back from 14 Dec starts on 8 Dec.
+  const since = ask.since ?? addDays(inp.asOf, -((ask.since_days ?? dials.since_days) - 1));
 
   /** @type {Record<string, any>} */
   const out = { mode: ctx.mode, crm: ctx.crm, demo: ctx.demo, as_of: inp.asOf, currency: inp.currency, view };

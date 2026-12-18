@@ -28,6 +28,7 @@ test('clients overview: a row per client, never written to, odd folders said pla
   const mtime = statSync(join(dir, 'Northwind | Ltd', 'salvage.sqlite')).mtimeMs;
 
   const o = await clientsOverview(dir, { now: '2026-12-18T12:00:00Z' });
+  assert.equal(o.clients[0].demo, true, 'a copy of the demo is marked as one');
   assert.deepEqual(o.clients.map((c) => [c.client, c.state]), [['Northwind | Ltd', 'ok'], ['Acme', 'no_scan'], ['Broken', 'unreadable']]);
   const nw = o.clients[0];
   assert.equal(nw.currency, 'GBP');
@@ -40,7 +41,7 @@ test('clients overview: a row per client, never written to, odd folders said pla
 
   const said = clientsText(o).join('\n');
   assert.match(said, /^\*\*3 clients\*\*/);
-  assert.ok(said.includes('| "Northwind \\| Ltd" | Pipedrive | £43,000 (17%), 10 deals | £259,900, 60 | 0 new, 2 won, 0 lost, 12 slipped | 15% | 37% | 14 Dec 2026 |'), said);
+  assert.ok(said.includes('| "Northwind \\| Ltd" (demo company, made up) | Pipedrive | £43,000 (17%), 10 deals | £259,900, 60 | 0 new, 2 won, 0 lost, 12 slipped | 15% | 37% | 14 Dec 2026 |'), said);
   assert.match(said, /\| "Acme" \| \| No scan yet \|/);
   assert.match(said, /\| "Broken" \| \| Couldn’t read this folder \|/);
 });
