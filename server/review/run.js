@@ -28,7 +28,6 @@ export const REVIEW_LIST_CAP = 50;
  * @property {string} crm
  * @property {boolean} demo
  * @property {(id: number) => string | null} url
- * @property {Partial<Record<string, number>>} [base] the team's own settings the review starts from (stalled after N days)
  */
 
 /** Refuse what can't be answered, in words the user can act on. @param {ReviewAsk} ask @param {string} asOf */
@@ -56,7 +55,7 @@ export function reviewAskErrors(ask, asOf) {
  */
 export function runReview(inp, ctx, ask = {}) {
   const view = ask.view ?? 'all';
-  const { dials } = reviewDials(/** @type {any} */ ({ ...(ctx.base ?? {}), ...(ask.dials ?? {}) }));
+  const { dials } = reviewDials(/** @type {any} */ (ask.dials));
   const wants = (/** @type {string} */ v) => view === v || (view === 'all' && v !== 'board');
   const owners = inp.owners ?? new Map();
   const stageNames = new Map((inp.stages ?? []).filter((s) => s.name != null).map((s) => [s.id, /** @type {string} */ (s.name)]));

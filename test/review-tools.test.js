@@ -109,8 +109,8 @@ test('pipeline_review: full mode reads the demo when there is no scan', { timeou
   assert.equal(s.changes.basis, 'copy');
   assert.ok(s.changes.from_copy.slipped.length > 0);
   assert.match(said, /close dates slipped\*\* \(compared with Salvage’s copy from 7 Dec 2026\)/);
-  // Stalled after the team's own setting (the demo's is 14 days), not the review's fallback.
-  assert.equal(s.stalled.rules.no_activity_days, 14);
+  // The review's own 21 days, not the scan's proposal setting.
+  assert.equal(s.stalled.rules.no_activity_days, 21);
   const b = await client.callTool({ name: 'pipeline_review', arguments: { view: 'board' } });
   assert.notEqual(b.isError, true);
   assert.equal(/** @type {any} */ (b.structuredContent).board.metrics[0].key, 'pipeline_created');

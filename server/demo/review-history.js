@@ -35,6 +35,25 @@ export function addReviewHistory(db, scanDay, scanId) {
   /** @type {{ day: string, id: number, close: string | null, stage_id: number | null, value: number | null }[]} */
   const earlier = [];
   db.tx(() => {
+    // The sandbox creates every deal on seed day. Give each a created date before it was decided or
+    // moved, and move a sixth of the wins, shared across the sellers, into the last 90 days, so board numbers have a period to count.
+    const closed = db.all("SELECT id, status, won_time, lost_time FROM deals WHERE status IN ('won', 'lost') ORDER BY id");
+    const sellers = db.all('SELECT DISTINCT owner_id FROM deals WHERE status = \'open\' AND owner_id IS NOT NULL ORDER BY owner_id').map((u) => Number(u.owner_id));
+    let moved = 0;
+    closed.forEach((d, i) => {
+      let decided = String(d.status === 'won' ? d.won_time : d.lost_time ?? '');
+      if (d.status === 'won' && i % 6 === 0) {
+        decided = `${addDays(scanDay, -(3 + Math.floor(r() * 85)))}T10:00:00Z`;
+        const owner = sellers.length ? sellers[moved % sellers.length] : null;
+        moved += 1;
+        db.run('UPDATE deals SET won_time = ?, close_time = ?, owner_id = COALESCE(?, owner_id) WHERE id = ?', [decided, decided, owner, d.id]);
+      }
+      if (/^\d{4}-\d{2}-\d{2}/.test(decided)) db.run('UPDATE deals SET add_time = ? WHERE id = ?', [`${addDays(decided.slice(0, 10), -(20 + Math.floor(r() * 100)))}T09:00:00Z`, d.id]);
+    });
+    for (const d of db.all("SELECT id, stage_change_time FROM deals WHERE status = 'open'")) {
+      const moved = String(d.stage_change_time ?? '').slice(0, 10) || addDays(scanDay, -15);
+      db.run('UPDATE deals SET add_time = ? WHERE id = ?', [`${addDays(moved, -(Math.floor(r() * 90)))}T09:00:00Z`, d.id]);
+    }
     open.forEach((d, i) => {
       const stuck = flagged.has(d.id);
       // Close dates: stuck deals mostly overdue; the rest mostly in the next quarter; one in eight blank.

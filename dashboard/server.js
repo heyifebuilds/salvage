@@ -19,6 +19,8 @@ import { GET_HELP } from '../server/view/get-help.js';
 import { defaultSettings, LOST_GROUPS } from '../server/settings/schema.js';
 import * as actions from '../server/queue/actions.js';
 import { PipedriveError } from '../server/pipedrive/client.js';
+import { reviewFromDb } from '../server/review/load.js';
+import { runReview, reviewAskErrors, REVIEW_VIEWS } from '../server/review/run.js';
 
 const STATIC_DIR = fileURLToPath(new URL('./static/', import.meta.url));
 
@@ -201,6 +203,26 @@ export async function startDashboard({ app, status, clock = Date.now }) {
     if (dm) {
       const ctx = dealContext(db, Number(dm[1]), scanId);
       return ctx ? json(res, 200, ctx) : json(res, 404, { error: 'not_found' });
+    }
+    if (path === '/api/review' || path === '/api/review.csv') {
+      // The pipeline review, from the local database: the same counting as the pipeline_review tool.
+      const loaded = reviewFromDb(db);
+      if (!loaded) return json(res, 404, { error: 'no_scan' });
+      const csv = path === '/api/review.csv';
+      const view = csv ? 'board' : q.get('view') || 'all';
+      if (!(/** @type {readonly string[]} */ (REVIEW_VIEWS)).includes(view)) return json(res, 400, { error: 'bad_view' });
+      const num = (/** @type {string} */ k) => (q.get(k) ? Number(q.get(k)) : undefined);
+      /** @type {any} */
+      const ask = { view, since: q.get('since') || undefined, since_days: num('since_days'), from: q.get('from') || undefined, to: q.get('to') || undefined, target: num('target'), min_value: num('min_value') };
+      const errors = reviewAskErrors(ask, loaded.input.asOf);
+      if (errors.length) return json(res, 400, { error: 'bad_ask', errors });
+      const r = runReview(loaded.input, { mode: 'full', crm: loaded.crm, demo: loaded.demo, url: loaded.url }, ask);
+      if (csv) {
+        res.writeHead(200, { ...HEADERS, 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="salvage-board-${r.structured.board?.from ?? ''}-to-${r.structured.board?.to ?? ''}.csv"` });
+        return void res.end(r.csv ?? '');
+      }
+      const owners = [...(loaded.input.owners ?? new Map())].map(([id, name]) => ({ id, name: { untrusted_text: name } }));
+      return json(res, 200, sanitiseUntrusted({ ...r.structured, board_csv: undefined, owners }));
     }
     if (path === '/api/setup') return json(res, 200, { ...setupProposal(app.real), groups: LOST_GROUPS, sync: app.sync, sync_done: app.syncDone() });
     if (path === '/api/ledger.csv') {

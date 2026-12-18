@@ -8,7 +8,7 @@ import { crmName, crmKind } from '../crm/names.js';
 
 /**
  * @param {import('../db/engine.js').Db} db
- * @returns {null | { input: import('./review.js').ReviewInput, crm: string, demo: boolean, url: (id: number) => string | null, stageNames: Map<number, string>, quietDays: number }}
+ * @returns {null | { input: import('./review.js').ReviewInput, crm: string, demo: boolean, url: (id: number) => string | null, stageNames: Map<number, string> }}
  */
 export function reviewFromDb(db) {
   const settings = currentSettings(db);
@@ -39,7 +39,6 @@ export function reviewFromDb(db) {
     crm: crmName(kind),
     demo: Boolean(meta.demo),
     url: (id) => dealUrl(kind, company, id, urls.get(id)),
-    quietDays: settings.thresholds.quiet_days,
     stageNames: new Map(stages.filter((s) => s.name != null).map((s) => [s.id, /** @type {string} */ (s.name)])),
   };
 }

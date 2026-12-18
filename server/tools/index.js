@@ -74,8 +74,8 @@ export function registerTools(server, app, dashboard) {
 
   server.registerTool('open_dashboard', {
     title: 'Open the Salvage dashboard',
-    description: 'A fresh localhost link to the dashboard, with a one-time token. Opens on focus when given (setup, reveal, leaks, help). No sync.',
-    inputSchema: z.object({ focus: z.enum(['welcome', 'setup', 'reveal', 'leaks', 'help', 'queue']).optional() }).strict(),
+    description: 'A fresh localhost link to the dashboard, with a one-time token. Opens on focus when given (setup, reveal, leaks, review, help). No sync.',
+    inputSchema: z.object({ focus: z.enum(['welcome', 'setup', 'reveal', 'leaks', 'review', 'help', 'queue']).optional() }).strict(),
     outputSchema: z.object({ dashboard_url: z.string() }),
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ focus }) => {
@@ -341,7 +341,7 @@ export function registerTools(server, app, dashboard) {
     if (!loaded) return { content: text(`No scan yet. Run a scan first, or try the demo: ${dashboard.link('welcome')}`), isError: true };
     const errs = reviewAskErrors(/** @type {any} */ (ask), loaded.input.asOf);
     if (errs.length) return { content: text(`Not run: ${errs.join('; ')}. Ask the user for values inside the limits.`), isError: true };
-    const r = runReview(loaded.input, { mode: 'full', crm: loaded.crm, demo: loaded.demo, url: loaded.url, base: { no_activity_days: loaded.quietDays } }, /** @type {any} */ (ask));
+    const r = runReview(loaded.input, { mode: 'full', crm: loaded.crm, demo: loaded.demo, url: loaded.url }, /** @type {any} */ (ask));
     log('tool.pipeline_review', { view: ask.view ?? 'all' });
     return reviewResult(r, dashboard.link('review'));
   });
@@ -367,7 +367,7 @@ export function registerTools(server, app, dashboard) {
     if (errs.length) return { content: text(`Not run: ${errs.join('; ')}. Ask the user for values inside the limits.`), isError: true };
     const crm = cleanUntrusted(input.crm || '', 40).replace(/[^\p{L}\p{N} .&'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim() || 'your CRM';
     const inp = { crm: m.crm, asOf, timeZone: m.settings.time_zone, currency: m.settings.base_currency, stages: m.stages, owners: m.ownerNames, nextStepsKnown: m.nextKnown > 0 };
-    const r = runReview(inp, { mode: 'quick', crm, demo: false, url: (id) => m.refs.get(id)?.url ?? null, base: { no_activity_days: m.settings.thresholds.quiet_days } }, /** @type {any} */ (input));
+    const r = runReview(inp, { mode: 'quick', crm, demo: false, url: (id) => m.refs.get(id)?.url ?? null }, /** @type {any} */ (input));
     log('tool.quick_review', { deals: m.crm.deals.length, view: input.view ?? 'all' });
     const out = reviewResult(r);
     if (m.truncated) out.content[0].text = `Read the first ${QUICK_MAX_DEALS} deals only; ${m.truncated} more were left out.\n\n${out.content[0].text}`;
