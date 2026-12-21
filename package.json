@@ -50,8 +50,8 @@
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",
-    "@types/node": "^22.20.8",
-    "typescript": "5.9"
+    "@types/node": "^26.6.12",
+    "typescript": "7.1"
   },
   "files": [
     "server/",
